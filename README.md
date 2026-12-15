@@ -1,18 +1,22 @@
 # Workout Platform
 
-Version: 0.5.44 (tester build, no personal data)
+Version: 0.5.45 (tester build, no personal data)
 
-## What this is
-Same app as 0.5.43 with your own history, 12-week plan and equipment list removed.
-It starts empty with the built-in exercise pool and the four preloaded sample plans.
-Move your data in with Settings > Restore a backup (made from your 0.5.43 copy).
+## New in 0.5.45
+- Condensed log opens on today's date every time (a day with no saved workout says so; the date picker and arrows still work).
+- Settings > Equipment: the replacement setting has a third choice, Off. The workout starts with the planned exercises and no equipment check.
+- Settings > Workout: Automatically suggest weight increase (on by default). Off = the next set suggests the same weight as the last set. Weight decreases after a missed set still apply.
+- Settings > Workout: Ask for RIR when I log a set (on by default). Off hides RIR everywhere (log buttons, plan RIR fields and targets, review tables, history and condensed log, Excel export columns). Weight suggestions then use reps only, as if every set landed on the plan target. RIR already logged is kept.
 
 ## Files
 - index.html  the whole app
 - pdf-js/     PDF reader files (keep this folder next to index.html)
 
 ## Hosting (Render static site / GitHub)
-Upload index.html and the pdf-js folder to the repository root. Do not upload this README if you want a smaller repo; it is not needed.
+Upload index.html and the pdf-js folder to the repository root. This README is not needed on the site.
+
+## Your data
+Data is stored in the browser on each device. Move it with Settings > Backup, restore and export. Older backups load fine; the new settings start turned on.
 
 ## Versions
-The version is kept in this file and inside the app (Settings shows it). The file is always named index.html.
+The version is kept in this file and inside the app. The file is always named index.html.
