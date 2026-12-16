@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.45</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.46</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
 .card,.plain{background:#fff;border-radius:14px;padding:14px;margin:12px 0}.warn{background:#fff1c9}label{display:block;margin:10px 0}input,select{font:inherit;width:100%;padding:12px;box-sizing:border-box;margin-top:4px}
 input[type=checkbox]{width:auto}button{font:inherit;padding:12px 16px;margin:6px 4px 6px 0;border-radius:10px;border:1px solid #17304b;background:#fff}button:disabled{opacity:.45}button.big{width:100%;background:#17304b;color:#fff;padding:16px}button.sel{background:#17304b;color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccd}nav button{flex:1;margin:0;border:0;border-radius:0;padding:18px 2px}nav .on{background:#17304b;color:#fff}
@@ -91,7 +91,7 @@ fieldset{border-color:var(--line2)}
 <nav><button data-r="now">Now</button><button data-r="plan">Plan</button><button data-r="history">History</button><button data-r="settings">Settings</button></nav>
 <script>
 (function(g){'use strict';
-const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.45';
+const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.46';
 const TEST_BUILD=false;
 const REST={
  heavy_squat:{label:'Heavy squat',min:180,max:300,def:240},
@@ -1981,22 +1981,26 @@ function mobStart(st,kind,id,now){
  s.mobRun={kind:kind,id:id,set:1,side:0,phase:'run',end:now+sp.secs*1000};return s.mobRun;
 }
 function mobCancel(st){if(st.session)st.session.mobRun=null}
+function mobGo(st,now){
+ const s=st.session,r=s&&s.mobRun;if(!r||r.phase!=='ready')throw Error('Nothing is waiting to start');
+ const sp=mobSpec(r.id);if(!sp)throw Error('Unknown stretch');
+ r.phase='run';r.end=now+sp.secs*1000;return r;
+}
 function mobTick(st,now){
  const s=st.session,r=s&&s.mobRun;if(!r)return null;
  const sp=mobSpec(r.id);if(!sp){s.mobRun=null;return null}
+ if(r.phase==='ready')return null;
  if(now<r.end)return null;
- if(now-r.end>120000){s.mobRun=null;return {ev:'lost'}}
- if(r.phase==='run'){
-  if(sp.perSide&&r.side===0){
-   if(sp.sideRest){r.phase='rest';r.after='side';r.end=now+sp.rest*1000;return {ev:'rest'}}
-   r.side=1;r.end=now+sp.secs*1000;return {ev:'switch',word:mobSideWord(sp,1)};
-  }
-  if(r.set<sp.sets){r.phase='rest';r.after='set';r.end=now+sp.rest*1000;return {ev:'rest'}}
-  if(s.mob&&s.mob[r.kind])s.mob[r.kind][r.id]=now;
-  s.mobRun=null;return {ev:'done'};
+ if(r.phase==='rest'){
+  if(r.after==='side')r.side=1;else{r.set++;r.side=0}
+  r.phase='ready';r.end=0;
+  return {ev:r.after==='side'?'switch':'nextset',set:r.set,word:sp.perSide?mobSideWord(sp,r.side):''};
  }
- if(r.after==='side')r.side=1;else{r.set++;r.side=0}
- r.phase='run';r.end=now+sp.secs*1000;return {ev:'go',word:sp.perSide?mobSideWord(sp,r.side):''};
+ if(now-r.end>120000){s.mobRun=null;return {ev:'lost'}}
+ if(sp.perSide&&r.side===0){r.side=1;r.phase='ready';r.end=0;return {ev:'switch',set:r.set,word:mobSideWord(sp,1)}}
+ if(r.set<sp.sets){r.set++;r.side=0;r.phase='ready';r.end=0;return {ev:'nextset',set:r.set,word:sp.perSide?mobSideWord(sp,0):''}}
+ if(s.mob&&s.mob[r.kind])s.mob[r.kind][r.id]=now;
+ const d={ev:'done',id:r.id,kind:r.kind};s.mobRun=null;return d;
 }
 function mobGroupsFor(st,exId){let m=null;try{m=mapFor(st,exId)}catch(e){}
  if(m&&!m.nocolor)return {p:(m.primary||[]).slice(),s:(m.secondary||[]).slice()};
@@ -2389,7 +2393,7 @@ function backupDue(st,now){
 
   function editedStock(st){return Object.keys(st.exEdit||{}).filter(id=>EXMAP.get(id)&&!EXMAP.get(id).user)}
 
-  return {aliasesOf,addAlias,unlinkAlias,aliasSetCount,applyExEdits,exerciseForm,saveExercise,deleteUserExercise,restoreMuscles,restoreAllMuscles,editedStock,reportExcluded:reportExcluded,userMuscles:userMuscles,parseHistorySheets,applyHistoryImport,parseMasterSheets,masterPlanWeeks,applyMasterPlan,backupDue,exFromName,refreshLast,discardSession,dropStaleEmpty,addPersonal,PERSONAL,purgeTestData,applyRampOverrides,setStyleRamp,resetStyleRamp,MOB_LIB,mobById,mobSpec,mobStart,mobTick,mobCancel,mobSideWord,mobilityPlan,mapCoverage,GUIDE,guideUrl,xlsxBuild,exportSheets,crc32,THEME_BG,THEME_BTN,THEME_BG_KEYS,THEME_BTN_KEYS,THEME_LABEL,THEME_SWATCH,themeVars,themeColors,themeVarsFor,themeCssFor,setThemeColors,resetTheme,contrastRatio,mixHex,archivePreview,archiveExercise,archiveList,archiveInfo,archiveRows,deleteArchives,archivedSetsFor,allSetsFor,archiveGone,skipPreview,skipRemaining,addPreloaded,PRELOAD,timeSplit,isUni,approveImportTo,defaultImportDest,multiWeek,storedList:list,saveStored,storeDay,renameStored,deleteStored,placeStored,addTestStored,pdfProbe,planList:plans,planKind,weekSummary,savePlan,addWeek,copyLastWeek,removeLastWeek,replaceWeek,renamePlan,deletePlan,applyPlanWeek,startFollow,stopFollow,followInfo,syncFollow,advanceFollow,createWorkout,renameWorkout,saveNewWorkout,deleteWorkout,otherWorkouts,makeProgram,MAX_PROGRAM_WEEKS};
+  return {aliasesOf,addAlias,unlinkAlias,aliasSetCount,applyExEdits,exerciseForm,saveExercise,deleteUserExercise,restoreMuscles,restoreAllMuscles,editedStock,reportExcluded:reportExcluded,userMuscles:userMuscles,parseHistorySheets,applyHistoryImport,parseMasterSheets,masterPlanWeeks,applyMasterPlan,backupDue,exFromName,refreshLast,discardSession,dropStaleEmpty,addPersonal,PERSONAL,purgeTestData,applyRampOverrides,setStyleRamp,resetStyleRamp,MOB_LIB,mobById,mobSpec,mobStart,mobGo,mobTick,mobCancel,mobSideWord,mobilityPlan,mapCoverage,GUIDE,guideUrl,xlsxBuild,exportSheets,crc32,THEME_BG,THEME_BTN,THEME_BG_KEYS,THEME_BTN_KEYS,THEME_LABEL,THEME_SWATCH,themeVars,themeColors,themeVarsFor,themeCssFor,setThemeColors,resetTheme,contrastRatio,mixHex,archivePreview,archiveExercise,archiveList,archiveInfo,archiveRows,deleteArchives,archivedSetsFor,allSetsFor,archiveGone,skipPreview,skipRemaining,addPreloaded,PRELOAD,timeSplit,isUni,approveImportTo,defaultImportDest,multiWeek,storedList:list,saveStored,storeDay,renameStored,deleteStored,placeStored,addTestStored,pdfProbe,planList:plans,planKind,weekSummary,savePlan,addWeek,copyLastWeek,removeLastWeek,replaceWeek,renamePlan,deletePlan,applyPlanWeek,startFollow,stopFollow,followInfo,syncFollow,advanceFollow,createWorkout,renameWorkout,saveNewWorkout,deleteWorkout,otherWorkouts,makeProgram,MAX_PROGRAM_WEEKS};
 })();
 
 
@@ -3000,6 +3004,44 @@ function mobCard(kind){
   return `<div class="xc"><button data-a="mobdone" data-k="${kind}" data-id="${esc(id)}">${d?'Done: ':''}${esc(nm)} (${esc(dose)})</button>${sp&&sp.timed&&!d&&!s.mobRun?`<button data-a="mobstart" data-k="${kind}" data-id="${esc(id)}">Start ${sp.secs} second timer</button>`:''}<p class="small">${esc(x[4])}</p></div>`}).join('');
  return `<div class="card"><h3>${kind==='warm'?'Suggested warm-up for today':'Suggested stretches for today'} ${infoBtn(kind==='warm'?'mobwarm':'mobstretch')}</h3><p class="small">${done} of ${ids.length} done. Tap each one when you finish it; tap again to undo.${kind==='warm'?' When every item is done, the first exercise starts.':''}</p>${rows}<button data-a="mobskip" data-k="${kind}">Hide this list</button></div>`;
 }
+function mobLeft(kind){
+ const s=st.session;if(!s)return [];
+ if(!s.mob||typeof s.mob!=='object')s.mob={plan:null,warm:{},stretch:{},hide:{}};
+ const mb=s.mob;if(!mb.plan)mb.plan=WP.mobilityPlan(st,s.dayId);
+ if(!mb.skip||typeof mb.skip!=='object')mb.skip={warm:{},stretch:{}};if(!mb.skip[kind])mb.skip[kind]={};
+ if(!mb.warm)mb.warm={};if(!mb.stretch)mb.stretch={};
+ return (mb.plan[kind==='warm'?'warm':'stretch']||[]).filter(id=>!mb[kind][id]&&!mb.skip[kind][id]);
+}
+function warmPending(){
+ const s=st.session;if(!s||st.settings.mobilitySuggest===false||s.idx!==0||(s.sets&&s.sets.length))return false;
+ if(s.mob&&s.mob.hide&&s.mob.hide.warm)return false;
+ return mobLeft('warm').length>0;
+}
+function mobAfter(k,id,verb){
+ const s=st.session,nm=exName(id),left=mobLeft(k);let t=nm+(verb==='skipped'?' skipped.':' complete.');
+ if(left.length)t+=' Next, '+exName(left[0])+'.';
+ else if(k==='warm'){t+=' Warm-up complete.';if(s.idx===0&&!(s.sets&&s.sets.length)){s.ackIdx=s.idx;s.mob.hide=s.mob.hide||{};s.mob.hide.warm=true;t+=' Starting the first exercise.'}}
+ else t+=' Stretches complete. You can end the workout.';
+ msg=t;if(st.settings.voicePrompt!==false)speakText(t);
+}
+function mobGuide(kind){
+ const s=st.session;if(!s||st.settings.mobilitySuggest===false)return '';
+ const left=mobLeft(kind),mb=s.mob;
+ if(mb.hide&&mb.hide[kind]){return (kind==='warm'&&!(s.sets&&s.sets.length))?`<div class="card"><button class="big" data-a="mobshow" data-k="warm">Show warm-up prompts</button></div>`:''}
+ const ids=mb.plan[kind==='warm'?'warm':'stretch']||[];if(!ids.length)return '';
+ if(!left.length)return kind==='stretch'?`<div class="card"><h3>Stretches complete</h3><p class="small">End the workout when you are ready.</p></div>`:'';
+ const id=left[0],x=WP.mobById(id),sp=WP.mobSpec(id),nm=exName(id),pos=ids.length-left.length+1;
+ const dose=sp&&sp.timed?sp.sets+' x '+sp.secs+' seconds'+(sp.perSide?' per side':''):(x?x[3]:'');
+ const run=s.mobRun&&s.mobRun.id===id&&s.mobRun.kind===kind?s.mobRun:null;
+ let body='';
+ if(sp&&sp.timed){
+  if(run&&run.phase==='ready'){const w=sp.perSide?WP.mobSideWord(sp,run.side):'';
+   body=`<p class="cue">${run.side===1&&sp.perSide?'Switch sides. ':''}Set ${run.set} of ${sp.sets}${w?', '+w+' side':''}.</p><button class="big" data-a="mobgo">${w?'Start '+w+' side':'Start set '+run.set}</button><button data-a="mobcancel">Stop timer</button>`}
+  else if(run){body=`<p class="cue" id="mobrun">${esc(mobRunText())}</p><button data-a="mobcancel">Stop timer</button>`}
+  else body=`<button class="big" data-a="mobstart" data-k="${kind}" data-id="${esc(id)}">Start timer</button>`;
+ }else body=`<button class="big" data-a="mobdone" data-k="${kind}" data-id="${esc(id)}">Done</button>`;
+ return `<div class="card guided"><div class="small">${kind==='warm'?'Warm-up item':'Stretch'} ${pos} of ${ids.length} ${infoBtn(kind==='warm'?'mobwarm':'mobstretch')}</div><h2 class="exname">${esc(nm)}</h2><p class="cue">${esc(dose)}</p><p class="small">${esc(x?x[4]:'')}</p>${body}<button data-a="mobskipone" data-k="${kind}" data-id="${esc(id)}">Skip this one</button><button data-a="mobskip" data-k="${kind}">${kind==='warm'?'Skip all warm-ups':'Skip all stretches'}</button></div>`;
+}
 function mobLines(mb){
  if(!mb||!mb.plan)return '';const out=[];
  [['warm','Warm-up'],['stretch','Stretches']].forEach(p=>{const ids=(mb.plan[p[0]==='warm'?'warm':'stretch']||[]).filter(id=>mb[p[0]]&&mb[p[0]][id]);
@@ -3064,8 +3106,8 @@ function infoData(k){
   voice:['Spoken prompts','When you log a set, the voice says the rest time and the next set. When rest ends, it says "Rest over", the type of set and the reps required. It uses your phone\'s own voice, so it works without internet. Voice, speed and Test voice are on the Voice settings page.'],
   autoinc:['Automatic weight increase','When ticked, the app suggests a heavier weight after a set that beats your rep range. When not ticked, it suggests the same weight as your last set. Weight decreases after a missed set still apply. You can always type any weight.'],
   rir:['Reps in reserve (RIR)','When ticked, you can enter how many reps you had left after each set (F = failed a rep). When not ticked, the RIR buttons, plan RIR targets, RIR columns and RIR text are hidden everywhere and weight suggestions use your reps only, as if every set landed on the plan target. RIR you already logged is kept and shows again if you tick this.'],
-  mob:['Warm-up and stretch suggestions','Chosen from the muscles in that day\'s exercises. Warm-ups show before the first exercise and stretches after the last one. They are saved in the workout record only and never appear in reports.'],
-  mobwarm:['Warm-up','About 5 to 8 minutes at an easy effort. When you tick every item, the first exercise starts (hiding the list does not start it). A Show warm-up list button stays until you log your first set. Saved in the workout record only, never in reports.'],
+  mob:['Warm-up and stretch suggestions','Chosen from the muscles in that day\'s exercises. Warm-ups are prompted one at a time when you start the workout and stretches one at a time after the last exercise. Tap Done to move to the next, or Skip. Timed stretches run when you tap Start timer, and the app tells you when to switch sides. They are saved in the workout record only and never appear in reports.'],
+  mobwarm:['Warm-up','About 5 to 8 minutes at an easy effort. Tap Done on each one. After the last, the first exercise starts (Skip all warm-ups does not start it). A Show warm-up prompts button stays until you log your first set. Saved in the workout record only, never in reports.'],
   mobstretch:['Stretches','About 8 to 12 minutes, 2 x 20 to 30 seconds each, mild to moderate tension and never into pain. Saved in the workout record only, never in reports.'],
   wuprompt:['Prompt warm-up for exercises','Before an exercise that has a warm-up, the app shows warm-up sets built from the ramp below.'],
   wurest:['Warm-up rest','The rest, in seconds, after each warm-up set. It applies to every warm-up.'],
@@ -4064,15 +4106,16 @@ function workoutView(){
  const locName=(WP.locById(st,WP.activeLocId(st))||{}).name||'';
  const left=s.restEnd?Math.ceil((s.restEnd-Date.now())/1000):0;
  const logged=!!(s.sets&&s.sets.length),sk=WP.skipPreview(st),endBtn='<button class="big" data-a="allex">All exercises</button>'+(sk&&sk.canSkip?'<button class="big" data-a="skipsets">Skip to next exercise</button>':'')+(logged?'<button class="big" data-a="end">End workout early and save</button>':'')+'<button class="big" data-a="resetday">Reset today\'s workout</button>';
- if(!it)return mobCard('stretch')+`<div class="card guided"><h2>${esc(g.text)}</h2><button class="big" data-a="end">End workout and save</button></div><button class="big" data-a="allex">All exercises</button><button class="big" data-a="resetday">Reset today's workout</button>`;
+ if(!it)return mobGuide('stretch')+`<div class="card guided"><h2>${esc(g.text)}</h2><button class="big" data-a="end">End workout and save</button></div><button class="big" data-a="allex">All exercises</button><button class="big" data-a="resetday">Reset today's workout</button>`;
  const head=`<p class="small">${esc(locName)} &middot; Exercise ${s.idx+1} of ${total}</p><h2 class="exname">${esc(g.exName)} ${guideBtn((s.swap&&s.swap[it.exId]&&s.swap[it.exId].id)||it.exId)}</h2><p class="small">${esc(g.sub||'')}${(it.maxReps>it.reps&&!WP.isTimed(it))?' &middot; range '+WP.repText(it)+' reps':''}</p>`;
  const note=`<label class="small">Note for this exercise (saved with the workout)<textarea data-f="note" rows="2" maxlength="500" style="width:100%;font:inherit;box-sizing:border-box">${esc((s.notes&&s.notes[it.exId])||'')}</textarea></label>`;
  if(left>0)return `<div class="card guided">${head}<h1 id="gmain">Rest ${WP.fmtTime(left)}</h1>${restControls()}${lastLine()}<p class="cue">Next: ${esc(g.text)}</p>${g.why?`<p class="small">${esc(g.why)}</p>`:''}<button class="big" data-a="skiprest">Skip rest</button></div>${endBtn}`;
  const first=s.idx===0,started=WP.exerciseStarted(st);
  const needAck=first&&s.ackIdx!==s.idx&&!started;
- if(needAck&&g.kind!=='warmup'&&g.kind!=='equip'&&g.kind!=='timed')return mobCard('warm')+`<div class="card guided"><div class="msg">First exercise: <b>${esc(g.exName)}</b></div>${head}<p>${esc(prescription(it))}</p><button class="big" data-a="ack">Start ${esc(g.exName)}</button></div>${endBtn}`;
+ if(first&&!started&&warmPending())return mobGuide('warm')+endBtn;
+ if(needAck&&g.kind!=='warmup'&&g.kind!=='equip'&&g.kind!=='timed')return mobGuide('warm')+`<div class="card guided"><div class="msg">First exercise: <b>${esc(g.exName)}</b></div>${head}<p>${esc(prescription(it))}</p><button class="big" data-a="ack">Start ${esc(g.exName)}</button></div>${endBtn}`;
  const banner=(!first&&!started)?`<div class="msg">Next exercise: <b>${esc(g.exName)}</b></div>`:'';
- return `${first&&!started&&!Object.keys(s.warmupDone||{}).length?mobCard('warm'):''}<div class="card guided">${banner}${head}${(g.kind==='work'||g.kind==='timed')?`<p class="cue" id="gmain">${esc(g.text)}</p>`:''}${g.kind==='work'&&g.why?`<p class="small">${esc(g.why)}</p>`:''}${logForm(g).replace('class="card"','class="plain"')}${note}</div>${endBtn}`}
+ return `${first&&!started&&!Object.keys(s.warmupDone||{}).length?mobGuide('warm'):''}<div class="card guided">${banner}${head}${(g.kind==='work'||g.kind==='timed')?`<p class="cue" id="gmain">${esc(g.text)}</p>`:''}${g.kind==='work'&&g.why?`<p class="small">${esc(g.why)}</p>`:''}${logForm(g).replace('class="card"','class="plain"')}${note}</div>${endBtn}`}
 function render(){applyTheme();try{
  if(st.session&&WP.expireRest(st,Date.now()))save();
  if(WP.purgeExpired(st,Date.now()).length)save();
@@ -4087,16 +4130,16 @@ function mobRunText(){const s=st.session,r=s&&s.mobRun;if(!r)return '';const sp=
 function tick(){const s=st.session;if(!s)return;const now=Date.now();
  if(s.mobRun){const ev=WP.mobTick(st,now);
   if(ev){beep();const v=st.settings.voicePrompt!==false;
-   if(v){if(ev.ev==='switch')speakText('Switch sides. '+ev.word+' side.');else if(ev.ev==='rest')speakText('Rest.');else if(ev.ev==='go')speakText(ev.word?ev.word+' side. Go.':'Go.');else if(ev.ev==='done')speakText('Stretch done.')}
-   if(ev.ev==='lost')msg='The stretch timer ran out while the app was closed.';save();render();return}
+   if(v){if(ev.ev==='switch')speakText('Switch sides. '+ev.word+' side next. Tap start when ready.');else if(ev.ev==='nextset')speakText('Set '+ev.set+' next'+(ev.word?', '+ev.word+' side':'')+'. Tap start when ready.')}
+   if(ev.ev==='lost')msg='The stretch timer ran out while the app was closed.';if(ev.ev==='done')mobAfter(ev.kind,ev.id,'done');save();autoRender();return}
   const n=$('#mobrun');if(n)n.textContent=mobRunText()}
  if(s.timer){
   if(now>=s.timer.end){
-   if(now-s.timer.end>120000){WP.cancelTimed(st);msg='The timer ran out while the app was closed, so that set was not logged.';save();render();return}
-   WP.finishTimed(st,now);beep();if(s.timer){if(st.settings.voicePrompt!==false)speakText('Switch sides. Go.')}else announceRest();save();render();return}
+   if(now-s.timer.end>120000){WP.cancelTimed(st);msg='The timer ran out while the app was closed, so that set was not logged.';save();autoRender();return}
+   WP.finishTimed(st,now);beep();if(s.timer){if(st.settings.voicePrompt!==false)speakText('Switch sides. Go.')}else announceRest();save();autoRender();return}
   const tl=Math.ceil((s.timer.end-now)/1000),tn=$('#timern');if(tn)tn.textContent=WP.fmtTime(tl);return}
  if(!s.restEnd)return;
- if(WP.expireRest(st,now)){beep();WP.autoStartTimed(st,now);const g=WP.guide(st);say(g.text);speakRestOver(g);save();render();return}
+ if(WP.expireRest(st,now)){beep();WP.autoStartTimed(st,now);const g=WP.guide(st);say(g.text);speakRestOver(g);save();autoRender();return}
  const left=Math.ceil((s.restEnd-now)/1000);
  const n=$('#restn');if(n)n.textContent=WP.fmtTime(left);
  if(route==='now'){const m=$('#gmain');if(m&&m.tagName==='H1')m.textContent='Rest '+WP.fmtTime(left)}}
@@ -4249,9 +4292,10 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
  else if(a==='rampreset'){if(confirm2('resetramp'+st.plan.style,'Reset the warm-up ramp for '+WP.STYLES[st.plan.style].label+' to its default?')){WP.resetStyleRamp(st,st.plan.style);msg='Warm-up ramp reset to the default.'}}
  else if(a==='mobstart'){const sp=WP.mobSpec(el.dataset.id);WP.mobStart(st,el.dataset.k,el.dataset.id,Date.now());try{beep()}catch(e){}if(st.settings.voicePrompt!==false)speakText(sp&&sp.perSide?WP.mobSideWord(sp,0)+' side. Go.':'Go.')}
   else if(a==='mobcancel'){WP.mobCancel(st)}
-  else if(a==='mobdone'){const s=st.session;if(s&&s.mob&&(el.dataset.k==='warm'||el.dataset.k==='stretch')){const k=el.dataset.k,id=el.dataset.id;if(s.mob[k][id])delete s.mob[k][id];else s.mob[k][id]=Date.now();
-  if(k==='warm'&&s.mob.plan&&s.idx===0&&!(s.sets&&s.sets.length)){const ids=s.mob.plan.warm||[];if(ids.length&&ids.every(x=>s.mob.warm[x])){s.ackIdx=s.idx;s.mob.hide=s.mob.hide||{};s.mob.hide.warm=true;msg='Warm-up complete. Starting the first exercise.'}}}}
- else if(a==='mobskip'){const s=st.session;if(s&&s.mob&&(el.dataset.k==='warm'||el.dataset.k==='stretch')){s.mob.hide=s.mob.hide||{};s.mob.hide[el.dataset.k]=true}}
+  else if(a==='mobdone'){const s=st.session;if(s&&s.mob&&(el.dataset.k==='warm'||el.dataset.k==='stretch')){const k=el.dataset.k,id=el.dataset.id;if(!s.mob[k][id]){s.mob[k][id]=Date.now();mobAfter(k,id,'done')}}}
+  else if(a==='mobskipone'){const s=st.session;if(s&&s.mob&&(el.dataset.k==='warm'||el.dataset.k==='stretch')){const k=el.dataset.k,id=el.dataset.id;s.mob.skip=s.mob.skip||{warm:{},stretch:{}};s.mob.skip[k]=s.mob.skip[k]||{};if(!s.mob.skip[k][id]&&!s.mob[k][id]){s.mob.skip[k][id]=Date.now();if(s.mobRun&&s.mobRun.id===id)s.mobRun=null;mobAfter(k,id,'skipped')}}}
+  else if(a==='mobgo'){const r0=st.session&&st.session.mobRun,sp=r0&&WP.mobSpec(r0.id);WP.mobGo(st,Date.now());try{beep()}catch(e){}if(st.settings.voicePrompt!==false)speakText(sp&&sp.perSide?WP.mobSideWord(sp,r0.side)+' side. Go.':'Go.')}
+  else if(a==='mobskip'){const s=st.session;if(s&&s.mob&&(el.dataset.k==='warm'||el.dataset.k==='stretch')){s.mob.hide=s.mob.hide||{};s.mob.hide[el.dataset.k]=true}}
  else if(a==='mobshow'){const s=st.session;if(s&&s.mob&&s.mob.hide&&el.dataset.k==='warm'&&!(s.sets&&s.sets.length)){delete s.mob.hide.warm}}
  else if(a==='setmissgear'){{const mv=$('#missgear').value;st.settings.missingGear=(mv==='auto'||mv==='off')?mv:'ask'};msg='Saved.'}
  else if(a==='setwurest'){const wr=Number($('#wurest').value);if(!Number.isInteger(wr)||wr<WP.DEFAULT_CFG.restMin||wr>WP.DEFAULT_CFG.restMax)throw Error('Warm-up rest must be a whole number of seconds from '+WP.DEFAULT_CFG.restMin+' to '+WP.DEFAULT_CFG.restMax);st.settings.warmupRest=wr;msg='Saved.'}
@@ -4368,8 +4412,17 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
  else if(a==='export'){st.settings.backupAt=Date.now();const b=new Blob([WP.exportBackup(st,Date.now())],{type:'application/json'});const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='workout-platform-05-backup.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),2000);msg='Backup exported.'}
  }catch(e){msg=e.message;restore=null}
  save();if(defer)setTimeout(render,350);else render()}
+var lastAuto=0,downT=0;
+function autoRender(){
+ lastAuto=Date.now();let anchors=[];
+ try{if(route==='now'){const bs=document.querySelectorAll('#main button[data-a]');for(const b of bs){const r=b.getBoundingClientRect();if(r.top>=70&&r.bottom<=window.innerHeight-70){anchors.push({k:b.dataset.a+'|'+(b.dataset.id||b.dataset.k||'')+'|'+(b.textContent||'').trim().slice(0,40),top:r.top});if(anchors.length>=8)break}}}}catch(e){anchors=[]}
+ render();
+ try{if(anchors.length){const bs=Array.from(document.querySelectorAll('#main button[data-a]'));for(const an of anchors){const b=bs.find(x=>x.dataset.a+'|'+(x.dataset.id||x.dataset.k||'')+'|'+(x.textContent||'').trim().slice(0,40)===an.k);if(b){const nt=b.getBoundingClientRect().top;if(Math.abs(nt-an.top)>1)window.scrollBy(0,nt-an.top);break}}}}catch(e){}
+}
+document.addEventListener('pointerdown',()=>{downT=Date.now()},true);
 function stopHold(){clearTimeout(holdT);clearInterval(holdI);holdT=null;holdI=null}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(downT>0&&lastAuto>0&&downT<lastAuto+400&&Date.now()-lastAuto<1500){e.preventDefault&&e.preventDefault();return}
  if(b.dataset.r){const same=route===b.dataset.r;route=b.dataset.r;msg='';if(same){if(route==='plan'){planSub=null;planPos=null}else if(route==='history'){hview='menu';repSub=null;hdate=null;hex=null}else if(route==='settings'){setSub=null}}render();return}
  if(b.dataset.hold&&suppressClick){suppressClick=false;return}
  if(b.dataset.a)act(b.dataset.a,b)});
