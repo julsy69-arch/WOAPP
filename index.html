@@ -1,11 +1,11 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.46</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.47</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
 .card,.plain{background:#fff;border-radius:14px;padding:14px;margin:12px 0}.warn{background:#fff1c9}label{display:block;margin:10px 0}input,select{font:inherit;width:100%;padding:12px;box-sizing:border-box;margin-top:4px}
 input[type=checkbox]{width:auto}button{font:inherit;padding:12px 16px;margin:6px 4px 6px 0;border-radius:10px;border:1px solid #17304b;background:#fff}button:disabled{opacity:.45}button.big{width:100%;background:#17304b;color:#fff;padding:16px}button.sel{background:#17304b;color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccd}nav button{flex:1;margin:0;border:0;border-radius:0;padding:18px 2px}nav .on{background:#17304b;color:#fff}
 .rest{background:#fff1c9;padding:14px;border-radius:14px;margin:12px 0;font-size:22px}.msg{background:#d9eaff;padding:12px;border-radius:10px;margin:12px 0}
 .cue{font-size:22px;font-weight:600}.req{color:#456}.cur{font-weight:700}.guided h1{font-size:34px}.guided .exname{font-size:30px;margin:4px 0}.small{font-size:14px}fieldset{margin:10px 0;border-radius:10px}.banner{background:#fff1c9;padding:10px 14px;font-size:15px}table td{padding:4px 8px}#err{display:none;background:#ffd9d9;color:#600;padding:10px 14px;font-size:15px;white-space:pre-wrap}
 .xc{border-top:1px solid #dde;padding:8px 0}.x1{font-weight:600}.x2{color:#456}.edit{background:#f4f7fb;border-radius:10px;padding:8px;margin-top:6px}
-.rirrow{display:flex;gap:6px}.rirrow button{flex:1;margin:4px 0;padding:16px 0;font-size:22px}
+.rirrow{display:flex;gap:6px}.rirstep{display:flex;gap:6px;align-items:center}.rirstep button{flex:0 0 64px;margin:0;padding:12px 0;font-size:28px;user-select:none;-webkit-user-select:none;touch-action:manipulation}.rirstep button.rf{font-size:22px}.rirstep .rirval{flex:1;text-align:center;font-size:20px}.rirrow button{flex:1;margin:4px 0;padding:16px 0;font-size:22px}
 .stepper{display:flex;gap:6px;align-items:flex-end}.stepper label{flex:1;margin:0}.stepper input{text-align:center;margin-top:0}.stepper button{flex:0 0 64px;margin:0;padding:12px 0;font-size:28px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .navrow{display:flex;gap:8px}.navrow button{flex:1;margin:6px 0}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wd{font-size:12px;border:1px solid #ccd;border-radius:8px;padding:4px;overflow:hidden}.wd b{display:block}.wd.today{background:#17304b;color:#fff}.dayhead{margin:0 0 4px 0}.pick{display:block;width:100%;text-align:left;margin:4px 0}.pickres{max-height:340px;overflow:auto}.notepanel{white-space:pre-wrap}.stickybar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:8px 0;background:linear-gradient(180deg,var(--bg) 80%,var(--fade))}.stickybar button{margin:0}label.dim{opacity:.6}
@@ -91,7 +91,7 @@ fieldset{border-color:var(--line2)}
 <nav><button data-r="now">Now</button><button data-r="plan">Plan</button><button data-r="history">History</button><button data-r="settings">Settings</button></nav>
 <script>
 (function(g){'use strict';
-const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.46';
+const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.47';
 const TEST_BUILD=false;
 const REST={
  heavy_squat:{label:'Heavy squat',min:180,max:300,def:240},
@@ -255,6 +255,14 @@ const assumeRir=v=>{
  return (v===''||v===null||v===undefined||Number.isNaN(Number(v)))?{rir:1,rirSource:'assumed'}:{rir:Number(v),rirSource:'logged'};
 };
 const rirLabel=r=>r.failure?'F':((r.rirSource==='logged'&&r.rir>=4)?'4+':String(r.rir));
+const RPE_STEPS=[5,6,7,7.5,8,8.5,9,9.5,10];
+const rpeToRir=v=>{v=Number(v);if(!(v>=0))return 1;if(v>=9.5)return 0;if(v>=9)return 1;if(v>=8.5)return 1.5;if(v>=8)return 2;if(v>=7.5)return 2.5;if(v>=7)return 3;if(v>=6)return 4;return 5};
+const rirToRpe=r=>{if(r===null||r===undefined||!Number.isFinite(Number(r)))return null;return Math.max(5,Math.min(10,10-Number(r)))};
+const fmtRpe=v=>v==null?'':(v<=5?'5 or lower':(Number.isInteger(v)?String(v):v.toFixed(1)));
+const rpeOf=r=>r.failure?10:(Number.isFinite(r.rpe)?r.rpe:rirToRpe(r.rir));
+const rpeLabel=r=>fmtRpe(rpeOf(r));
+const rirModeOf=st=>{const m=st&&st.settings&&st.settings.rirMode;return m==='rpe'||m==='none'?m:'rir'};
+const rirShown=(st,r)=>rirModeOf(st)==='rpe'?rpeLabel(r):rirLabel(r);
 const e1rmOf=s=>epley(s.weight,s.reps+s.rir);
 const DEFAULT_CFG={inc:5,bar:45,straightRir:1,targetRir:1,ascendLb:10,warmupRestSec:60,restStep:15,restMin:15,restMax:900};
 const LBKG=0.45359237, UNITS=['lb','kg'], BAR={lb:45,kg:20}, ASC={lb:10,kg:5};
@@ -552,7 +560,7 @@ function cfgFor(st,exId){
  const list=loadList(st,exId,u);
  c.bar=barTag(ex)?barFor(st,exId,u):(list&&list.length?list[0]:c.inc);
  c.snap=w=>snapLoad(st,exId,w,u).weight;
- c.snapList=w=>snapIfList(st,exId,w,u);c.rirOff=!!(st.settings&&st.settings.rirOn===false);
+ c.snapList=w=>snapIfList(st,exId,w,u);c.rirOff=!!(st.settings&&st.settings.rirOn===false);c.rpeMode=!!(st.settings&&st.settings.rirMode==='rpe');
  if(sp&&sp.mode==='stack'){c.inc=sp.inc;c.bar=sp.min;c.sp=sp}
  return c;
 }
@@ -643,8 +651,8 @@ function planNext(item,sets,cfg,structure){
  cfg=Object.assign({},DEFAULT_CFG,cfg||{});
  const prev=sets[sets.length-1],o=ruleStep(prev,item,cfg);
  const R=o.range.min===o.range.max?String(o.range.min):o.range.min+'-'+o.range.max;
- const base=cfg.rirOff?('Last set '+fmtW(prev.weight)+' x '+prev.reps+', range '+R+'. '):('Last set '+fmtW(prev.weight)+' x '+prev.reps+' at RIR '+rirLabel(prev)+' = '+o.calc+' calculated reps, range '+R+'. ');
- const aim='so the next set lands at '+o.range.min+' reps'+(cfg.rirOff?'':' with '+o.tr+' in reserve')+' (calculated '+fmtW(o.raw)+', loads as '+fmtW(o.weight)+')';
+ const base=cfg.rirOff?('Last set '+fmtW(prev.weight)+' x '+prev.reps+', range '+R+'. '):('Last set '+fmtW(prev.weight)+' x '+prev.reps+(cfg.rpeMode?' at RPE '+rpeLabel(prev):' at RIR '+rirLabel(prev))+' = '+o.calc+' calculated reps, range '+R+'. ');
+ const aim='so the next set lands at '+o.range.min+' reps'+(cfg.rirOff?'':(cfg.rpeMode?' at about RPE '+fmtRpe(rirToRpe(o.tr)):' with '+o.tr+' in reserve'))+' (calculated '+fmtW(o.raw)+', loads as '+fmtW(o.weight)+')';
  if(o.dir==='up')return {weight:o.weight,why:base+'Above the range: weight raised '+aim+'.'};
  if(o.dir==='down')return {weight:o.weight,why:base+(prev.failure?'Failure: ':'Below the range: ')+'weight lowered '+aim+'.'};
  return {weight:prev.weight,why:base+'Held at '+fmtW(prev.weight)+'.'};
@@ -710,7 +718,7 @@ function ensure(st,now){
  if(!Array.isArray(st.archives))st.archives=[];if(!Number.isInteger(st.archiveSeq))st.archiveSeq=0;
  if(st.maps&&(typeof st.maps!=='object'||!st.maps.entries||typeof st.maps.entries!=='object'))delete st.maps;
  if(st.settings.unit!=='kg')st.settings.unit='lb';
- st.settings.plate125=!!st.settings.plate125;if(typeof st.settings.voicePrompt!=='boolean')st.settings.voicePrompt=true;if(typeof st.settings.mobilitySuggest!=='boolean')st.settings.mobilitySuggest=true;if(typeof st.settings.backupRemind!=='boolean')st.settings.backupRemind=true;if(typeof st.settings.autoInc!=='boolean')st.settings.autoInc=true;if(typeof st.settings.rirOn!=='boolean')st.settings.rirOn=true;{const bd=Math.floor(Number(st.settings.backupDays));st.settings.backupDays=(bd>=1&&bd<=60)?bd:7}if(typeof st.settings.clubPage!=='boolean')st.settings.clubPage=false;if(st.settings.missingGear!=='auto'&&st.settings.missingGear!=='off')st.settings.missingGear='ask';
+ st.settings.plate125=!!st.settings.plate125;if(typeof st.settings.voicePrompt!=='boolean')st.settings.voicePrompt=true;if(typeof st.settings.mobilitySuggest!=='boolean')st.settings.mobilitySuggest=true;if(typeof st.settings.backupRemind!=='boolean')st.settings.backupRemind=true;if(typeof st.settings.autoInc!=='boolean')st.settings.autoInc=true;{const rm=st.settings.rirMode;if(rm!=='rir'&&rm!=='rpe'&&rm!=='none')st.settings.rirMode=st.settings.rirOn===false?'none':'rir';st.settings.rirOn=st.settings.rirMode!=='none'}{const bd=Math.floor(Number(st.settings.backupDays));st.settings.backupDays=(bd>=1&&bd<=60)?bd:7}if(typeof st.settings.clubPage!=='boolean')st.settings.clubPage=false;if(st.settings.missingGear!=='auto'&&st.settings.missingGear!=='off')st.settings.missingGear='ask';
  let wr=Number(st.settings.warmupRest);if(!Number.isFinite(wr))wr=DEFAULT_CFG.warmupRestSec;
  st.settings.warmupRest=Math.min(DEFAULT_CFG.restMax,Math.max(DEFAULT_CFG.restMin,Math.round(wr)));
  if(!st.last)st.last={};
@@ -849,7 +857,7 @@ function lastSetInfo(st){
  const of=item?(isUni(item)?setsTarget(st,item)/2:setsTarget(st,item)):rec.setNo;
  const u=recUnit(st,rec)+(recEa(rec)?' ea':'');
  if(rec.timed)return {rec,setNo:rec.setNo,of,text:'Timed set '+rec.setNo+' of '+of+(rec.side?', '+(rec.side==='L'?'left':'right')+' side':'')+': '+rec.secs+' seconds'};
- return {rec,setNo:rec.setNo,of,text:'Work set '+rec.setNo+' of '+of+(rec.side?', '+(rec.side==='L'?'left':'right')+' side':'')+': '+fmtW(rec.weight)+' '+u+' x '+rec.reps+(st.settings.rirOn===false?'':', RIR '+rirLabel(rec)+(rec.rirSource==='assumed'?' (assumed)':''))};
+ return {rec,setNo:rec.setNo,of,text:'Work set '+rec.setNo+' of '+of+(rec.side?', '+(rec.side==='L'?'left':'right')+' side':'')+': '+fmtW(rec.weight)+' '+u+' x '+rec.reps+(st.settings.rirOn===false?'':(rirModeOf(st)==='rpe'?', RPE '+rpeLabel(rec):', RIR '+rirLabel(rec))+(rec.rirSource==='assumed'?' (assumed)':''))};
 }
 function swapTo(st,i){const it=currentItem(st);if(!it)throw Error('No active exercise');const a=(ALT[it.exId]||[])[i];if(!a)throw Error('No such alternative');
  st.session.swap[it.exId]=a;return a}
@@ -873,7 +881,7 @@ function logWarmup(st,{now},cfg){
  s.sets.push(rec);s.lastSetT=now;s.warmupDone[it.exId]=done+1;
  startRest(st,c.warmupRestSec,'warmup',it.exId,now);return rec;
 }
-function logSet(st,{weight,reps,rirInput,now},cfg){
+function logSet(st,{weight,reps,rirInput,rpeInput,now},cfg){
  const s=st.session,it=currentItem(st);if(!s||!it)throw Error('No active exercise');
  const sw=s.swap[it.exId],sp=sw?null:equipSpec(st,it.exId);
  if(sp&&sp.mode==='unset')throw Error('Add this machine to your equipment for this location before logging');
@@ -882,9 +890,14 @@ function logSet(st,{weight,reps,rirInput,now},cfg){
  if(!Number.isFinite(weight)||weight<0)throw Error('Weight must be 0 or more');
  if(!Number.isInteger(reps)||reps<0||reps>1000)throw Error('Reps must be a whole number');
  if(sp&&sp.mode==='stack'&&!onStack(weight,sp))throw Error('Weight must be a pin on this stack: '+sp.min+' to '+sp.max+' in steps of '+sp.inc);
- const r=st.settings.rirOn===false?{rir:null,rirSource:'none'}:assumeRir(rirInput);
- if(r.rirSource==='logged'&&(r.rir<0||r.rir>10))throw Error('RIR must be 0-10');
- const wn=workSetsFor(st,it.exId).length,uniNow=isUni(it);const rec=baseRec(st,it,now,'work',weight,reps,r,uniNow?Math.floor(wn/2)+1:wn+1);if(uniNow)rec.side=sideFor(it,wn);
+ const rmode=rirModeOf(st);let rpeIn=null,r;
+ if(rmode==='none')r={rir:null,rirSource:'none'};
+ else if(rmode==='rpe'){
+  if(rpeInput===undefined||rpeInput===null||rpeInput==='')r=assumeRir('');
+  else if(rpeInput==='F')r=assumeRir('F');
+  else{const pv=Number(rpeInput);if(!Number.isFinite(pv)||pv<5||pv>10)throw Error('RPE must be from 5 to 10');rpeIn=pv;r={rir:rpeToRir(pv),rirSource:'logged'}}
+ }else{r=assumeRir(rirInput);if(r.rirSource==='logged'&&(r.rir<0||r.rir>10))throw Error('RIR must be 0-10')}
+ const wn=workSetsFor(st,it.exId).length,uniNow=isUni(it);const rec=baseRec(st,it,now,'work',weight,reps,r,uniNow?Math.floor(wn/2)+1:wn+1);if(rpeIn!==null)rec.rpe=rpeIn;if(uniNow)rec.side=sideFor(it,wn);
  if(sw){rec.alt=sw.name;if(sw.id)rec.altId=sw.id;if(sw.perHand)rec.ea=true}
  s.sets.push(rec);s.lastSetT=now;
  if(uniNow&&wn%2===0&&!it.sideRest){s.restEnd=null;s.restKind=null;s.restUndo=null;s.restPlanned=0}
@@ -1239,7 +1252,7 @@ function historyByDate(st){
   for(const r of s.sets){
    const key=r.alt||r.exId;
    if(!(key in idx)){idx[key]=ex.length;ex.push({exId:r.exId,name:r.alt||(exById(r.exId)||{name:r.exId}).name,sets:[],note:(s.notes&&s.notes[r.exId])||'',skipped:(s.skipped&&s.skipped[r.exId])||0})}
-   ex[idx[key]].sets.push({kind:r.kind,setNo:r.setNo,side:r.side||'',weight:showWeight(st,r),reps:r.reps,rir:rirLabel(r),assumed:r.rirSource==='assumed',ea:recEa(r),failure:!!r.failure});
+   ex[idx[key]].sets.push({kind:r.kind,setNo:r.setNo,side:r.side||'',weight:showWeight(st,r),reps:r.reps,rir:rirShown(st,r),assumed:r.rirSource==='assumed',ea:recEa(r),failure:!!r.failure});
   }
   (s.archived||[]).forEach(a=>ex.push({exId:a.exId,name:a.name,sets:[],note:'',archived:true,archiveId:a.archiveId,deleted:archiveGone(st,a.archiveId)}));
   out.push({id:s.id,date:s.date||dateKey(s.startedAt),startedAt:s.startedAt,endedAt:s.endedAt||null,dayId:s.dayId,exercises:ex,resets:(s.resets||[]).slice(),mob:s.mob||null});
@@ -1865,7 +1878,7 @@ function exportSheets(st,now){
  sessions.forEach(o=>{const s=o.s,sets=Array.isArray(s.sets)?s.sets:[],seen={},exs=[];
   sets.forEach(r=>{const first=!seen[r.exId];seen[r.exId]=1;if(exs.indexOf(r.exId)<0)exs.push(r.exId);
    const w=Number(r.weight)>0?Number(r.weight):'Bodyweight',lg=r.rirSource!=='assumed'&&Number.isFinite(r.rir);
-   hist.push([s.date||dt(s.startedAt).slice(0,10),dayName(s),exName(r.exId),r.exId,r.setNo,r.kind==='warmup'?'Warm-up':'Working',w,Number(r.weight)>0?(r.u||unit):'',r.reps,lg?r.rir:'',lg?'Logged':'Not logged',r.side==='L'?'Left':(r.side==='R'?'Right':''),r.restPlannedSec||'',r.restSinceLastSetSec==null?'':r.restSinceLastSetSec,first&&s.notes&&s.notes[r.exId]?s.notes[r.exId]:'',o.src])});
+   hist.push([s.date||dt(s.startedAt).slice(0,10),dayName(s),exName(r.exId),r.exId,r.setNo,r.kind==='warmup'?'Warm-up':'Working',w,Number(r.weight)>0?(r.u||unit):'',r.reps,lg?(st.settings.rirMode==='rpe'?Math.max(5,rpeOf(r)):r.rir):'',lg?'Logged':'Not logged',r.side==='L'?'Left':(r.side==='R'?'Right':''),r.restPlannedSec||'',r.restSinceLastSetSec==null?'':r.restSinceLastSetSec,first&&s.notes&&s.notes[r.exId]?s.notes[r.exId]:'',o.src])});
   const mb=s.mob,tick=k=>mb&&mb[k]?Object.keys(mb[k]).map(id=>{const x=mobById(id);return x?x[2]:id}).join('; '):'';
   const sk=s.skipped?Object.keys(s.skipped).reduce((n,k)=>n+(Number(s.skipped[k])||0),0):0;
   sess.push([s.date||dt(s.startedAt).slice(0,10),dayName(s),locName(s),dt(s.startedAt),dt(s.endedAt),s.startedAt&&s.endedAt?Math.round((s.endedAt-s.startedAt)/60000):'',sets.filter(r=>r.kind==='work').length,sets.filter(r=>r.kind==='warmup').length,exs.map(exName).join('; '),tick('warm'),tick('stretch'),sk||'',o.src])});
@@ -1879,8 +1892,9 @@ function exportSheets(st,now){
  (st.storedPlans||[]).filter(p=>p&&p.source!=='preloaded'&&Array.isArray(p.weeks)).forEach(p=>p.weeks.forEach((w,i)=>addPlan(p.name,i+1,w.week,w.days)));
  const arc=[['Archived on','Exercise','Exercise ID','Workout date','Type','Set no.','Side','Weight','Unit','Reps','RIR','Archive ID']];
  (st.archives||[]).forEach(a=>a.sets.forEach(x=>{const r=x.rec,lg=r.rirSource!=='assumed'&&Number.isFinite(r.rir);
-  arc.push([dt(a.archivedAt).slice(0,10),a.name,a.exId,x.date,r.kind==='warmup'?'Warm-up':'Working',r.setNo,r.side==='L'?'Left':(r.side==='R'?'Right':''),Number(r.weight)>0?Number(r.weight):'Bodyweight',Number(r.weight)>0?(r.u||unit):'',r.reps,lg?r.rir:'',a.id])}));
+  arc.push([dt(a.archivedAt).slice(0,10),a.name,a.exId,x.date,r.kind==='warmup'?'Warm-up':'Working',r.setNo,r.side==='L'?'Left':(r.side==='R'?'Right':''),Number(r.weight)>0?Number(r.weight):'Bodyweight',Number(r.weight)>0?(r.u||unit):'',r.reps,lg?(st.settings.rirMode==='rpe'?Math.max(5,rpeOf(r)):r.rir):'',a.id])}));
  if(st.settings&&st.settings.rirOn===false){hist.forEach((row,i)=>{hist[i]=row.filter((_,k)=>k!==9&&k!==10)});arc.forEach((row,i)=>{arc[i]=row.filter((_,k)=>k!==10)})}
+ else if(st.settings&&st.settings.rirMode==='rpe'){hist[0][9]='RPE';hist[0][10]='RPE source';arc[0][10]='RPE'}
  return [{name:'History',rows:hist},{name:'Sessions',rows:sess},{name:'Exercises',rows:exr},{name:'Plan',rows:plans},{name:'Archives',rows:arc}];
 }
 // ---- themes: pick a background color and a button color (glass-look buttons) ----
@@ -2094,7 +2108,7 @@ function wbHeader(grid){
   const col=re=>r.findIndex(c=>re.test(c));
   const date=col(/^date$/),ex=col(/^exercise$/);
   if(date<0||ex<0)continue;
-  return {row:i,date,day:col(/^day$/),sess:col(/^(session|workout day|phase)$/),ex,exid:col(/^exercise id$/),set:col(/^(set|set no\.?)$/),load:col(/^(weight( \/ load)?|load)$/),unit:col(/^unit$/),reps:col(/^(reps( \/ time)?|reps \/ steps)$/),status:col(/^status$/),notes:col(/^(body response \/ notes|notes?|note)$/),type:col(/^type$/),rir:col(/^rir$/),side:col(/^side$/),order:col(/^order$/),setsC:col(/^sets$/),target:col(/^target reps/),initial:col(/^initial load/),rest:col(/^rest$/),fb:col(/^fallback$/),cat:col(/^category$/),coach:col(/^coaching/)};
+  return {row:i,date,day:col(/^day$/),sess:col(/^(session|workout day|phase)$/),ex,exid:col(/^exercise id$/),set:col(/^(set|set no\.?)$/),load:col(/^(weight( \/ load)?|load)$/),unit:col(/^unit$/),reps:col(/^(reps( \/ time)?|reps \/ steps)$/),status:col(/^status$/),notes:col(/^(body response \/ notes|notes?|note)$/),type:col(/^type$/),rir:col(/^rir$/),rpe:col(/^rpe$/),side:col(/^side$/),order:col(/^order$/),setsC:col(/^sets$/),target:col(/^target reps/),initial:col(/^initial load/),rest:col(/^rest$/),fb:col(/^fallback$/),cat:col(/^category$/),coach:col(/^coaching/)};
  }
  return null;
 }
@@ -2133,7 +2147,8 @@ function parseHistorySheets(sheets){
    let side=cell(h.side)?String(cell(h.side)).slice(0,1).toUpperCase():'';
    if(!side){const sm=/(Right|Left)/i.exec(raw);if(sm)side=sm[1][0].toUpperCase()}
    const rirCell=h.rir>=0?cell(h.rir):null;
-   const rir=warm?null:(rirCell!==null&&rirCell!==''&&!isNaN(Number(rirCell))?Number(rirCell):wbRir(cell(h.notes)));
+   const rpeCell=h.rpe>=0?cell(h.rpe):null;
+   const rir=warm?null:(rirCell!==null&&rirCell!==''&&!isNaN(Number(rirCell))?Number(rirCell):(rpeCell!==null&&rpeCell!==''&&!isNaN(Number(rpeCell))?rpeToRir(Number(rpeCell)):wbRir(cell(h.notes))));
    const d=days[date]||(days[date]={date,sets:[]});
    const rec={name:raw,key,alias:!!m.alias,exId:m.id||null,setNo,weight:w,reps:Math.round(reps),rir:rir,side:side||null,warm};
    d.sets.push(rec);
@@ -2733,7 +2748,7 @@ function exerciseDetail(st,sid,key){
  const planned=item?(item.sets+' sets \u00d7 '+(isTimed(item)?item.timedSec+' sec':(item.maxReps>item.reps?item.reps+'\u2013'+item.maxReps:item.reps)+' reps')):null;
  let best=null;
  const sets=rows.map(r=>{
-  const o={kind:r.kind,setNo:r.setNo,side:r.side||'',timed:!!r.timed,secs:r.secs||0,reps:r.reps,weight:r.timed?'':showWeight(st,r),ea:!!recEa(r),rir:r.timed?'':rirLabel(r),assumed:r.rirSource==='assumed',rest:r.restPlannedSec||0};
+  const o={kind:r.kind,setNo:r.setNo,side:r.side||'',timed:!!r.timed,secs:r.secs||0,reps:r.reps,weight:r.timed?'':showWeight(st,r),ea:!!recEa(r),rir:r.timed?'':rirShown(st,r),assumed:r.rirSource==='assumed',rest:r.restPlannedSec||0};
   if(r.kind==='work'&&!r.timed&&r.reps>0&&Number(o.weight)>0){const e=epleyReps(Number(o.weight),r.reps);if(!best||e>best.e)best={e,w:Number(o.weight),reps:r.reps}}
   return o});
  return {sid,key,name:first.alt||(exById(first.exId)||{name:first.exId}).name,title:day?dayLabel(st,s.dayId):'Workout',date:s.date||dateKey(s.startedAt),startedAt:s.startedAt,planned,sets,best:best?{e1rm:Math.round(best.e),w:best.w,reps:best.reps}:null,note:(s.notes&&s.notes[first.exId])||'',skipped:(s.skipped&&s.skipped[first.exId])||0,unit:st.settings.unit};
@@ -2775,7 +2790,7 @@ function allExercisesToday(st){
  });
 }
 
-const API={condensedHistory,exerciseDetail,clubStatus,allExercisesToday,...GEN,...GEN2,coreKey,moveIndex,typicalFor,defaultEquipment,statedEquipment,FAMILY,isMachineWork,TYP,alternativesFor,equipmentStatus,setMachinesComplete,searchExFor,isWlExcluded,wlCats,wlCheck,wlCheckDay,PRESET_WL,importReview,importPick,importConfirmDefaults,importBlockers,approveImport,freeWeekdays,APP,SCHEMA,VERSION,TEST_BUILD,REST,EQUIPMENT,LIBRARY,UNITS,MAX_TRAVEL,MAX_TEMP_DAYS,searchEx,reportPreflight,reportDates,REPORT_MAP,REVIEWED,MASTER_GROUPS,parseMappingAudit,loadMaps,mapFor,normName,fmtW,GEAR_KINDS,BAR_TAGS,MY_GEAR,loadMyGear,barFor,barItemFor,barTag,validRange,noteRecent,replaceItem,loadList,snapLoad,snapIfList,roundStepFor,stepLoad,platePairs,assumedTotals,locKind,fallbackLoc,hasPlates,MAX_COMMERCIAL,commercialGyms,homeGym,addCommercial,renameLocation,itemLocations,setItemLocations,ruleStep,rangeOf,repText,targetRir,moveType,presetFor,applyPreset,applyStyle,styleWeightRows,bestSetOf,MOVE_TYPES,setNote,historyByDate,historyByExercise,historyExercises,epleyReps,resetSession,resetToday,reopenSession,canReopen,todaysSaved,THEMES,DEFAULT_THEME,themeOf,setTheme,themeCss,isMachine,isDumbbell,equipSpec,validStack,onStack,snapStack,cfgFor,recEa,unitLbl,unitOf,primary,convertW,showWeight,changeUnit,stepFor,dayLabel,ALT,STYLES,STRUCTURES,DAYNAMES,exById,epley,weightForReps,roundTo,assumeRir,rirLabel,e1rmOf,DEFAULT_CFG,stepOf,cfgOf,stepWeight,emptyStart,expireRest,isTimed,setItemTimed,startTimed,cancelTimed,finishTimed,autoStartTimed,timerLeft,planNext,nextWeight,warmupRamp,restFor,emptyPlan,testPlan,ensure,newState,startSession,currentItem,workSetsFor,exerciseStarted,mathSets,setsTarget,addSet,pendingWarmup,guide,lastSetInfo,swapTo,stayAtBar,logWarmup,logSet,adjustRest,undoRest,skipWarmup,endSession,newDay,layoutWeek,setDaysPerWeek,setWeekdayKind,setWeekDay,addItem,setPlanField,propagate,defaultRamp,setItemWarmup,resetRamp,setRampLines,removeItem,moveItem,removeDay,clearPlan,loadTestPlan,scheduleFor,isDone,missedList,remaining,bringPlan,bringOptions,skipMissed,applyBringForward,dropLater,dateKey,addDays,dow,weekStart,dateLabel,checksum,exportBackup,parseBackup,fmtTime,gearDefaults,locById,activeLocId,itemFor,lastKey,lastOf,addGearItem,deleteGearItem,setLocationItem,addLocation,deleteLocation,purgeExpired,setActiveLocation,startWarnings,tempGyms,savedTravel,missingGearMode,equipmentCheck,autoReplacements,applyStartReplacements,restorePlanAfterSession};
+const API={condensedHistory,exerciseDetail,clubStatus,allExercisesToday,...GEN,...GEN2,coreKey,moveIndex,typicalFor,defaultEquipment,statedEquipment,FAMILY,isMachineWork,TYP,alternativesFor,equipmentStatus,setMachinesComplete,searchExFor,isWlExcluded,wlCats,wlCheck,wlCheckDay,PRESET_WL,importReview,importPick,importConfirmDefaults,importBlockers,approveImport,freeWeekdays,APP,SCHEMA,VERSION,TEST_BUILD,REST,EQUIPMENT,LIBRARY,UNITS,MAX_TRAVEL,MAX_TEMP_DAYS,searchEx,reportPreflight,reportDates,REPORT_MAP,REVIEWED,MASTER_GROUPS,parseMappingAudit,loadMaps,mapFor,normName,fmtW,GEAR_KINDS,BAR_TAGS,MY_GEAR,loadMyGear,barFor,barItemFor,barTag,validRange,noteRecent,replaceItem,loadList,snapLoad,snapIfList,roundStepFor,stepLoad,platePairs,assumedTotals,locKind,fallbackLoc,hasPlates,MAX_COMMERCIAL,commercialGyms,homeGym,addCommercial,renameLocation,itemLocations,setItemLocations,ruleStep,rangeOf,repText,targetRir,moveType,presetFor,applyPreset,applyStyle,styleWeightRows,bestSetOf,MOVE_TYPES,setNote,historyByDate,historyByExercise,historyExercises,epleyReps,resetSession,resetToday,reopenSession,canReopen,todaysSaved,THEMES,DEFAULT_THEME,themeOf,setTheme,themeCss,isMachine,isDumbbell,equipSpec,validStack,onStack,snapStack,cfgFor,recEa,unitLbl,unitOf,primary,convertW,showWeight,changeUnit,stepFor,dayLabel,ALT,STYLES,STRUCTURES,DAYNAMES,exById,epley,weightForReps,roundTo,assumeRir,rirLabel,RPE_STEPS,rpeToRir,rirToRpe,fmtRpe,rpeOf,rpeLabel,rirModeOf,rirShown,e1rmOf,DEFAULT_CFG,stepOf,cfgOf,stepWeight,emptyStart,expireRest,isTimed,setItemTimed,startTimed,cancelTimed,finishTimed,autoStartTimed,timerLeft,planNext,nextWeight,warmupRamp,restFor,emptyPlan,testPlan,ensure,newState,startSession,currentItem,workSetsFor,exerciseStarted,mathSets,setsTarget,addSet,pendingWarmup,guide,lastSetInfo,swapTo,stayAtBar,logWarmup,logSet,adjustRest,undoRest,skipWarmup,endSession,newDay,layoutWeek,setDaysPerWeek,setWeekdayKind,setWeekDay,addItem,setPlanField,propagate,defaultRamp,setItemWarmup,resetRamp,setRampLines,removeItem,moveItem,removeDay,clearPlan,loadTestPlan,scheduleFor,isDone,missedList,remaining,bringPlan,bringOptions,skipMissed,applyBringForward,dropLater,dateKey,addDays,dow,weekStart,dateLabel,checksum,exportBackup,parseBackup,fmtTime,gearDefaults,locById,activeLocId,itemFor,lastKey,lastOf,addGearItem,deleteGearItem,setLocationItem,addLocation,deleteLocation,purgeExpired,setActiveLocation,startWarnings,tempGyms,savedTravel,missingGearMode,equipmentCheck,autoReplacements,applyStartReplacements,restorePlanAfterSession};
 if(typeof module!=='undefined')module.exports=API;else g.WP=API;
 })(typeof globalThis!=='undefined'?globalThis:this);
 </script><script>
@@ -3105,7 +3120,7 @@ function infoData(k){
   missgear:['Suggest replacement exercise','Checked when you tap Start. If equipment is missing where you start, you either pick a replacement for each exercise or let the app choose. Off skips the check and starts the workout with the planned exercises. Replacements last for that workout only and your saved plan is not changed.'],
   voice:['Spoken prompts','When you log a set, the voice says the rest time and the next set. When rest ends, it says "Rest over", the type of set and the reps required. It uses your phone\'s own voice, so it works without internet. Voice, speed and Test voice are on the Voice settings page.'],
   autoinc:['Automatic weight increase','When ticked, the app suggests a heavier weight after a set that beats your rep range. When not ticked, it suggests the same weight as your last set. Weight decreases after a missed set still apply. You can always type any weight.'],
-  rir:['Reps in reserve (RIR)','When ticked, you can enter how many reps you had left after each set (F = failed a rep). When not ticked, the RIR buttons, plan RIR targets, RIR columns and RIR text are hidden everywhere and weight suggestions use your reps only, as if every set landed on the plan target. RIR you already logged is kept and shows again if you tick this.'],
+  rir:['Effort rating: RIR, RPE or none','Choose how you rate each set. RIR is reps in reserve: how many clean reps you had left. RPE is the same idea on a 10 point scale, where 10 means no reps left (RPE = 10 minus RIR, with half steps). Use the minus and plus buttons on the workout screen, or F if you failed a rep. If you choose none, nothing is asked and RIR or RPE is hidden everywhere. Weight suggestions always work from reps in reserve, so RPE is converted using the table below the setting. Anything you logged before stays and shows in whichever scale you pick.'],
   mob:['Warm-up and stretch suggestions','Chosen from the muscles in that day\'s exercises. Warm-ups are prompted one at a time when you start the workout and stretches one at a time after the last exercise. Tap Done to move to the next, or Skip. Timed stretches run when you tap Start timer, and the app tells you when to switch sides. They are saved in the workout record only and never appear in reports.'],
   mobwarm:['Warm-up','About 5 to 8 minutes at an easy effort. Tap Done on each one. After the last, the first exercise starts (Skip all warm-ups does not start it). A Show warm-up prompts button stays until you log your first set. Saved in the workout record only, never in reports.'],
   mobstretch:['Stretches','About 8 to 12 minutes, 2 x 20 to 30 seconds each, mild to moderate tension and never into pain. Saved in the workout record only, never in reports.'],
@@ -3160,7 +3175,14 @@ function lastLine(){const l=WP.lastSetInfo(st);return l?`<p class="req">Last set
 function restBlock(){const s=st.session;if(!s||!s.restEnd)return '';
  const left=Math.ceil((s.restEnd-Date.now())/1000);
  return left>0?`<div class="rest" id="rest">Rest <b id="restn">${WP.fmtTime(left)}</b> <button data-a="skiprest">Skip rest</button>${restControls()}</div>`:''}
-function rirButtons(){if(st.settings.rirOn===false)return '';return `<div class="rir"><div class="small">RIR (reps in reserve). F = failed a rep. None selected counts as 1, assumed.</div><div class="rirrow">${['F',0,1,2,3,4].map(v=>`<button data-a="rir" data-v="${v}" class="${rirSel===v?'sel':''}">${v===4?'4+':v}</button>`).join('')}</div></div>`}
+function rirMode(){return WP.rirModeOf(st)}
+function rirList(){return rirMode()==='rpe'?WP.RPE_STEPS:[0,1,2,3,4]}
+function rirAssumed(){return rirMode()==='rpe'?9:1}
+function rirValText(v){if(v==='F')return 'F (failed a rep)';if(rirMode()==='rpe')return WP.fmtRpe(v);return v>=4?'4+':String(v)}
+function rirDisp(){return rirSel===null?rirValText(rirAssumed())+' (assumed)':rirValText(rirSel)}
+function rirStepTo(dir){const L=rirList();let cur=rirSel===null?rirAssumed():(rirSel==='F'?(rirMode()==='rpe'?10:0):rirSel);let i=L.indexOf(cur);if(i<0){i=0;L.forEach((x,k)=>{if(Math.abs(x-cur)<Math.abs(L[i]-cur))i=k})}i=Math.max(0,Math.min(L.length-1,i+dir));rirSel=L[i]}
+function rirButtons(){if(st.settings.rirOn===false)return '';const rpe=rirMode()==='rpe';return `<div class="rir"><div class="small">${rpe?'RPE (effort, 10 = no reps left)':'RIR (reps in reserve)'}. F = failed a rep. None chosen counts as ${rpe?'RPE 9':'RIR 1'}, assumed.</div><div class="rirstep"><button data-a="rirdn" aria-label="Lower ${rpe?'RPE':'RIR'}">&minus;</button><span class="rirval" id="rirval">${esc(rirDisp())}</span><button data-a="rirup" aria-label="Higher ${rpe?'RPE':'RIR'}">+</button><button data-a="rirf" class="rf${rirSel==='F'?' sel':''}" aria-label="Failed a rep">F</button></div></div>`}
+function rpeTableHtml(){const rows=[['10','0','Maximal completed set. No clean reps left.','Testing, final heavy single, occasional isolation failure'],['9.5','0','No full rep left, but a tiny load increase was possible.','Peaking, advanced lifters, rare heavy work'],['9','1','Very hard. One clean rep left.','Heavy strength work, final hypertrophy sets'],['8.5','1-2','Hard, between one and two reps left.','Heavy but controlled work'],['8','2','Challenging, strong technique, two reps left.','Main working sets for strength and hypertrophy'],['7.5','2-3','Productive but clearly submaximal.','Volume work, accumulation blocks'],['7','3','Smooth reps, three reps left.','Strength practice, technique, early sets'],['6','4','Easy-to-moderate working weight.','Warm-up transition, deloads, speed work'],['5 or lower','5+','Easy. More like technique or warm-up work.','Warm-ups, rehab, learning movement patterns']];return `<details><summary>RPE and reps in reserve table</summary><table><tr><th>RPE</th><th>Reps in reserve</th><th>What it means</th><th>Practical use</th></tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></details>`}
 function logForm(g){
  if(g.kind==='equip')return `<div class="card warn"><p class="cue">${esc(g.text)}</p><button class="big" data-a="goequip">Open Equipment</button></div>`;
  if(g.kind==='warmup')return `<div class="card"><p class="cue">${esc(g.text)}</p><p class="small">${g.custom?'Your custom ramp for this exercise.':'Fixed by the '+esc(WP.STYLES[st.plan.style].label)+' ramp.'} No weight, reps or RIR to enter.</p><button class="big" data-a="wudone">Done</button><button data-a="skipwu">Skip whole warm-up</button></div>`;
@@ -3289,8 +3311,9 @@ ${repOpen[rk]?exSearch(rk,'replace',di,ii,'Search for the new exercise'):''}
 ${equipBlock(it,di,ii)}
 <label>Sets<input data-f="${f('sets')}" type="number" value="${it.sets}"></label>
 <div class="stepper"><label>${steps?'Steps':'Min reps'}<input data-f="${f('reps')}" type="number" inputmode="numeric" value="${it.reps}"></label>${steps?'':`<label>Max reps (blank = same)<input data-f="${f('maxReps')}" type="number" inputmode="numeric" placeholder="same" value="${it.maxReps>it.reps?it.maxReps:''}"></label>`}</div>
-${steps?'':`${st.settings.rirOn===false?'':`<div class="stepper"><label>RIR low<input data-f="${f('rirLo')}" type="number" inputmode="numeric" value="${rir[0]}"></label><label>RIR high<input data-f="${f('rirHi')}" type="number" inputmode="numeric" value="${rir[1]}"></label></div>
-<p class="small">Weight changes use RIR ${WP.targetRir(it)}: a range of two uses the high number, three or more uses the middle. After every set the calculated reps (reps plus RIR) are compared with the rep range: above the max raises the weight, failure or below the min lowers it, and the new weight aims for the min reps with that RIR left, snapped to a weight you can load.</p>`}
+${steps?'':`${st.settings.rirOn===false?'':(st.settings.rirMode==='rpe'?`<div class="stepper"><label>RPE low<input data-f="${f('rpeLo')}" type="number" inputmode="numeric" value="${Math.max(5,10-rir[1])}"></label><label>RPE high<input data-f="${f('rpeHi')}" type="number" inputmode="numeric" value="${Math.max(5,10-rir[0])}"></label></div>
+<p class="small">Weight changes use about RPE ${WP.fmtRpe(WP.rirToRpe(WP.targetRir(it)))} (a range of two uses the high end of reps in reserve). After every set the app works out how many reps you could have done and compares that with the rep range: above the max raises the weight, failure or below the min lowers it.</p>`:`<div class="stepper"><label>RIR low<input data-f="${f('rirLo')}" type="number" inputmode="numeric" value="${rir[0]}"></label><label>RIR high<input data-f="${f('rirHi')}" type="number" inputmode="numeric" value="${rir[1]}"></label></div>
+<p class="small">Weight changes use RIR ${WP.targetRir(it)}: a range of two uses the high number, three or more uses the middle. After every set the calculated reps (reps plus RIR) are compared with the rep range: above the max raises the weight, failure or below the min lowers it, and the new weight aims for the min reps with that RIR left, snapped to a weight you can load.</p>`)}
 <label><input data-f="${f('sensitive')}" type="checkbox" ${it.sensitive?'checked':''}> Joint-sensitive (uses the joint-sensitive style preset)</label>`}
 <label>Planned weight (${esc(WP.unitLbl(st,it.exId))}; blank = auto from last workout)<input data-f="${f('weight')}" type="number" step="any" placeholder="auto" value="${it.weight>0?WP.fmtW(it.weight):''}"></label>
 <label>Rest sec (blank = default)<input data-f="${f('restSec')}" type="number" placeholder="${WP.restFor(Object.assign({},it,{restSec:undefined}))}" value="${Number.isFinite(it.restSec)?it.restSec:''}"></label>
@@ -3301,7 +3324,7 @@ function stylePreview(k){
  const rows=WP.styleWeightRows(st,k),S=WP.STYLES[k],unitTxt=st.settings.unit;
  const rg=(a,b)=>a===b?String(a):a+'-'+b,fw=w=>w>0?WP.fmtW(w):'blank';
  return `<div class="edit"><p class="small"><b>Preview: ${esc(S.label)}.</b> Nothing changes until you tap Implement style. Weights come from your best set (highest estimated 1RM) in your most recent workout of each exercise, or from the planned weight when there is no history, converted to the new rep range and snapped to a weight you can load. Custom warm-up ramps are replaced by this style's ramp. A ~ marks a less reliable estimate (more than 12 reps involved).</p>
-<table><tr><th>Exercise</th><th>Sets x reps${st.settings.rirOn===false?'':', RIR'}</th><th>Weight (${esc(unitTxt)})</th></tr>${rows.map(r=>`<tr><td>${esc(WP.DAYNAMES[st.plan.week.indexOf(r.day)]?WP.DAYNAMES[st.plan.week.indexOf(r.day)].slice(0,3):'')} ${esc(r.name)}</td><td>${r.old.sets}x${rg(r.old.min,r.old.max)} &rarr; ${r.neu.sets}x${rg(r.neu.min,r.neu.max)}${st.settings.rirOn===false?'':', RIR '+r.neu.rir[0]+'-'+r.neu.rir[1]}</td><td>${r.neu.weight>0?esc(fw(r.old.weight))+' &rarr; '+esc(fw(r.neu.weight))+(r.reliable?'':' ~'):'no change'}</td></tr>`).join('')}</table>
+<table><tr><th>Exercise</th><th>Sets x reps${st.settings.rirOn===false?'':(st.settings.rirMode==='rpe'?', RPE':', RIR')}</th><th>Weight (${esc(unitTxt)})</th></tr>${rows.map(r=>`<tr><td>${esc(WP.DAYNAMES[st.plan.week.indexOf(r.day)]?WP.DAYNAMES[st.plan.week.indexOf(r.day)].slice(0,3):'')} ${esc(r.name)}</td><td>${r.old.sets}x${rg(r.old.min,r.old.max)} &rarr; ${r.neu.sets}x${rg(r.neu.min,r.neu.max)}${st.settings.rirOn===false?'':(st.settings.rirMode==='rpe'?', RPE '+Math.max(5,10-r.neu.rir[1])+'-'+Math.max(5,10-r.neu.rir[0]):', RIR '+r.neu.rir[0]+'-'+r.neu.rir[1])}</td><td>${r.neu.weight>0?esc(fw(r.old.weight))+' &rarr; '+esc(fw(r.neu.weight))+(r.reliable?'':' ~'):'no change'}</td></tr>`).join('')}</table>
 <button data-a="stylecancel">Cancel preview</button></div>`}
 
 function equipBlock(it,di,ii){
@@ -3358,7 +3381,7 @@ function styleCard(){const p=st.plan;
  let h=`<div class="card"><h2>Workout style</h2><p class="small">Changes save automatically.</p>
 <label>Workout style<select id="style">${Object.keys(WP.STYLES).map(k=>`<option value="${k}" ${(styleSel||p.style)===k?'selected':''}>${esc(WP.STYLES[k].label)}${k===p.style?' (in use)':''}</option>`).join('')}</select></label>
 <button class="big" data-a="implementstyle" ${(styleSel&&styleSel!==p.style)?'':'disabled'}>Implement style</button>
-${(styleSel&&styleSel!==p.style)?stylePreview(styleSel):`<p class="small">In use: ${esc(WP.STYLES[p.style].label)}. Pick another style to preview what it changes, then tap Implement style.</p><p class="small">Warm-up ramp: ${WP.STYLES[p.style].ramp.map(r=>Math.round(r.pct*100)+'% x '+r.reps).join(', ')}</p><table>${WP.MOVE_TYPES.map(([k,l])=>{const x=WP.STYLES[p.style].presets[k];return `<tr><td>${esc(l)}</td><td>${x.sets==null?'sets as planned':x.sets+' sets'} x ${x.reps[0]}-${x.reps[1]}</td>${st.settings.rirOn===false?'':`<td>RIR ${x.rir[0]}-${x.rir[1]}</td>`}</tr>`}).join('')}</table>`}</div>`;
+${(styleSel&&styleSel!==p.style)?stylePreview(styleSel):`<p class="small">In use: ${esc(WP.STYLES[p.style].label)}. Pick another style to preview what it changes, then tap Implement style.</p><p class="small">Warm-up ramp: ${WP.STYLES[p.style].ramp.map(r=>Math.round(r.pct*100)+'% x '+r.reps).join(', ')}</p><table>${WP.MOVE_TYPES.map(([k,l])=>{const x=WP.STYLES[p.style].presets[k];return `<tr><td>${esc(l)}</td><td>${x.sets==null?'sets as planned':x.sets+' sets'} x ${x.reps[0]}-${x.reps[1]}</td>${st.settings.rirOn===false?'':(st.settings.rirMode==='rpe'?`<td>RPE ${Math.max(5,10-x.rir[1])}-${Math.max(5,10-x.rir[0])}</td>`:`<td>RIR ${x.rir[0]}-${x.rir[1]}</td>`)}</tr>`}).join('')}</table>`}</div>`;
  h+=warmCard();
  if(p.style==='weightloss')h+=wlPlanCard();
  return h}
@@ -3805,7 +3828,7 @@ function viewReports(){
  if(pf.conflicts.length)h+=`<div class="card"><h3>Mapping conflicts (reviewed kept)</h3><ul>${pf.conflicts.map(c=>`<li><b>${esc(c.exercise)}</b>: reviewed ${esc(c.reviewed.join(', '))}; confirmed list ${esc(c.confirmed.join(', '))}</li>`).join('')}</ul><p class="small">Saved for later review. The reviewed mapping is the one used.</p></div>`;
  h+=`<div class="card"><button class="big" data-a="rgen" ${pf.ready?'':'disabled'}>${genBusy?'Building...':'Generate report'}</button><button class="big" data-a="gmaster" ${pf.ready?'':'disabled'}>Export Jpeg Report</button>${pf.ready?'':'<p class="small">Export Jpeg Report works once the checks above pass.</p>'}${genBusy?'<p class="small">Building the figures...</p>':''}<p class="small">The report is built from exactly the data checked here. Notes and reset entries are never included.</p>${pf.ready?`<button data-a="rdata">${rshow?'Hide report data':'Show report data'}</button>${rshow?`<textarea readonly rows="12" style="width:100%;font:12px monospace;box-sizing:border-box">${esc(JSON.stringify(pf.data,null,1))}</textarea>`:''}`:''}</div>`;
  return h+reportCards(pf)}
-function setLine(s){if(s.timed)return `Set ${s.setNo}${s.side?' '+s.side:''}: timed ${esc(s.secs)} sec`;return `${s.kind==='warmup'?'<span class="small">(warm-up)</span> ':''}Set ${s.setNo}${s.side?' '+s.side:''}: ${esc(s.weight)} ${esc(st.settings.unit)}${s.ea?' ea':''} x ${s.reps}${s.kind==='warmup'||st.settings.rirOn===false?'':', RIR '+esc(s.rir)+(s.assumed?' (assumed)':'')}`}
+function setLine(s){if(s.timed)return `Set ${s.setNo}${s.side?' '+s.side:''}: timed ${esc(s.secs)} sec`;return `${s.kind==='warmup'?'<span class="small">(warm-up)</span> ':''}Set ${s.setNo}${s.side?' '+s.side:''}: ${esc(s.weight)} ${esc(st.settings.unit)}${s.ea?' ea':''} x ${s.reps}${s.kind==='warmup'||st.settings.rirOn===false?'':', '+(st.settings.rirMode==='rpe'?'RPE ':'RIR ')+esc(s.rir)+(s.assumed?' (assumed)':'')}`}
 function cndBadge(x){return `<span class="cb${x.lite?' lite':''}">${esc(x.n)}${x.timed?'<small>s</small>':''}${x.side?'<small>'+esc(x.side)+'</small>':''}</span>`}
 function calendarHtml(key,sel,marks,skips,defDate){
  if(!calM[key]){const d=defDate?new Date(defDate+'T12:00:00'):new Date();calM[key]={y:d.getFullYear(),m:d.getMonth()}}
@@ -3831,7 +3854,7 @@ function viewCondensed(){
   if(!d){cndSel=null}
   else{
    let h=`<div class="stickybar"><button data-a="cndback">&larr; Condensed log</button><span class="small">${esc(d.name)}</span></div><div class="card"><h2>${esc(d.name)}</h2><p class="small">${esc(d.title)} &middot; ${esc(WP.dateLabel(d.date))} &middot; ${new Date(d.startedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</p>${d.planned?`<p>Planned: ${esc(d.planned)}</p>`:''}`;
-   h+=`<table><tr><th>Set</th><th>${d.sets.some(s=>s.timed)?'Reps / time':'Reps'}</th><th>Weight (${esc(d.unit)})</th>${st.settings.rirOn===false?'':'<th>RIR</th>'}<th>Rest</th></tr>${d.sets.map(s=>`<tr><td>${s.kind==='warmup'?'W':s.setNo}${s.side?' '+esc(s.side):''}</td><td>${s.timed?esc(s.secs)+' sec':esc(s.reps)}</td><td>${s.timed?'':esc(s.weight)+(s.ea?' ea':'')}</td>${st.settings.rirOn===false?'':`<td>${s.kind==='warmup'||s.timed?'':esc(s.rir)+(s.assumed?'*':'')}</td>`}<td>${s.rest?esc(WP.fmtTime(s.rest)):''}</td></tr>`).join('')}</table><p class="small">W = warm-up.${st.settings.rirOn===false?'':' * = RIR assumed.'}</p>`;
+   h+=`<table><tr><th>Set</th><th>${d.sets.some(s=>s.timed)?'Reps / time':'Reps'}</th><th>Weight (${esc(d.unit)})</th>${st.settings.rirOn===false?'':(st.settings.rirMode==='rpe'?'<th>RPE</th>':'<th>RIR</th>')}<th>Rest</th></tr>${d.sets.map(s=>`<tr><td>${s.kind==='warmup'?'W':s.setNo}${s.side?' '+esc(s.side):''}</td><td>${s.timed?esc(s.secs)+' sec':esc(s.reps)}</td><td>${s.timed?'':esc(s.weight)+(s.ea?' ea':'')}</td>${st.settings.rirOn===false?'':`<td>${s.kind==='warmup'||s.timed?'':esc(s.rir)+(s.assumed?'*':'')}</td>`}<td>${s.rest?esc(WP.fmtTime(s.rest)):''}</td></tr>`).join('')}</table><p class="small">W = warm-up.${st.settings.rirOn===false?'':(st.settings.rirMode==='rpe'?' * = RPE assumed.':' * = RIR assumed.')}</p>`;
    if(d.best)h+=`<p><b>Estimated 1RM that day: ${esc(WP.fmtW(d.best.e1rm))} ${esc(d.unit)}</b> <span class="small">(${esc(WP.fmtW(d.best.w))} \u00d7 ${d.best.reps}; weight \u00d7 (1 + reps \u00f7 30))</span></p>`;
    if(d.skipped)h+=`<p class="small">${d.skipped} planned set${d.skipped===1?'':'s'} skipped</p>`;
    if(d.note)h+=`<div class="edit notepanel"><b>Note</b><br>${esc(d.note)}</div>`;
@@ -3975,7 +3998,7 @@ ${busy?'<p class="small"><b>Finish or end the workout to change the unit.</b></p
 <button class="big" data-a="setsub" data-s="backup">Backup, restore and export</button></div>
 <div class="card"><h2>Exercises</h2><p class="small">Add your own exercises, edit stock ones, and manage other names for an exercise.</p><button class="big" data-a="setsub" data-s="exercises">Add and edit exercises</button></div>
 <div class="card"><h2>Workout</h2>
-<label><input type="checkbox" id="mobon" ${st.settings.mobilitySuggest!==false?'checked':''}> Suggest warm-up and stretches for each day's workout</label>${infoBtn('mob')}<label><input type="checkbox" id="clubon" ${st.settings.clubPage?'checked':''}> Show the 1000 lb Club status page (under History)</label><label><input type="checkbox" id="autoinc" ${st.settings.autoInc!==false?'checked':''}> Automatically suggest weight increase</label>${infoBtn('autoinc')}<label><input type="checkbox" id="riron" ${st.settings.rirOn!==false?'checked':''}> Ask for RIR (reps in reserve) when I log a set</label>${infoBtn('rir')}${mobLibraryHtml()}</div>
+<label><input type="checkbox" id="mobon" ${st.settings.mobilitySuggest!==false?'checked':''}> Suggest warm-up and stretches for each day's workout</label>${infoBtn('mob')}<label><input type="checkbox" id="clubon" ${st.settings.clubPage?'checked':''}> Show the 1000 lb Club status page (under History)</label><label><input type="checkbox" id="autoinc" ${st.settings.autoInc!==false?'checked':''}> Automatically suggest weight increase</label>${infoBtn('autoinc')}<label>Effort rating when I log a set ${infoBtn('rir')}<select id="rirmode"><option value="rir" ${WP.rirModeOf(st)==='rir'?'selected':''}>RIR (reps in reserve)</option><option value="rpe" ${WP.rirModeOf(st)==='rpe'?'selected':''}>RPE (rate of perceived exertion)</option><option value="none" ${WP.rirModeOf(st)==='none'?'selected':''}>None (do not ask)</option></select></label>${rpeTableHtml()}${mobLibraryHtml()}</div>
 <div class="card"><h2>Equipment</h2>
 <button class="big" data-a="goequip">Equipment for locations</button>
 <label>Suggest replacement exercise when equipment is missing ${infoBtn('missgear')}<select id="missgear"><option value="ask" ${st.settings.missingGear!=='auto'&&st.settings.missingGear!=='off'?'selected':''}>Ask me to pick a replacement for each (default)</option><option value="auto" ${st.settings.missingGear==='auto'?'selected':''}>Let the app choose replacements</option><option value="off" ${st.settings.missingGear==='off'?'selected':''}>Off: do not suggest replacements</option></select></label></div>`,
@@ -4169,6 +4192,7 @@ function applyItems(){
   for(const k of ['sets','reps']){if(f[k]&&String(f[k].value)!==String(it[k]))ents+=WP.setPlanField(st,di,ii,k,f[k].value).entries}
   if(f.maxReps){const cur=it.maxReps>it.reps?String(it.maxReps):'';if(String(f.maxReps.value)!==cur)ents+=WP.setPlanField(st,di,ii,'maxReps',f.maxReps.value).entries}
   if(f.rirLo&&f.rirHi){const cur=Array.isArray(it.rir)?it.rir:[1,1];if(String(f.rirLo.value)!==String(cur[0])||String(f.rirHi.value)!==String(cur[1]))ents+=WP.setPlanField(st,di,ii,'rir',[f.rirLo.value,f.rirHi.value]).entries}
+  if(f.rpeLo&&f.rpeHi){const lo=Number(f.rpeLo.value),hi=Number(f.rpeHi.value);if(!Number.isInteger(lo)||!Number.isInteger(hi)||lo<5||hi>10||hi<lo)throw Error('RPE must be two whole numbers from 5 to 10, low then high');const cur=Array.isArray(it.rir)?it.rir:[1,1],nlo=10-hi,nhi=10-lo;if(String(nlo)!==String(cur[0])||String(nhi)!==String(cur[1]))ents+=WP.setPlanField(st,di,ii,'rir',[nlo,nhi]).entries}
   if(f.sensitive&&!!f.sensitive.checked!==!!it.sensitive)ents+=WP.setPlanField(st,di,ii,'sensitive',f.sensitive.checked).entries
   if(f.weight&&!changed){const nv=f.weight.value===''?0:Number(f.weight.value);if(!Number.isFinite(nv)||nv<0)throw Error('Planned weight must be 0 or more, or blank');if(nv!==(it.weight||0))ents+=WP.setPlanField(st,di,ii,'weight',f.weight.value).entries}
   if(f.timedSec){const e=f.timedSec,cur=Number.isFinite(it.timedSec)?String(it.timedSec):'';if(String(e.value)!==cur){let n=null;if(e.value!==''&&e.value!==null){n=Number(e.value);if(!Number.isInteger(n)||n<5||n>3600)throw Error('Timed sets run 5 to 3600 seconds, or leave blank')}
@@ -4198,9 +4222,10 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
  else if(a==='scancel'){startPick=null;msg='Start cancelled. Nothing was changed.'}
  else if(a==='cancelwarn')startWarn=null;
  else if(a==='setloc'){WP.setActiveLocation(st,el.dataset.value);startWarn=null;startPick=null}
- else if(a==='log'){WP.logSet(st,{weight:$('#w').value,reps:$('#r').value,rirInput:rirSel===null?'':String(rirSel),now:Date.now()});rirSel=null;
+ else if(a==='log'){WP.logSet(st,{weight:$('#w').value,reps:$('#r').value,rirInput:(st.settings.rirMode==='rpe'||rirSel===null)?'':String(rirSel),rpeInput:(st.settings.rirMode==='rpe'&&rirSel!==null)?String(rirSel):'',now:Date.now()});rirSel=null;
   if(!st.session.restEnd&&!WP.currentItem(st))msg='Last set logged. End the workout to save.';announceRest()}
- else if(a==='rir'){const v=el.dataset.v==='F'?'F':Number(el.dataset.v);rirSel=rirSel===v?null:v;const w=$('#w'),r=$('#r');restore={w:w?w.value:undefined,r:r?r.value:undefined}}
+ else if(a==='rirdn'||a==='rirup'){rirStepTo(a==='rirup'?1:-1);const w=$('#w'),r=$('#r');restore={w:w?w.value:undefined,r:r?r.value:undefined}}
+ else if(a==='rirf'){rirSel=rirSel==='F'?null:'F';const w=$('#w'),r=$('#r');restore={w:w?w.value:undefined,r:r?r.value:undefined}}
  else if(a==='wplus'||a==='wminus'||a==='rplus'||a==='rminus'){const w=$('#w'),r=$('#r');const nv=stepVal(a);restore={w:w?w.value:undefined,r:r?r.value:undefined};if(nv!==null)restore[a[0]]=nv}
  else if(a==='tstart'){WP.startTimed(st,Date.now());say('Go');try{beep()}catch(e){}}
  else if(a==='tend'){WP.finishTimed(st,Date.now(),{early:true});if(st.session.timer){if(st.settings.voicePrompt!==false)speakText('Switch sides. Go.')}else announceRest()}
@@ -4287,7 +4312,7 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
  else if(a==='voicetest'){if(!speakText('Rest 90 seconds. Next, set 2 of 4, 8 reps at 115 pounds.'))msg='This browser has no speech voice available.'}
  else if(a==='setmob'){st.settings.mobilitySuggest=$('#mobon').checked;msg='Saved.'}
  else if(a==='setautoinc'){st.settings.autoInc=$('#autoinc').checked;msg='Saved.'}
- else if(a==='setriron'){st.settings.rirOn=$('#riron').checked;rirSel=null;msg='Saved.'}
+ else if(a==='setrirmode'){const mv=$('#rirmode').value;st.settings.rirMode=(mv==='rpe'||mv==='none')?mv:'rir';st.settings.rirOn=st.settings.rirMode!=='none';rirSel=null;msg='Saved.'}
  else if(a==='rampsave'){const ls=[];for(let i=0;i<5;i++){const p=$('#rpp'+i).value.trim(),r=$('#rpr'+i).value.trim();if(p===''&&r==='')continue;ls.push({pct:p===''?NaN:Number(p),reps:r===''?NaN:Number(r)})}const n=WP.setStyleRamp(st,st.plan.style,ls);msg='Saved the warm-up ramp ('+n+(n===1?' line':' lines')+').'}
  else if(a==='rampreset'){if(confirm2('resetramp'+st.plan.style,'Reset the warm-up ramp for '+WP.STYLES[st.plan.style].label+' to its default?')){WP.resetStyleRamp(st,st.plan.style);msg='Warm-up ramp reset to the default.'}}
  else if(a==='mobstart'){const sp=WP.mobSpec(el.dataset.id);WP.mobStart(st,el.dataset.k,el.dataset.id,Date.now());try{beep()}catch(e){}if(st.settings.voicePrompt!==false)speakText(sp&&sp.perSide?WP.mobSideWord(sp,0)+' side. Go.':'Go.')}
@@ -4449,8 +4474,8 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.type==='file')pi
 
  if(t.id==='bkremind'){st.settings.backupRemind=!!t.checked;msg=t.checked?'Backup reminders are on.':'Backup reminders are off.';save();render();return}
  if(t.id==='bkdays'){const n=Math.floor(Number(t.value));if(n>=1&&n<=60){st.settings.backupDays=n;msg='Saved.'}else msg='Days must be a whole number from 1 to 60.';save();render();return}
- if(['unit','wuon','plate125','missgear','wurest','voiceon','voicename','voicerate','mobon','clubon','autoinc','riron'].indexOf(t.id)>=0){
-  if(t.id==='unit')act('setunit',t);else if(t.id==='wuon')act('setwuon',t,true);else if(t.id==='plate125')act('setplate125',t,true);else if(t.id==='missgear')act('setmissgear',t,true);else if(t.id==='wurest')act('setwurest',t,true);else if(t.id==='voiceon'||t.id==='voicename'||t.id==='voicerate')act('setvoice',t,true);else if(t.id==='mobon')act('setmob',t,true);else if(t.id==='clubon')act('setclub',t,true);else if(t.id==='autoinc')act('setautoinc',t,true);else if(t.id==='riron')act('setriron',t,true);
+ if(['unit','wuon','plate125','missgear','wurest','voiceon','voicename','voicerate','mobon','clubon','autoinc','rirmode'].indexOf(t.id)>=0){
+  if(t.id==='unit')act('setunit',t);else if(t.id==='wuon')act('setwuon',t,true);else if(t.id==='plate125')act('setplate125',t,true);else if(t.id==='missgear')act('setmissgear',t,true);else if(t.id==='wurest')act('setwurest',t,true);else if(t.id==='voiceon'||t.id==='voicename'||t.id==='voicerate')act('setvoice',t,true);else if(t.id==='mobon')act('setmob',t,true);else if(t.id==='clubon')act('setclub',t,true);else if(t.id==='autoinc')act('setautoinc',t,true);else if(t.id==='rirmode')act('setrirmode',t,true);
   return}
  if(route==='plan'&&t.id==='style'){styleSel=t.value===st.plan.style?null:t.value;render();return}
  const f=t.dataset&&t.dataset.f;if(!f)return;
