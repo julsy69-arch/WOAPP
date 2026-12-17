@@ -1,8 +1,18 @@
 # Workout Platform
 
-Version: 0.5.47 (tester build, no personal data)
+Version: 0.5.48 (tester build, no personal data)
 
-## New in 0.5.47
+## New in 0.5.48
+- Settings > Workout > Set progression: Standard (default, works exactly as before), Pyramid, or Reverse pyramid. Each plan card can override it.
+  - Pyramid: the planned weight is your top set (the last set). Earlier sets build up to it in steps of about 10 percent (you can change the percent), snapped to weights you can load at the gym, never less than one loadable step. Lighter sets add extra reps (default 2 per set).
+  - Reverse pyramid: the planned weight is your top set, done first. Each later set drops by about the same percent, with extra reps on the lighter sets.
+  - Next session each set is adjusted on its own from its reps and RIR or RPE (double progression). An option lowers a set that was harder than planned even when the reps were in range.
+  - The unused Low first, Heavy first and Straight sets labels are removed.
+- Import review: every exercise keeps its dropdown, search and status, and now has Edit and Add new exercise buttons. Add opens the normal create form with the imported name filled in, then selects the new exercise for that row. Nothing is saved to your plan until you approve; the imported name is remembered as an alias when you approve. Choosing an exercise for one row also fills other rows with the same name.
+- Excel and CSV import: set and rep ranges that Excel stored as dates (12-15 shown as a date) are read as ranges again.
+- Multi-week workbooks (such as Bullmastiff): days stacked down a sheet with weeks side by side, across several sheets, import as one stored plan with each week and day kept. The Load column is the starting weight for lifts that have one, RPE6 to RPE8 become a target effort, and the last set of main lifts is noted as as many reps as possible. Fill-in columns (Last Set Rep Count, Next Week Load Increase) are ignored.
+
+## Earlier: 0.5.47
 - Settings > Workout: Effort rating when I log a set is now a dropdown: RIR, RPE or None. None hides it everywhere.
 - On the workout screen the single RIR buttons are replaced by a minus / value / plus control (with F for a failed rep). It starts at the assumed value (RIR 1 or RPE 9); tap minus or plus to change it.
   - RIR runs 0 to 4+. RPE runs 5 or lower, 6, 7, 7.5, 8, 8.5, 9, 9.5, 10.

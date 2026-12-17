@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.47</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.48</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
 .card,.plain{background:#fff;border-radius:14px;padding:14px;margin:12px 0}.warn{background:#fff1c9}label{display:block;margin:10px 0}input,select{font:inherit;width:100%;padding:12px;box-sizing:border-box;margin-top:4px}
 input[type=checkbox]{width:auto}button{font:inherit;padding:12px 16px;margin:6px 4px 6px 0;border-radius:10px;border:1px solid #17304b;background:#fff}button:disabled{opacity:.45}button.big{width:100%;background:#17304b;color:#fff;padding:16px}button.sel{background:#17304b;color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccd}nav button{flex:1;margin:0;border:0;border-radius:0;padding:18px 2px}nav .on{background:#17304b;color:#fff}
@@ -91,7 +91,7 @@ fieldset{border-color:var(--line2)}
 <nav><button data-r="now">Now</button><button data-r="plan">Plan</button><button data-r="history">History</button><button data-r="settings">Settings</button></nav>
 <script>
 (function(g){'use strict';
-const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.47';
+const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.48';
 const TEST_BUILD=false;
 const REST={
  heavy_squat:{label:'Heavy squat',min:180,max:300,def:240},
@@ -240,11 +240,7 @@ function applyStyle(st,key){
  return {cards:n,weights:w};
 }
 const DEFAULT_STYLE='powerbuilding';
-const STRUCTURES={
- low_first:{label:'Low first',desc:'Start light and climb: the weight goes up 10 lb (5 kg) after each set. A missed set still drops the weight.'},
- heavy_first:{label:'Heavy first',desc:'Same weight each set, and the weight also goes up when the last set was easier than planned (more reps or more RIR than the target). To work at lower reps, enter a lighter weight on set 1.'},
- straight:{label:'Straight sets',desc:'Same weight every set. The weight drops only if you miss the target reps.'}};
-const DEFAULT_STRUCTURE='heavy_first';
+
 const DAYNAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const MON3=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const epley=(w,reps)=>w*(1+reps/30);
@@ -657,6 +653,74 @@ function planNext(item,sets,cfg,structure){
  if(o.dir==='down')return {weight:o.weight,why:base+(prev.failure?'Failure: ':'Below the range: ')+'weight lowered '+aim+'.'};
  return {weight:prev.weight,why:base+'Held at '+fmtW(prev.weight)+'.'};
 }
+
+const SET_MODES={standard:{label:'Standard',desc:'The weight is adjusted after every set from your reps and effort. This is how the app has always worked.'},pyramid:{label:'Pyramid',desc:'The planned weight is your top set, the last set. Earlier sets build up to it in steps of about the percent you choose, with more reps on the lighter sets.'},reverse:{label:'Reverse pyramid',desc:'The planned weight is your top set, done first. Each later set drops by about the percent you choose, with more reps on the lighter sets.'}};
+const setModeOf=(st,it)=>{const m=it&&it.setMode;if(m==='standard'||m==='pyramid'||m==='reverse')return m;const g=st&&st.settings&&st.settings.setMode;return g==='pyramid'||g==='reverse'?g:'standard'};
+const setPctOf=st=>{const v=Number(st&&st.settings&&st.settings.setPct);return v>=1&&v<=30?v:10};
+const setRepsOf=st=>{const v=st&&st.settings&&st.settings.setReps;return Number.isInteger(v)&&v>=0&&v<=5?v:2};
+const setHardOn=st=>!(st&&st.settings&&st.settings.setHard===false);
+function seqActive(st,it){return !!it&&setModeOf(st,it)!=='standard'&&!isTimed(it)&&!isUni(it)&&it.sets>=2}
+const seqAnchor=(mode,N)=>mode==='pyramid'?N-1:0;
+function seqItem(st,it,idx,N,mode){
+ const r=rangeOf(it),rs=setRepsOf(st);
+ let off=mode==='pyramid'?(N-1-idx)*rs:idx*rs;off=Math.max(0,Math.min(off,30-r.min));
+ return Object.assign({},it,{reps:r.min+off,maxReps:r.max+off});
+}
+function seqFix(st,exId,ws,mode){
+ const N=ws.length,lower=v=>{const x=stepLoad(st,exId,v,-1);return Number.isFinite(x)&&x>0&&x<v?x:v};
+ if(mode==='pyramid'){for(let k=N-2;k>=0;k--)if(!(ws[k]<ws[k+1]))ws[k]=lower(ws[k+1])}
+ else{for(let k=1;k<N;k++)if(!(ws[k]<ws[k-1]))ws[k]=lower(ws[k-1])}
+ return ws;
+}
+function seqWeights(st,it,N,mode){
+ const exId=it.exId,u=unitOf(st,exId),L=lastOf(st,exId),q=L&&L.seq;
+ const pl=it.weight>0?it.weight:0;
+ if(q&&q.mode===mode&&q.n===N&&Array.isArray(q.sets)&&q.sets.length===N&&q.planned===pl&&q.sets.every(s=>s&&s.next>0)){
+  return {ws:seqFix(st,exId,q.sets.map(s=>s.next),mode),hist:true,top:null};
+ }
+ let top=pl>0?pl:(L&&L.next>0?L.next:(L&&L.weight>0?L.weight:0));
+ if(!(top>0))return null;
+ const pct=setPctOf(st)/100,a=seqAnchor(mode,N),ws=new Array(N);
+ ws[a]=snapLoad(st,exId,top,u).weight;
+ const dir=mode==='pyramid'?-1:1;
+ for(let k=a+dir;k>=0&&k<N;k+=dir){
+  const prev=ws[k-dir];let cur=snapLoad(st,exId,prev*(1-pct),u).weight;
+  if(!(cur<prev)){const x=stepLoad(st,exId,prev,-1);cur=Number.isFinite(x)&&x>0&&x<prev?x:prev}
+  ws[k]=cur;
+ }
+ return {ws,hist:false,top:ws[a]};
+}
+function seqRecord(st,it,all){
+ const mode=setModeOf(st,it),N=it.sets,exId=it.exId;
+ const sets=all.filter(x=>x.kind==='work'&&x.exId===exId&&!x.alt).slice(0,N);
+ if(sets.length<N)return null;
+ const cfg=cfgFor(st,exId),out=[];
+ for(let j=0;j<N;j++){
+  const s=sets[j],itk=seqItem(st,it,j,N,mode),o=ruleStep(s,itk,cfg);let nx=o.weight;
+  if(setHardOn(st)&&!cfg.rirOff&&o.dir==='hold'&&s.weight>0&&!s.failure&&s.reps>=o.range.min&&o.calc<o.target){
+   const x=stepLoad(st,exId,s.weight,-1);if(Number.isFinite(x)&&x>0&&x<nx)nx=x;
+  }
+  if(st.settings.autoInc===false&&nx>s.weight)nx=s.weight;
+  out.push({weight:s.weight,reps:s.reps,next:nx>0?nx:s.weight});
+ }
+ return {mode,n:N,planned:it.weight>0?it.weight:0,sets:out};
+}
+function seqGuide(st,it,sets){
+ const mode=setModeOf(st,it),N=it.sets,n=sets.length,idx=Math.min(n,N-1),exId=it.exId;
+ const W=seqWeights(st,it,N,mode);if(!W)return null;
+ const a=seqAnchor(mode,N),itk=seqItem(st,it,idx,N,mode),pct=setPctOf(st);
+ let weight=W.ws[idx],note='';
+ if(n>0){
+  const prev=sets[n-1],pr=rangeOf(seqItem(st,it,Math.min(n-1,N-1),N,mode)),missed=!!prev.failure||prev.reps<pr.min;
+  if(mode==='pyramid'){
+   if(missed&&weight>prev.weight){weight=prev.weight;note=' Your last set missed its reps, so the weight is held.'}
+   else if(!(weight>prev.weight)&&idx<N-1&&prev.weight<W.ws[N-1]){const x=stepLoad(st,exId,prev.weight,1);if(Number.isFinite(x)&&x>prev.weight)weight=Math.min(x,W.ws[N-1]);note=' Moved up from your last set.'}
+  }else if(weight>=prev.weight&&idx>0){const x=stepLoad(st,exId,prev.weight,-1);if(Number.isFinite(x)&&x>0&&x<prev.weight){weight=x;note=' Kept below your last set.'}}
+ }
+ const label=SET_MODES[mode].label,top=W.ws[a];
+ const why=label+', set '+(idx+1)+' of '+N+(idx===a?' (top set)':'')+'. '+(W.hist?'Set from how this set went last time.':'Top set '+fmtW(top)+', about '+pct+'% per set, snapped to weights you can load.')+note;
+ return {weight,why,item:itk};
+}
 function nextWeight(item,sets,last,cfg,structure){
  if(!sets.length){
   if(last&&last.next>0)return last.next;
@@ -678,7 +742,7 @@ function warmupRamp(workWeight,cfg,style){
  return out;
 }
 const restFor=item=>{const e=exById(item.exId);const r=REST[e?e.slot:'isolation'];return Number.isFinite(item.restSec)?item.restSec:r.def};
-function emptyPlan(){return {style:DEFAULT_STYLE,structure:DEFAULT_STRUCTURE,startDow:1,seq:0,week:[null,null,null,null,null,null,null],days:[]}}
+function emptyPlan(){return {style:DEFAULT_STYLE,startDow:1,seq:0,week:[null,null,null,null,null,null,null],days:[]}}
 function testPlan(){
  const I=(exId,sets,reps,weight,restSec,warmup)=>{if(!exById(exId))throw Error('Test plan exercise missing: '+exId);const it={exId,equipment:exById(exId).equipment,sets,reps,restSec,warmup:!!warmup};if(weight)it.weight=weight;return it};
  const SQ='Barbell_Squat',DL='Barbell_Deadlift',RDL='Romanian_Deadlift',BP='Barbell_Bench_Press_-_Medium_Grip',INC='Incline_Dumbbell_Press',HC='Standing_Leg_Curl',CALF='Standing_Dumbbell_Calf_Raise',HABD='custom-standing-hip-abduction',CSR='custom-chest-supported-db-row',RDR='custom-seated-rear-delt-row',SHR='Dumbbell_Shrug',EZ='EZ-Bar_Curl',HAM='Hammer_Curls',FARM='Farmers_Walk',BSQ='custom-bodyweight-bench-squat',LEXT='custom-isolator-leg-extension',SDP='Seated_Dumbbell_Press',PUSH='custom-isolator-triceps-pushdown',LAT='Side_Lateral_Raise',GHD='custom-ghd-hip-extension',LMR='custom-landmine-u-clips-row',PREA='custom-isolator-preacher-curl',SUIT='custom-suitcase-march',OHT='custom-overhead-db-triceps-extension',SPL='custom-rack-supported-split-squat';
@@ -695,7 +759,7 @@ function testPlan(){
 function ensure(st,now){
  const p=st.plan;
  if(!p.style||!STYLES[p.style])p.style=DEFAULT_STYLE;
- if(!p.structure||!STRUCTURES[p.structure])p.structure=DEFAULT_STRUCTURE;
+ delete p.structure;
  if(!Array.isArray(p.days))p.days=[];
  if(!Number.isInteger(p.startDow)||p.startDow<0||p.startDow>6)p.startDow=1;
  if(!Number.isInteger(p.seq)||p.seq<0)p.seq=0;
@@ -718,7 +782,7 @@ function ensure(st,now){
  if(!Array.isArray(st.archives))st.archives=[];if(!Number.isInteger(st.archiveSeq))st.archiveSeq=0;
  if(st.maps&&(typeof st.maps!=='object'||!st.maps.entries||typeof st.maps.entries!=='object'))delete st.maps;
  if(st.settings.unit!=='kg')st.settings.unit='lb';
- st.settings.plate125=!!st.settings.plate125;if(typeof st.settings.voicePrompt!=='boolean')st.settings.voicePrompt=true;if(typeof st.settings.mobilitySuggest!=='boolean')st.settings.mobilitySuggest=true;if(typeof st.settings.backupRemind!=='boolean')st.settings.backupRemind=true;if(typeof st.settings.autoInc!=='boolean')st.settings.autoInc=true;{const rm=st.settings.rirMode;if(rm!=='rir'&&rm!=='rpe'&&rm!=='none')st.settings.rirMode=st.settings.rirOn===false?'none':'rir';st.settings.rirOn=st.settings.rirMode!=='none'}{const bd=Math.floor(Number(st.settings.backupDays));st.settings.backupDays=(bd>=1&&bd<=60)?bd:7}if(typeof st.settings.clubPage!=='boolean')st.settings.clubPage=false;if(st.settings.missingGear!=='auto'&&st.settings.missingGear!=='off')st.settings.missingGear='ask';
+ st.settings.plate125=!!st.settings.plate125;if(typeof st.settings.voicePrompt!=='boolean')st.settings.voicePrompt=true;if(typeof st.settings.mobilitySuggest!=='boolean')st.settings.mobilitySuggest=true;if(typeof st.settings.backupRemind!=='boolean')st.settings.backupRemind=true;if(typeof st.settings.autoInc!=='boolean')st.settings.autoInc=true;if(st.settings.setMode!=='pyramid'&&st.settings.setMode!=='reverse')st.settings.setMode='standard';{const sp=Math.round(Number(st.settings.setPct));st.settings.setPct=(sp>=1&&sp<=30)?sp:10;const sr=Number(st.settings.setReps);st.settings.setReps=(Number.isInteger(sr)&&sr>=0&&sr<=5)?sr:2}if(typeof st.settings.setHard!=='boolean')st.settings.setHard=true;{const rm=st.settings.rirMode;if(rm!=='rir'&&rm!=='rpe'&&rm!=='none')st.settings.rirMode=st.settings.rirOn===false?'none':'rir';st.settings.rirOn=st.settings.rirMode!=='none'}{const bd=Math.floor(Number(st.settings.backupDays));st.settings.backupDays=(bd>=1&&bd<=60)?bd:7}if(typeof st.settings.clubPage!=='boolean')st.settings.clubPage=false;if(st.settings.missingGear!=='auto'&&st.settings.missingGear!=='off')st.settings.missingGear='ask';
  let wr=Number(st.settings.warmupRest);if(!Number.isFinite(wr))wr=DEFAULT_CFG.warmupRestSec;
  st.settings.warmupRest=Math.min(DEFAULT_CFG.restMax,Math.max(DEFAULT_CFG.restMin,Math.round(wr)));
  if(!st.last)st.last={};
@@ -801,7 +865,7 @@ function pendingWarmup(st,cfg){
  if(workSetsFor(st,it.exId).length)return [];
  const done=s.warmupDone[it.exId]||0,c=Object.assign(cfgFor(st,it.exId),cfg||{});
  if(Array.isArray(it.ramp)&&it.ramp.length)return it.ramp.map(r=>({weight:r.weight,reps:r.reps,restSec:c.warmupRestSec})).slice(done);
- let lo2=lastOf(st,it.exId);if(st.settings.autoInc===false&&lo2&&lo2.next>lo2.weight)lo2=Object.assign({},lo2,{next:lo2.weight});const w=nextWeight(it,[],lo2);if(!w)return [];
+ let lo2=lastOf(st,it.exId);if(st.settings.autoInc===false&&lo2&&lo2.next>lo2.weight)lo2=Object.assign({},lo2,{next:lo2.weight});let w=nextWeight(it,[],lo2);if(seqActive(st,it)){const SW=seqWeights(st,it,it.sets,setModeOf(st,it));if(SW&&SW.ws[0]>0)w=SW.ws[0]}if(!w)return [];
  return warmupRamp(w,c,st.plan.style).slice(done);
 }
 function guide(st,cfg){
@@ -824,7 +888,9 @@ function guide(st,cfg){
  const sets=mathSets(st,it),n=sets.length,wn=workSetsFor(st,it.exId).length,uni=isUni(it),setNo=uni?Math.floor(wn/2)+1:wn+1,of=uni?setsTarget(st,it)/2:setsTarget(st,it),sideTxt=uni?sideWordOf(it,wn):'';
  const lastW=lastOf(st,it.exId);
  let weight=null,why='';
- if(n===0){
+ const seq=(!sw&&seqActive(st,it))?seqGuide(st,it,sets):null,itR=seq?seq.item:it;
+ if(seq){weight=seq.weight;why=seq.why}
+ else if(n===0){
   if(sw){
    if(sw.id&&st.last[sw.id]&&st.last[sw.id].weight>0){weight=st.last[sw.id].weight;why='From your last '+sw.name+' workout'}
    else{const base=workSetsFor(st,it.exId).filter(x=>!x.alt);
@@ -835,7 +901,7 @@ function guide(st,cfg){
   else if(lastW&&lastW.weight>0){weight=lastW.weight;why='From your last workout'}
   else why=''
  }else{
-  const p=planNext(it,sets,cfg,st.plan.structure);weight=p.weight;why=p.why;if(st.settings.autoInc===false&&p.weight>sets[n-1].weight){weight=sets[n-1].weight;why='Same weight as your last set (automatic weight increase is off)'}if(uni&&wn%2===1){weight=sets[n-1].weight;why='Same as the '+sideWordOf(it,wn-1)+' side'}
+  const p=planNext(it,sets,cfg);weight=p.weight;why=p.why;if(st.settings.autoInc===false&&p.weight>sets[n-1].weight){weight=sets[n-1].weight;why='Same weight as your last set (automatic weight increase is off)'}if(uni&&wn%2===1){weight=sets[n-1].weight;why='Same as the '+sideWordOf(it,wn-1)+' side'}
   if(!(weight>0)&&weight!==0){weight=sets[n-1].weight;why='Fallback: same as previous set'}
   if(ALT[it.exId]&&!sw){
    if(s.noSwap[it.exId]){if(weight<cfg.bar){weight=cfg.bar;why='Staying on the bar: '+fmtW(cfg.bar)+' is the lowest load'}}
@@ -846,8 +912,8 @@ function guide(st,cfg){
  if(n===0&&!sw&&weight>0&&!(sp&&sp.mode==='stack')){const snapped=cfg.snapList(weight);if(Math.abs(snapped-weight)>1e-9){why=(why?why+'. ':'')+'Saved '+fmtW(weight)+', loads as '+fmtW(snapped);weight=snapped}}
  if(sp&&sp.mode==='stack'&&(weight==null||weight===''))why=(why?why+' ':'')+'This stack runs '+sp.min+' to '+sp.max+' in steps of '+sp.inc+'.';
  if(sp&&sp.mode==='stack'&&weight!=null&&weight!==''&&!onStack(weight,sp)){weight=snapStack(weight,sp);why=(why?why+' ':'')+'Moved to the nearest pin on the stack ('+weight+').'}
- return {kind:'work',exName,bodyweight:!!(ex&&ex.equipment==='Bodyweight'),weight:weight==null?'':weight,reps:it.reps,setNo,of,canAdd:setNo>=of&&(!uni||sideTxt==='right'),sub:'Set '+setNo+' of '+of+(sideTxt?', '+sideTxt+' side':''),why,unitLabel:ul,
-  text:'Work set '+setNo+' of '+of+(sideTxt?', '+sideTxt+' side':'')+': '+(weight?fmtW(weight)+' '+ul+' x '+repText(it):repText(it)+(ex&&ex.metric==='steps'?' steps':' reps'))};
+ return {kind:'work',exName,bodyweight:!!(ex&&ex.equipment==='Bodyweight'),weight:weight==null?'':weight,reps:itR.reps,setNo,of,canAdd:setNo>=of&&(!uni||sideTxt==='right'),sub:'Set '+setNo+' of '+of+(sideTxt?', '+sideTxt+' side':''),why,unitLabel:ul,
+  text:'Work set '+setNo+' of '+of+(sideTxt?', '+sideTxt+' side':'')+': '+(weight?fmtW(weight)+' '+ul+' x '+repText(itR):repText(itR)+(ex&&ex.metric==='steps'?' steps':' reps'))};
 }
 function lastSetInfo(st){
  const s=st.session;if(!s||s.restKind!=='work')return null;
@@ -939,7 +1005,7 @@ function endSession(st,now){
   if(Number.isFinite(r.rir))rec.rir=r.rir;
   if(!r.alt){
    const item=dayOf(st).items.find(i=>i.exId===r.exId);
-   if(item){const o=ruleStep(r,item,cfgFor(st,r.exId));if(o.weight>0)rec.next=o.weight;if(st.settings.autoInc===false&&o.weight>r.weight)rec.next=r.weight}
+   if(item){const o=ruleStep(r,item,cfgFor(st,r.exId));if(o.weight>0)rec.next=o.weight;if(st.settings.autoInc===false&&o.weight>r.weight)rec.next=r.weight;if(seqActive(st,item)){const sq=seqRecord(st,item,s.sets);if(sq)rec.seq=sq}}
   }
   prev[key]=st.last[key]?JSON.parse(JSON.stringify(st.last[key])):null;
   st.last[key]=rec;
@@ -1015,6 +1081,7 @@ function setPlanField(st,di,ii,field,value){
   v=[a,b];it.rir=v.slice();
  }
  else if(field==='sensitive'){v=!!value;if(v)it.sensitive=true;else delete it.sensitive}
+ else if(field==='setMode'){if(value==='standard'||value==='pyramid'||value==='reverse'){it.setMode=value}else{delete it.setMode}return {entries:1,days:1}}
  else if(field==='weight'){
   if(value===''||value===null||value===undefined)v=0;else{v=Number(value);if(!Number.isFinite(v)||v<0)throw Error('Planned weight must be 0 or more, or blank')}
   if(v>0)it.weight=v;else delete it.weight;
@@ -1356,8 +1423,8 @@ function setRampLines(st,di,ii,lines){
 function removeItem(st,di,ii){st.plan.days[di].items.splice(ii,1)}
 function moveItem(st,di,ii,dir){const a=st.plan.days[di].items,j=ii+dir;if(j<0||j>=a.length)return;const t=a[ii];a[ii]=a[j];a[j]=t}
 function removeDay(st,di){const d=st.plan.days[di];if(!d)return;st.plan.days.splice(di,1);st.plan.week=st.plan.week.map(x=>x===d.id?null:x)}
-function clearPlan(st,now){st.plan=Object.assign(emptyPlan(),{style:st.plan.style,structure:st.plan.structure});st.sched={over:{},startKey:dateKey(now)}}
-function loadTestPlan(st,now){const keep={style:st.plan.style,structure:st.plan.structure};st.plan=Object.assign(testPlan(),keep);st.sched={over:{},startKey:dateKey(now)}}
+function clearPlan(st,now){st.plan=Object.assign(emptyPlan(),{style:st.plan.style});st.sched={over:{},startKey:dateKey(now)}}
+function loadTestPlan(st,now){const keep={style:st.plan.style};st.plan=Object.assign(testPlan(),keep);st.sched={over:{},startKey:dateKey(now)}}
 function scheduleFor(st,key){
  const o=st.sched.over;let id=Object.prototype.hasOwnProperty.call(o,key)?o[key]:st.plan.week[dow(key)];
  return id&&st.plan.days.some(d=>d.id===id)?id:null;
@@ -1734,10 +1801,11 @@ const GEN2=(()=>{
    if(e.metric!=='steps'){const pr=presetFor(review.style,e.id,it);if(pr)it.rir=pr.rir.slice();if(r.reps.max>r.reps.min)it.maxReps=r.reps.max}
    if(r.reps.per_set)it.setReps=r.reps.per_set.slice();
     if(r.timedSec){it.timedSec=r.timedSec;it.warmup=false;it.reps=1;delete it.maxReps;delete it.rir}
+   rowExtras(it,r,e);
    it.importedFrom={file:d.file,label:d.label,name:r.name};items.push(it)});
   return items;
  }
- const multiWeek=review=>!!(review&&Array.isArray(review.programs)&&review.programs.some(p=>p.weeks>1));
+ const multiWeek=review=>!!(review&&((Array.isArray(review.programs)&&review.programs.some(p=>p.weeks>1))||(Array.isArray(review.days)&&review.days.some(d=>d.week>1))));
  const defaultImportDest=review=>review&&review.dest?review.dest:(multiWeek(review)?'plans':'plan');
  function approveImportTo(st,review,dest,now){
   now=now===undefined?Date.now():now;dest=dest||defaultImportDest(review);
@@ -1754,16 +1822,25 @@ const GEN2=(()=>{
   if(dest==='plans'){
    const groups=new Map();use.forEach(d=>{const k=d.file||'Imported';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(d)});
    ensurePlans(st);
-   groups.forEach((ds,f)=>{if(ds.length>7)throw Error('Nothing was imported. '+baseName(f)+' has '+ds.length+' workouts, more than 7 weekdays. Skip some or import them as stored workouts.')});
+   groups.forEach((ds,f)=>{const cnt=new Map();ds.forEach(d=>{const k=d.week||0;cnt.set(k,(cnt.get(k)||0)+1)});if(Array.from(cnt.values()).some(n=>n>7))throw Error('Nothing was imported. '+baseName(f)+' has '+Math.max.apply(null,Array.from(cnt.values()))+' workouts in one week, more than 7 weekdays. Skip some or import them as stored workouts.')});
    if(plans(st).length+groups.size>50)throw Error('Nothing was imported. That would pass 50 stored plans.');
    const made=[];
    groups.forEach((ds,f)=>{
-    const prog=(review.programs||[]).find(p=>p.file===f)||{},weeks=Math.min(52,Math.max(1,prog.weeks||1));
-    const days=ds.map((d,i)=>({id:'day-'+(i+1),items:importItems(review,d)})),week=[null,null,null,null,null,null,null];
-    SPREAD[ds.length].forEach((wd,i)=>{week[wd]=days[i].id});
-    const name=uniqueName(n=>plans(st).some(p=>p.name.toLowerCase()===n.toLowerCase()),baseName(f)),p={id:'sp'+(++st.planSeq),name:name,style:review.style,createdAt:now,weeks:[],source:'import'};
-    for(let i=0;i<weeks;i++)p.weeks.push(clone({week:week,days:days}));
-    st.storedPlans.push(p);made.push({name:name,weeks:weeks,days:days.length});
+    const prog=(review.programs||[]).find(p=>p.file===f)||{},byW=new Map();
+    ds.forEach(d=>{const k=d.week||0;if(!byW.has(k))byW.set(k,[]);byW.get(k).push(d)});
+    const keys=Array.from(byW.keys()).sort((a,b)=>a-b),weeksList=[];
+    if(keys.length===1&&keys[0]===0){
+     const weeks=Math.min(52,Math.max(1,prog.weeks||1));
+     const days=ds.map((d,i)=>({id:'day-'+(i+1),items:importItems(review,d)})),week=[null,null,null,null,null,null,null];
+     SPREAD[ds.length].forEach((wd,i)=>{week[wd]=days[i].id});
+     for(let i=0;i<weeks;i++)weeksList.push(clone({week:week,days:days}));
+    }else keys.forEach(k=>{
+     const dl=byW.get(k),days=dl.map((d,i)=>({id:'day-'+(i+1),items:importItems(review,d)})),week=[null,null,null,null,null,null,null];
+     SPREAD[dl.length].forEach((wd,i)=>{week[wd]=days[i].id});
+     weeksList.push({week:week,days:days});
+    });
+    const name=uniqueName(n=>plans(st).some(p=>p.name.toLowerCase()===n.toLowerCase()),baseName(f)),p={id:'sp'+(++st.planSeq),name:name,style:review.style,createdAt:now,weeks:weeksList,source:'import'};
+    st.storedPlans.push(p);made.push({name:name,weeks:weeksList.length,days:Math.max.apply(null,weeksList.map(w=>w.days.length))});
    });
    return {kind:'plans',plans:made,message:'Stored '+made.length+' plan'+(made.length===1?'':'s')+': '+made.map(p=>p.name+' ('+p.weeks+(p.weeks===1?' week, ':' weeks, ')+p.days+' workout days)').join('; ')+'. Open Stored plans and tap Follow this plan: it moves to the next week when you finish each week. Your current plan was not changed.'};
   }
@@ -2602,6 +2679,9 @@ function importRowFrom(st,x,names,style,assoc){
   absent:{sets:!x||x.sets==null,reps:!x||x.reps==null}};
  const sets=x&&x.sets,reps=x&&x.reps,isInt=n=>Number.isInteger(n);
  const tsec=x&&Number.isInteger(x.timed_sec)&&x.timed_sec>=5&&x.timed_sec<=3600?x.timed_sec:null;
+ if(x&&Number(x.weight)>0&&Number(x.weight)<5000)r.weight=Math.round(Number(x.weight)*100)/100;
+ if(x&&Array.isArray(x.rir)&&x.rir.length===2&&x.rir.every(n=>Number.isInteger(n)&&n>=0&&n<=10)&&x.rir[1]>=x.rir[0])r.rir=x.rir.slice();
+ if(x&&typeof x.note==='string'&&x.note.trim())r.note=x.note.trim().slice(0,200);
  if(tsec){r.timedSec=tsec;r.absent.reps=false;r.reps={min:1,max:1};if(Number.isInteger(x.timed_hi)&&x.timed_hi>tsec)r.timedNote='The source gives '+tsec+' to '+x.timed_hi+' seconds. The shortest time is used.';}
  if(!r.absent.sets){if(sets&&isInt(sets.min)&&isInt(sets.max)&&sets.min>=1&&sets.max<=10&&sets.max>=sets.min)r.sets={min:sets.min,max:sets.max};
  else r.flags.push('Sets are unreadable or outside 1 to 10.')}
@@ -2628,7 +2708,7 @@ function importRowFrom(st,x,names,style,assoc){
  }
  else if(r.flags.some(f=>/corrupted|garbled/i.test(f))){r.reason='The text in the source file is damaged. Pick the exercise.'}
  else{
-  const d=defaultEquipment(r.name,names,style);
+  const d=defEqCached(r.name,names,style);
   if(d.status==='ok'){r.exId=d.exId;r.equipment=d.equipment;r.reason=d.reason;r.confidence=d.confidence;r.options=opts(d.options);r.status=(d.confidence==='high'&&!r.flags.length)?'ready':'confirm'}
   else{r.reason=d.reason;r.options=opts((d.options&&d.options.length?d.options:looseSearch(r.name)))}
  }
@@ -2636,7 +2716,18 @@ function importRowFrom(st,x,names,style,assoc){
  applyStyleDefaults(r,assoc);
  return r;
 }
+let DEF_EQ_CACHE=null;
+function defEqCached(n,names,style){
+ if(!DEF_EQ_CACHE)return defaultEquipment(n,names,style);
+ const k=n+'\u0001'+names.join('\u0002')+'\u0001'+style;
+ if(DEF_EQ_CACHE.has(k))return DEF_EQ_CACHE.get(k);
+ const v=defaultEquipment(n,names,style);DEF_EQ_CACHE.set(k,v);return v;
+}
 function importReview(st,draft){
+ DEF_EQ_CACHE=new Map();
+ try{return importReview0(st,draft)}finally{DEF_EQ_CACHE=null}
+}
+function importReview0(st,draft){
  const drafts=Array.isArray(draft)?draft:[draft],style=st.plan.style,days=[],programs=[];
  if(!drafts.length)throw Error('The draft is empty');
  const hints=new Set();let cands=[];
@@ -2651,12 +2742,13 @@ function importReview(st,draft){
   {const mw=/(\d+)\s*week/i.exec(String((dr.program&&dr.program.duration)||''));programs.push({file:String(dr.source_file||''),weeks:mw?Math.min(52,Math.max(1,+mw[1])):1,daysPerWeek:Number(dr.program&&dr.program.days_per_week)||null,level:String((dr.program&&dr.program.level)||''),author:String((dr.program&&dr.program.author)||'')})}
   dr.workouts.forEach(w=>{
    const exs=Array.isArray(w.exercises)?w.exercises:[],names=exs.filter(x=>x&&x.kind!=='placeholder').map(x=>String(x.name_as_written||'').trim());
-   days.push({file:String(dr.source_file||''),label:String(w.label||'Workout')+(w.subtitle?' - '+w.subtitle:''),skip:false,rows:exs.map(x=>importRowFrom(st,x,names,style,assoc))});
+   const wkn=Number.isInteger(w.week)&&w.week>=1&&w.week<=104?w.week:null;
+   days.push({file:String(dr.source_file||''),label:(wkn?'Week '+wkn+' - ':'')+String(w.label||'Workout')+(w.subtitle?' - '+w.subtitle:''),week:wkn,skip:false,rows:exs.map(x=>importRowFrom(st,x,names,style,assoc))});
   });
  });
  if(!days.length||!days.some(d=>d.rows.length))throw Error('The draft has no exercises');
  const rows=[].concat.apply([],days.map(d=>d.rows)),total=rows.length;
- const review={style,assoc,days,programs,refused:null,recommendManual:null,stats:null,dest:drafts.every(x=>x&&x.source_kind==='sheet')?'workouts':null};
+ const review={style,assoc,days,programs,refused:null,recommendManual:null,stats:null,dest:drafts.every(x=>x&&x.source_kind==='sheet')?(days.some(d=>d.week)?'plans':'workouts'):null};
  const noSR=rows.filter(r=>(r.absent.sets||r.absent.reps)&&r.kind!=='placeholder').length,bad=rows.filter(r=>!r.exId).length;
  review.stats={total,needChoice:bad,missingSetsReps:noSR};
  if(noSR&&!assoc)review.refused='This plan gives no sets or reps for '+noSR+' of '+total+' exercises, and it could not be matched to one workout style'+(cands.length?' (it mentions '+Array.from(new Set(cands)).join(' and ')+')':'')+', so there is nothing safe to fill them in with. Nothing was imported. Build this plan by hand on the Plan tab.';
@@ -2667,9 +2759,15 @@ function importPick(st,review,di,ri,exId){
  const row=review.days[di]&&review.days[di].rows[ri],e=exById(exId);
  if(!row)throw Error('Unknown row');if(!e)throw Error('Unknown exercise');
  if(review.style==='weightloss'&&!st.settings.wlAllowExcluded&&isWlExcluded(exId))throw Error(e.name+' is excluded for the weight loss style');
- row.exId=e.id;row.equipment=e.equipment;row.status='ready';row.confirmed=true;row.skip=false;row.reason='Chosen by you';row.confidence='high';
+ row.exId=e.id;row.equipment=e.equipment;row.status='ready';row.confirmed=true;row.skip=false;row.reason='Chosen by you';row.confidence='high';row.userPicked=true;
  applyStyleDefaults(row,review.assoc);
  if(row.defaulted){row.status='confirm';row.confirmed=false}
+ const key=String(row.name||'').trim().toLowerCase();
+ if(key&&row.kind==='exercise')review.days.forEach(d=>d.rows.forEach(o=>{
+  if(o===row||o.skip||o.userPicked||o.kind!=='exercise'||String(o.name||'').trim().toLowerCase()!==key)return;
+  o.exId=e.id;o.equipment=e.equipment;o.status='ready';o.confirmed=true;o.reason='Same name as a row you chose';o.confidence='high';
+  applyStyleDefaults(o,review.assoc);if(o.defaulted){o.status='confirm';o.confirmed=false}
+ }));
  return row;
 }
 function importConfirmDefaults(review){let n=0;review.days.forEach(d=>d.rows.forEach(r=>{if(r.status==='confirm'&&!r.skip&&!r.confirmed&&r.exId){r.confirmed=true;n++}}));return n}
@@ -2686,6 +2784,12 @@ function importBlockers(st,review){
  return out;
 }
 function freeWeekdays(st){const p=st.plan,out=[];for(let i=0;i<7;i++){const id=p.week[i];if(!id||!p.days.some(d=>d.id===id))out.push(i)}return out}
+function rowExtras(it,r,e){
+ if(r.timedSec)return;
+ if(r.weight>0)it.weight=r.weight;
+ if(Array.isArray(r.rir)&&e&&e.metric!=='steps')it.rir=r.rir.slice();
+ if(r.note)it.note=r.note;
+}
 function approveImport(st,review,now){
  const bl=importBlockers(st,review);if(bl.length)throw Error('Nothing was imported. '+bl.slice(0,3).join(' ')+(bl.length>3?' ('+(bl.length-3)+' more)':''));
  const use=review.days.filter(d=>!d.skip&&d.rows.some(r=>!r.skip));
@@ -2701,6 +2805,7 @@ function approveImport(st,review,now){
    if(e.metric!=='steps'){const pr=presetFor(review.style,e.id,it);if(pr)it.rir=pr.rir.slice();if(r.reps.max>r.reps.min)it.maxReps=r.reps.max}
    if(r.reps.per_set)it.setReps=r.reps.per_set.slice();
     if(r.timedSec){it.timedSec=r.timedSec;it.warmup=false;it.reps=1;delete it.maxReps;delete it.rir}
+   rowExtras(it,r,e);
    it.importedFrom={file:d.file,label:d.label,name:r.name};
    day.items.push(it);
   });
@@ -2790,7 +2895,7 @@ function allExercisesToday(st){
  });
 }
 
-const API={condensedHistory,exerciseDetail,clubStatus,allExercisesToday,...GEN,...GEN2,coreKey,moveIndex,typicalFor,defaultEquipment,statedEquipment,FAMILY,isMachineWork,TYP,alternativesFor,equipmentStatus,setMachinesComplete,searchExFor,isWlExcluded,wlCats,wlCheck,wlCheckDay,PRESET_WL,importReview,importPick,importConfirmDefaults,importBlockers,approveImport,freeWeekdays,APP,SCHEMA,VERSION,TEST_BUILD,REST,EQUIPMENT,LIBRARY,UNITS,MAX_TRAVEL,MAX_TEMP_DAYS,searchEx,reportPreflight,reportDates,REPORT_MAP,REVIEWED,MASTER_GROUPS,parseMappingAudit,loadMaps,mapFor,normName,fmtW,GEAR_KINDS,BAR_TAGS,MY_GEAR,loadMyGear,barFor,barItemFor,barTag,validRange,noteRecent,replaceItem,loadList,snapLoad,snapIfList,roundStepFor,stepLoad,platePairs,assumedTotals,locKind,fallbackLoc,hasPlates,MAX_COMMERCIAL,commercialGyms,homeGym,addCommercial,renameLocation,itemLocations,setItemLocations,ruleStep,rangeOf,repText,targetRir,moveType,presetFor,applyPreset,applyStyle,styleWeightRows,bestSetOf,MOVE_TYPES,setNote,historyByDate,historyByExercise,historyExercises,epleyReps,resetSession,resetToday,reopenSession,canReopen,todaysSaved,THEMES,DEFAULT_THEME,themeOf,setTheme,themeCss,isMachine,isDumbbell,equipSpec,validStack,onStack,snapStack,cfgFor,recEa,unitLbl,unitOf,primary,convertW,showWeight,changeUnit,stepFor,dayLabel,ALT,STYLES,STRUCTURES,DAYNAMES,exById,epley,weightForReps,roundTo,assumeRir,rirLabel,RPE_STEPS,rpeToRir,rirToRpe,fmtRpe,rpeOf,rpeLabel,rirModeOf,rirShown,e1rmOf,DEFAULT_CFG,stepOf,cfgOf,stepWeight,emptyStart,expireRest,isTimed,setItemTimed,startTimed,cancelTimed,finishTimed,autoStartTimed,timerLeft,planNext,nextWeight,warmupRamp,restFor,emptyPlan,testPlan,ensure,newState,startSession,currentItem,workSetsFor,exerciseStarted,mathSets,setsTarget,addSet,pendingWarmup,guide,lastSetInfo,swapTo,stayAtBar,logWarmup,logSet,adjustRest,undoRest,skipWarmup,endSession,newDay,layoutWeek,setDaysPerWeek,setWeekdayKind,setWeekDay,addItem,setPlanField,propagate,defaultRamp,setItemWarmup,resetRamp,setRampLines,removeItem,moveItem,removeDay,clearPlan,loadTestPlan,scheduleFor,isDone,missedList,remaining,bringPlan,bringOptions,skipMissed,applyBringForward,dropLater,dateKey,addDays,dow,weekStart,dateLabel,checksum,exportBackup,parseBackup,fmtTime,gearDefaults,locById,activeLocId,itemFor,lastKey,lastOf,addGearItem,deleteGearItem,setLocationItem,addLocation,deleteLocation,purgeExpired,setActiveLocation,startWarnings,tempGyms,savedTravel,missingGearMode,equipmentCheck,autoReplacements,applyStartReplacements,restorePlanAfterSession};
+const API={condensedHistory,exerciseDetail,clubStatus,allExercisesToday,...GEN,...GEN2,coreKey,moveIndex,typicalFor,defaultEquipment,statedEquipment,FAMILY,isMachineWork,TYP,alternativesFor,equipmentStatus,setMachinesComplete,searchExFor,isWlExcluded,wlCats,wlCheck,wlCheckDay,PRESET_WL,importReview,importPick,importConfirmDefaults,importBlockers,approveImport,freeWeekdays,APP,SCHEMA,VERSION,TEST_BUILD,REST,EQUIPMENT,LIBRARY,UNITS,MAX_TRAVEL,MAX_TEMP_DAYS,searchEx,reportPreflight,reportDates,REPORT_MAP,REVIEWED,MASTER_GROUPS,parseMappingAudit,loadMaps,mapFor,normName,fmtW,GEAR_KINDS,BAR_TAGS,MY_GEAR,loadMyGear,barFor,barItemFor,barTag,validRange,noteRecent,replaceItem,loadList,snapLoad,snapIfList,roundStepFor,stepLoad,platePairs,assumedTotals,locKind,fallbackLoc,hasPlates,MAX_COMMERCIAL,commercialGyms,homeGym,addCommercial,renameLocation,itemLocations,setItemLocations,ruleStep,rangeOf,repText,targetRir,moveType,presetFor,applyPreset,applyStyle,styleWeightRows,bestSetOf,MOVE_TYPES,setNote,historyByDate,historyByExercise,historyExercises,epleyReps,resetSession,resetToday,reopenSession,canReopen,todaysSaved,THEMES,DEFAULT_THEME,themeOf,setTheme,themeCss,isMachine,isDumbbell,equipSpec,validStack,onStack,snapStack,cfgFor,recEa,unitLbl,unitOf,primary,convertW,showWeight,changeUnit,stepFor,dayLabel,ALT,STYLES,DAYNAMES,exById,epley,weightForReps,roundTo,assumeRir,rirLabel,RPE_STEPS,rpeToRir,rirToRpe,fmtRpe,rpeOf,rpeLabel,rirModeOf,rirShown,e1rmOf,DEFAULT_CFG,stepOf,cfgOf,stepWeight,emptyStart,expireRest,isTimed,setItemTimed,startTimed,cancelTimed,finishTimed,autoStartTimed,timerLeft,planNext,nextWeight,SET_MODES,setModeOf,setPctOf,setRepsOf,setHardOn,seqActive,seqItem,seqWeights,seqRecord,seqAnchor,warmupRamp,restFor,emptyPlan,testPlan,ensure,newState,startSession,currentItem,workSetsFor,exerciseStarted,mathSets,setsTarget,addSet,pendingWarmup,guide,lastSetInfo,swapTo,stayAtBar,logWarmup,logSet,adjustRest,undoRest,skipWarmup,endSession,newDay,layoutWeek,setDaysPerWeek,setWeekdayKind,setWeekDay,addItem,setPlanField,propagate,defaultRamp,setItemWarmup,resetRamp,setRampLines,removeItem,moveItem,removeDay,clearPlan,loadTestPlan,scheduleFor,isDone,missedList,remaining,bringPlan,bringOptions,skipMissed,applyBringForward,dropLater,dateKey,addDays,dow,weekStart,dateLabel,checksum,exportBackup,parseBackup,fmtTime,gearDefaults,locById,activeLocId,itemFor,lastKey,lastOf,addGearItem,deleteGearItem,setLocationItem,addLocation,deleteLocation,purgeExpired,setActiveLocation,startWarnings,tempGyms,savedTravel,missingGearMode,equipmentCheck,autoReplacements,applyStartReplacements,restorePlanAfterSession};
 if(typeof module!=='undefined')module.exports=API;else g.WP=API;
 })(typeof globalThis!=='undefined'?globalThis:this);
 </script><script>
@@ -2798,7 +2903,7 @@ const WPG_EMBED={figure:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABgAAAAQAC
 (function(){'use strict';
 const KEY='workout-platform-05-t14';
 let altOpen={},altRel={},impReview=null,impText='';
-let st,route='now',msg='',storageOk=true,restore=null,rirSel=null,editing={},dayPick=null,pending=null,holdT=null,holdI=null,suppressClick=false,addPick={},addQ={},planPos=null,applied=0,equipDraft={},editGearId=null,startWarn=null,exq={},eqq='',eqk='',addOpen=false,eqSec=null,eqLoc=null,repOpen={},hview='menu',cndSel=null,cndDate=null,hImp=null,mImp=null,calM={},exUnl=null,hdateD=null,repDate=null,weekBrowse=null,exEd=null,allexOpen=false,allexQ='',hdate=null,hex=null,hnote={},rsel=null,rshow=false,styleSel=null,pendingConfirm=null,heldConfirm=null,scrollTop=false,planSub=null,setSub=null,repSub=null,pdfInfo=null,xlsInfo=null,startPick=null,infoKey=null,askC=null,forceKey=null,curA=null,curEl=null,archQ='',archEx=null,archId=null,archSel=false,archPick={};
+let st,route='now',msg='',storageOk=true,restore=null,rirSel=null,editing={},dayPick=null,pending=null,holdT=null,holdI=null,suppressClick=false,addPick={},addQ={},planPos=null,applied=0,equipDraft={},editGearId=null,startWarn=null,exq={},eqq='',eqk='',addOpen=false,eqSec=null,eqLoc=null,repOpen={},hview='menu',cndSel=null,cndDate=null,hImp=null,mImp=null,calM={},exUnl=null,hdateD=null,repDate=null,weekBrowse=null,exEd=null,impCtx=null,allexOpen=false,allexQ='',hdate=null,hex=null,hnote={},rsel=null,rshow=false,styleSel=null,pendingConfirm=null,heldConfirm=null,scrollTop=false,planSub=null,setSub=null,repSub=null,pdfInfo=null,xlsInfo=null,startPick=null,infoKey=null,askC=null,forceKey=null,curA=null,curEl=null,archQ='',archEx=null,archId=null,archSel=false,archPick={};
 const $=s=>document.querySelector(s);
 let genSvg=null,genBusy=false,genFor=null;
 const WPE=(typeof WPG_EMBED!=='undefined')?WPG_EMBED:null;let GA=null;
@@ -3119,6 +3224,7 @@ function infoData(k){
   plates:['Change plates',(u==='kg'?'Tick this if you have 0.5 kg plates: weights move in 1 kg steps instead of 2.5.':'Tick this if you have 1.25 lb plates: weights move in 2.5 lb steps instead of 5.')+' This also sets the step assumed at commercial and travel gyms.'],
   missgear:['Suggest replacement exercise','Checked when you tap Start. If equipment is missing where you start, you either pick a replacement for each exercise or let the app choose. Off skips the check and starts the workout with the planned exercises. Replacements last for that workout only and your saved plan is not changed.'],
   voice:['Spoken prompts','When you log a set, the voice says the rest time and the next set. When rest ends, it says "Rest over", the type of set and the reps required. It uses your phone\'s own voice, so it works without internet. Voice, speed and Test voice are on the Voice settings page.'],
+  setprog:['Set progression','Standard keeps the app as it has always worked: the weight is adjusted after every set. Pyramid makes the planned weight your top set (the last set) and builds up to it in steps of about the percent you choose. Reverse pyramid does the top set first, then drops by about that percent each set. Steps are snapped to weights you can actually load at the gym, and are never smaller than one loadable step. Lighter sets add the extra reps you choose. Next session each set is adjusted on its own from how it went, using reps and RIR or RPE. You can switch any exercise on its plan card.'],
   autoinc:['Automatic weight increase','When ticked, the app suggests a heavier weight after a set that beats your rep range. When not ticked, it suggests the same weight as your last set. Weight decreases after a missed set still apply. You can always type any weight.'],
   rir:['Effort rating: RIR, RPE or none','Choose how you rate each set. RIR is reps in reserve: how many clean reps you had left. RPE is the same idea on a 10 point scale, where 10 means no reps left (RPE = 10 minus RIR, with half steps). Use the minus and plus buttons on the workout screen, or F if you failed a rep. If you choose none, nothing is asked and RIR or RPE is hidden everywhere. Weight suggestions always work from reps in reserve, so RPE is converted using the table below the setting. Anything you logged before stays and shows in whichever scale you pick.'],
   mob:['Warm-up and stretch suggestions','Chosen from the muscles in that day\'s exercises. Warm-ups are prompted one at a time when you start the workout and stretches one at a time after the last exercise. Tap Done to move to the next, or Skip. Timed stretches run when you tap Start timer, and the app tells you when to switch sides. They are saved in the workout record only and never appear in reports.'],
@@ -3318,6 +3424,7 @@ ${steps?'':`${st.settings.rirOn===false?'':(st.settings.rirMode==='rpe'?`<div cl
 <label>Planned weight (${esc(WP.unitLbl(st,it.exId))}; blank = auto from last workout)<input data-f="${f('weight')}" type="number" step="any" placeholder="auto" value="${it.weight>0?WP.fmtW(it.weight):''}"></label>
 <label>Rest sec (blank = default)<input data-f="${f('restSec')}" type="number" placeholder="${WP.restFor(Object.assign({},it,{restSec:undefined}))}" value="${Number.isFinite(it.restSec)?it.restSec:''}"></label>
 <div class="timersec"><b>Timer</b><p class="small">Make this a timed exercise: each set runs on a countdown, then rest, then the next set starts by itself. Leave blank for normal reps and weight.</p><label>Seconds per set<input data-f="${f('timedSec')}" type="number" inputmode="numeric" placeholder="not timed" value="${Number.isFinite(it.timedSec)?it.timedSec:''}"></label></div>
+<label>Set progression<select data-f="${f('setmode')}"><option value="" ${it.setMode?'':'selected'}>Use the Settings choice (${esc(WP.SET_MODES[WP.setModeOf(st,null)].label)})</option>${['standard','pyramid','reverse'].map(k=>`<option value="${k}" ${it.setMode===k?'selected':''}>${WP.SET_MODES[k].label}</option>`).join('')}</select></label>
 <div class="timersec"><b>Sides</b><label>Sides<select data-f="${f('sidemode')}"><option value="both" ${WP.isUni(it)?'':'selected'}>Both sides together</option><option value="sep" ${WP.isUni(it)?'selected':''}>Left and right separately</option></select></label>${WP.isUni(it)?`<label><input data-f="${f('startRight')}" type="checkbox" ${it.startRight?'checked':''}> Start on the right side</label><label><input data-f="${f('sideRest')}" type="checkbox" ${it.sideRest?'checked':''}> Rest between sides</label>`:''}</div>
 <label><input data-f="${f('warmup')}" type="checkbox" ${it.warmup?'checked':''}> Warm-up ramp</label></div>${it.warmup?rampEditor(it,di,ii):''}`}
 function stylePreview(k){
@@ -3345,7 +3452,15 @@ function wlPlanCard(){
 function wlDayCard(d){
  const w=WP.wlCheckDay(st,d);
  return `<div class="xc"><b>Weight loss checks</b>${w.length?w.map(x=>`<p class="small">${esc(x)}</p>`).join(''):'<p class="small">This day meets the weight loss limits.</p>'}</div>`}
+function impExtra(r){
+ const b=[];
+ if(r.weight>0)b.push('Starting weight '+WP.fmtW(r.weight)+' '+st.settings.unit);
+ if(Array.isArray(r.rir)){const m=WP.rirModeOf(st);if(m==='rpe'){const lo=10-r.rir[1],hi=10-r.rir[0];b.push('Effort RPE '+(lo===hi?lo:lo+'-'+hi))}else if(m==='rir')b.push('Effort '+(r.rir[0]===r.rir[1]?r.rir[0]:r.rir[0]+'-'+r.rir[1])+' RIR')}
+ if(r.note)b.push(r.note);
+ return b.length?'<p class="small">'+esc(b.join(' · '))+'</p>':'';
+}
 function importCard(){
+ if(exEd&&impCtx&&impReview){const rr=impReview.days[impCtx.di]&&impReview.days[impCtx.di].rows[impCtx.ri];return '<div class="card"><h2>Import review: '+(rr?esc(rr.name):'exercise')+'</h2><p class="small">Save to use this exercise for the imported row. Your review stays as a draft until you approve it.</p></div>'+exForm()}
  let h='<div class="card"><h2>Import a workout draft</h2>';
  if(!impReview)return h+`<p class="small">Load the draft file made by the PDF reader tool (JSON). You review every exercise before anything becomes your plan. Or choose PDF files in the PDF card below and the app will make the draft for you.</p><label>Paste the draft, or choose a file<textarea id="imptext" rows="4" style="width:100%">${esc(impText)}</textarea></label><input type="file" id="impfile" accept=".json,application/json"><button class="big" data-a="impreview">Review draft</button></div>${xlsBlock()}${pdfBlock()}`;
  if(impReview.refused)return h+`<div class="msg"><b>Import refused.</b> ${esc(impReview.refused)}</div><p class="small">Open a day on the Plan tab and add exercises yourself.</p><button data-a="impclear">Close</button></div>`;
@@ -3367,7 +3482,7 @@ function importCard(){
    h+=`<div class="rvrow ${sc}"><div class="rvtop"><span class="rvidx">${ri+1}</span><span class="rvname">${esc(r.name||'(blank)')}</span></div><div class="rvscheme">${esc(rp)}</div>`;
    if(r.skip)h+=`<span class="rvpill ${sc}">${pl}</span><div><button data-a="impunskip" data-di="${di}" data-ii="${ri}">Include this row</button></div></div>`;
    else{
-    h+=`<label>Exercise<select data-f="imp:${di}.${ri}"><option value="">${cur?'':'Choose an exercise'}</option>${ol.map(o=>`<option value="${esc(o.id)}" ${cur&&o.id===cur.id?'selected':''}>${esc(o.name)} (${esc(o.equipment)})</option>`).join('')}<option value="__skip">Skip this row</option></select></label>`;
+    h+=`<label>Exercise<select data-f="imp:${di}.${ri}"><option value="">${cur?'':'Choose an exercise'}</option>${ol.map(o=>`<option value="${esc(o.id)}" ${cur&&o.id===cur.id?'selected':''}>${esc(o.name)} (${esc(o.equipment)})</option>`).join('')}<option value="__skip">Skip this row</option></select></label><div class="rvbtns">${cur?`<button data-a="impedit" data-di="${di}" data-ii="${ri}">Edit</button>`:''}<button data-a="impadd" data-di="${di}" data-ii="${ri}">Add new exercise</button></div>${impExtra(r)}`;
     if(r.timedSec)h+=`<div class="timersec"><b>Timer</b><label>Seconds per set<input data-f="impsec:${di}.${ri}" type="number" inputmode="numeric" value="${r.timedSec}"></label>${r.timedNote?`<p class="small">${esc(r.timedNote)}</p>`:''}</div>`;
     h+=`<span class="rvpill ${sc}">${pl}</span><p class="small">${r.reason?esc(r.reason):''}${r.flags.length?(r.reason?' - ':'')+esc(r.flags.join(' ')):''}</p>`;
     if(!cur)h+=exSearch('imp:'+di+'.'+ri,'imppick',di,ri,'Or search for the exercise');
@@ -3502,7 +3617,7 @@ async function loadPdfLib(){
 const SHEET_MAX_ROWS=3000,SHEET_MAX_BYTES=8e6;
 function xmlText(s){return String(s).replace(/&#x([0-9a-f]+);/gi,(m,h)=>String.fromCodePoint(parseInt(h,16))).replace(/&#(\d+);/g,(m,d)=>String.fromCodePoint(+d)).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&')}
 function colIndex(ref){const m=/^([A-Z]+)/i.exec(ref||'');if(!m)return -1;let n=0;for(const ch of m[1].toUpperCase())n=n*26+(ch.charCodeAt(0)-64);return n-1}
-function xlsxSheetXml(xml,shared){
+function xlsxSheetXml(xml,shared,dateXf){
  const rows=[];const reRow=/<row\b[^>]*?(?:\/>|>([\s\S]*?)<\/row>)/g;let rm,auto=0;
  while((rm=reRow.exec(xml))){
   auto++;const head=rm[0].slice(0,rm[0].indexOf('>')+1),rn=/\br="(\d+)"/.exec(head),ri=(rn?+rn[1]:auto)-1;
@@ -3516,14 +3631,14 @@ function xlsxSheetXml(xml,shared){
    else if(t&&t[1]==='inlineStr'){val=(inner.match(/<t\b[^>]*>([\s\S]*?)<\/t>/g)||[]).map(x=>xmlText(x.replace(/<[^>]+>/g,''))).join('')}
    else if(t&&t[1]==='str'){val=v?xmlText(v[1]):''}
    else if(t&&t[1]==='b'){val=v&&v[1]==='1'?'TRUE':'FALSE'}
-   else if(v){val=xmlText(v[1])}
+   else if(v){val=xmlText(v[1]);if(dateXf&&!t){const sm=/\bs="(\d+)"/.exec(at);if(sm&&dateXf.has(+sm[1])&&/^-?\d+(?:\.\d+)?$/.test(val))val='\u0001date:'+val}}
    if(ci>=0&&ci<200){while(cells.length<ci)cells.push('');cells[ci]=val}
   }
   while(rows.length<ri)rows.push([]);rows[ri]=cells;
  }
  return rows;
 }
-async function xlsxToSheets(buf){
+async function xlsxToSheets(buf,opts){
  const u8=buf instanceof Uint8Array?buf:new Uint8Array(buf);
  if(u8.length>SHEET_MAX_BYTES)throw Error('This file is larger than 8 MB, which is too big for a workout sheet.');
  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);let e=-1;
@@ -3551,6 +3666,18 @@ async function xlsxToSheets(buf){
  (rels.match(/<Relationship\b[^>]*>/g)||[]).forEach(r=>{const id=/\bId="([^"]*)"/.exec(r),tg=/\bTarget="([^"]*)"/.exec(r);if(id&&tg)relMap[id[1]]=tg[1]});
  const sst=await get('xl/sharedStrings.xml'),shared=[];
  if(sst)(sst.match(/<si\b[\s\S]*?<\/si>|<si\s*\/>/g)||[]).forEach(si=>{shared.push((si.replace(/<rPh\b[\s\S]*?<\/rPh>/g,'').match(/<t\b[^>]*>[\s\S]*?<\/t>/g)||[]).map(x=>xmlText(x.replace(/<[^>]+>/g,''))).join(''))});
+ let dateXf=null;
+ if(opts&&opts.dates){
+  const sty=await get('xl/styles.xml');dateXf=new Set();
+  if(sty){
+   const fm={};(sty.match(/<numFmt\b[^>]*>/g)||[]).forEach(x=>{const i=/numFmtId="(\d+)"/.exec(x),c=/formatCode="([^"]*)"/.exec(x);if(i&&c)fm[i[1]]=xmlText(c[1])});
+   const blk=/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(sty);
+   if(blk){let k=0;(blk[1].match(/<xf\b[^>]*>/g)||[]).forEach(x=>{const i=/numFmtId="(\d+)"/.exec(x),id=i?+i[1]:0;
+    let isD=(id>=14&&id<=17)||id===22||(id>=27&&id<=31)||(id>=50&&id<=58);
+    if(!isD&&fm[id]!==undefined){const code=fm[id].replace(/"[^"]*"/g,'').replace(/\[[^\]]*\]/g,'').replace(/\\./g,'');isD=/[dy]/i.test(code)}
+    if(isD)dateXf.add(k);k++})}
+  }
+ }
  const sheets=[],metas=wb.match(/<sheet\b[^>]*>/g)||[];
  for(let i=0;i<metas.length&&i<30;i++){
   const nm=/\bname="([^"]*)"/.exec(metas[i]),rid=/\br:id="([^"]*)"/.exec(metas[i]),state=/\bstate="(\w+)"/.exec(metas[i]);
@@ -3558,7 +3685,7 @@ async function xlsxToSheets(buf){
   let tg=rid?relMap[rid[1]]:null;if(!tg)tg='worksheets/sheet'+(i+1)+'.xml';
   tg=tg.replace(/^\//,'');const path=tg.indexOf('xl/')===0?tg:'xl/'+tg,xml=await get(path);
   if(!xml)continue;
-  sheets.push({name:xmlText(nm?nm[1]:'Sheet '+(i+1)),grid:xlsxSheetXml(xml,shared)});
+  sheets.push({name:xmlText(nm?nm[1]:'Sheet '+(i+1)),grid:xlsxSheetXml(xml,shared,dateXf)});
  }
  if(!sheets.length)throw Error('No readable sheets were found in this workbook.');
  return sheets;
@@ -3579,13 +3706,28 @@ function csvToGrid(text){
  if(cur!==''||row.length){row.push(cur);rows.push(row)}
  return rows;
 }
+const MONTH_NUM={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function dateRangeText(s){
+ s=String(s==null?'':s).replace(/^\u0001/,'').trim();if(!s)return null;
+ let m,a=null,b=null;
+ if((m=/^date:(\d+(?:\.\d+)?)$/.exec(s))){const d=new Date(Math.round((+m[1]-25569)*86400000));a=d.getUTCMonth()+1;b=d.getUTCDate()}
+ else if((m=/^(\d{1,2})[- ]([A-Za-z]{3,9})\.?(?:[- ,]+\d{2,4})?$/.exec(s))){const mo=MONTH_NUM[m[2].slice(0,3).toLowerCase()];if(mo&&+m[1]>=1&&+m[1]<=31){a=mo;b=+m[1]}}
+ else if((m=/^([A-Za-z]{3,9})\.?[- ](\d{1,2})(?:[- ,]+\d{2,4})?$/.exec(s))){const mo=MONTH_NUM[m[1].slice(0,3).toLowerCase()];if(mo&&+m[2]>=1&&+m[2]<=31){a=mo;b=+m[2]}}
+ else if((m=/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/.exec(s))){a=+m[1];b=+m[2]}
+ else if((m=/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T].*)?$/.exec(s))){a=+m[2];b=+m[3]}
+ if(a===null||!(a>=1&&b>=1))return null;
+ if(a>b){const t=a;a=b;b=t}
+ return a+'-'+b;
+}
 function parseSetsCell(s){
+ {const dr=dateRangeText(s);if(dr)s=dr}
  s=String(s||'').trim().toLowerCase().replace(/sets?|x$/g,'').trim();if(!s)return {absent:true};
  let m=/^(\d+(?:\.0+)?)$/.exec(s);if(m){const n=Math.round(+m[1]);return {v:{min:n,max:n}}}
  m=/^(\d+)\s*(?:-|\u2013|to)\s*(\d+)$/.exec(s);if(m)return {v:{min:+m[1],max:+m[2]}};
  return {bad:true};
 }
 function parseRepsCell(s){
+ {const dr=dateRangeText(s);if(dr)s=dr}
  s=String(s||'').trim().toLowerCase().replace(/\u2013|\u2014/g,'-').replace(/\breps?\b|\bper (?:leg|side|arm)\b|\beach\b/g,'').replace(/\s+/g,' ').trim();
  if(!s)return {absent:true};
  let m=/^(\d+(?:\.0+)?)$/.exec(s);if(m){const n=Math.round(+m[1]);return {v:{min:n,max:n}}}
@@ -3644,14 +3786,59 @@ function sheetToWorkouts(grid,sheetName,flags){
  workouts.forEach(w=>{delete w._blk});
  return workouts.filter(w=>w.exercises.length);
 }
+
+function weekGridToWorkouts(grid,sheetName,flags){
+ const rows=grid.map(r=>(r||[]).map(c=>String(c==null?'':c).trim()));
+ const amrap=rows.some(r=>r.some(c=>/last set of your main lift[\s\S]*(amrap|as many reps)/i.test(c)||/\bamrap\b/i.test(c)&&/main lift/i.test(c)));
+ const out=[];let found=0;
+ for(let i=0;i<rows.length-1;i++){
+  const r=rows[i];if(!/^day\s*\d+/i.test(r[0]||''))continue;
+  const wk=[];r.forEach((c,ci)=>{const m=/^week\s*(\d+)\b/i.exec(c);if(m&&ci>0)wk.push({week:+m[1],c0:ci})});
+  if(!wk.length)continue;
+  const hr=rows[i+1]||[];
+  const cols=wk.map((g,k)=>{
+   const end=k+1<wk.length?wk[k+1].c0:Math.max(hr.length,g.c0+8),o={week:g.week};
+   for(let c=g.c0;c<end;c++){const t=(hr[c]||'').toLowerCase();
+    if(o.sets==null&&/^sets?$/.test(t))o.sets=c;else if(o.reps==null&&/^reps?$/.test(t))o.reps=c;
+    else if(o.inten==null&&/^(intensity|rpe|%|percent)$/.test(t))o.inten=c;else if(o.load==null&&/^(load|weight)$/.test(t))o.load=c}
+   return o});
+  if(!cols.some(o=>o.sets!=null||o.reps!=null))continue;
+  found++;
+  const ws=cols.map(o=>({label:r[0].replace(/\s+/g,' '),week:o.week,subtitle:null,exercises:[]}));
+  for(let j=i+2;j<rows.length;j++){
+   const rr=rows[j];if(!rr.some(c=>c!==''))break;
+   if(/^day\s*\d+/i.test(rr[0]||''))break;
+   const name=(rr[0]||'').trim();if(!name)continue;
+   const ph=/^(select|choose|type in)\b/i.test(name);
+   cols.forEach((o,ci)=>{
+    const setsC=o.sets!=null?(rr[o.sets]||''):'',repsC=o.reps!=null?(rr[o.reps]||''):'',inC=o.inten!=null?(rr[o.inten]||''):'',loadC=o.load!=null?(rr[o.load]||''):'';
+    const fl=[];let sets=null,reps=null;
+    const a=parseSetsCell(setsC),b=parseRepsCell(repsC);
+    if(a.v)sets=a.v;else if(a.bad){sets={min:0,max:0};fl.push('The sets cell "'+setsC+'" could not be read.')}
+    if(b.v)reps=b.v;else if(b.bad){reps={min:0,max:0};fl.push('The reps cell "'+repsC+'" could not be read.')}
+    const x={raw_row:[name,setsC,repsC,inC,loadC].filter(c=>c!==''&&c!=='-').join(' | '),name_as_written:name,kind:ph?'placeholder':'exercise',sets:sets,reps:reps,flags:fl};
+    const mr=/^rpe\s*(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?$/i.exec(inC);let pct=null;
+    if(mr){const hi=10-Number(mr[1]),lo=mr[2]!=null?10-Number(mr[2]):hi;const l=Math.max(0,Math.floor(Math.min(lo,hi))),u=Math.min(10,Math.ceil(Math.max(lo,hi)));x.rir=[l,u]}
+    else if(/^\d*\.?\d+%?$/.test(inC)){let p=parseFloat(inC);if(!/%/.test(inC)&&p<=1.5)p*=100;if(p>0&&p<=150)pct=Math.round(p*10)/10}
+    if(/^\d+(\.\d+)?$/.test(loadC)&&Number(loadC)>0)x.weight=Number(loadC);
+    if(pct!==null){x.intensity_pct=pct;if(amrap&&x.weight>0)x.note='Last set: as many reps as possible (AMRAP).'}
+    if(name||setsC||repsC)ws[ci].exercises.push(x);
+   });
+  }
+  ws.forEach(w=>{if(w.exercises.length)out.push(w)});
+ }
+ if(found&&flags){const wset=Array.from(new Set(out.map(w=>w.week))).sort((a,b)=>a-b);flags.push('Sheet "'+sheetName+'" lists '+found+' day block'+(found===1?'':'s')+' with weeks side by side (weeks '+(wset.length?wset[0]+' to '+wset[wset.length-1]:'none')+'). Each week and day was read as its own workout. The Load column is read as the planned weight for lifts that have one, and the fill-in columns are ignored.')}
+ return out;
+}
 function sheetsToDraft(sheets,fileName){
  const d={source_file:fileName,schema:'workout-draft/1',source_kind:'sheet',program:{},workouts:[],doc_flags:[]};
  let text='';
  sheets.forEach(s=>{
   text+=' '+s.name+' '+(s.grid||[]).slice(0,6).map(r=>(r||[]).join(' ')).join(' ');
-  sheetToWorkouts(s.grid||[],s.name,d.doc_flags).forEach(w=>d.workouts.push(w));
+  {const wk=weekGridToWorkouts(s.grid||[],s.name,d.doc_flags);if(wk.length)wk.forEach(w=>d.workouts.push(w));else sheetToWorkouts(s.grid||[],s.name,d.doc_flags).forEach(w=>d.workouts.push(w))}
  });
  Object.assign(d.program,pdfStyleInfo(text));
+ {const wn=d.workouts.map(w=>w.week).filter(n=>Number.isInteger(n));if(wn.length){const mx=Math.max(...wn),mn=Math.min(...wn);d.program.duration=(mx-mn+1)+' weeks';d.program.first_week=mn;const dd=new Set(d.workouts.filter(w=>w.week===mn).map(w=>w.label));d.program.days_per_week=dd.size}}
  if(sheets.length>1)d.doc_flags.push('This workbook has '+sheets.length+' sheets; every sheet with a workout table was read.');
  return d;
 }
@@ -3664,7 +3851,7 @@ async function readSheetFiles(files){
    if(/\.(gsheet|gdoc|gslides)$/.test(lower)){info.error='This is a Google Drive shortcut, not the sheet itself. Open the sheet in Google Sheets, choose File > Download > Microsoft Excel (.xlsx), then choose the downloaded file.';continue}
    if(/\.xls$/.test(lower)){info.error='Old .xls files cannot be read. In Excel use Save As and choose Excel Workbook (.xlsx) or CSV.';continue}
    if(/\.(csv|tsv|txt)$/.test(lower)){sheets=[{name:String(f.name).replace(/\.\w+$/,''),grid:csvToGrid(await f.text())}]}
-   else sheets=await xlsxToSheets(await f.arrayBuffer());
+   else{sheets=await xlsxToSheets(await f.arrayBuffer(),{dates:true});sheets.forEach(s=>{s.grid=s.grid.map(r=>(r||[]).map(c=>(typeof c==='string'&&c.charCodeAt(0)===1)?(dateRangeText(c)||c.replace(/^\u0001date:/,'')):c))})}
    const d=sheetsToDraft(sheets,f.name);
    if(!d.workouts.length){info.error='No workout table was found. The sheet needs a header row with Exercise and Sets and/or Reps columns (or one row per exercise: name, sets, reps).';continue}
    info.ok=true;info.workouts=d.workouts.length;info.notes=d.doc_flags;
@@ -3998,7 +4185,7 @@ ${busy?'<p class="small"><b>Finish or end the workout to change the unit.</b></p
 <button class="big" data-a="setsub" data-s="backup">Backup, restore and export</button></div>
 <div class="card"><h2>Exercises</h2><p class="small">Add your own exercises, edit stock ones, and manage other names for an exercise.</p><button class="big" data-a="setsub" data-s="exercises">Add and edit exercises</button></div>
 <div class="card"><h2>Workout</h2>
-<label><input type="checkbox" id="mobon" ${st.settings.mobilitySuggest!==false?'checked':''}> Suggest warm-up and stretches for each day's workout</label>${infoBtn('mob')}<label><input type="checkbox" id="clubon" ${st.settings.clubPage?'checked':''}> Show the 1000 lb Club status page (under History)</label><label><input type="checkbox" id="autoinc" ${st.settings.autoInc!==false?'checked':''}> Automatically suggest weight increase</label>${infoBtn('autoinc')}<label>Effort rating when I log a set ${infoBtn('rir')}<select id="rirmode"><option value="rir" ${WP.rirModeOf(st)==='rir'?'selected':''}>RIR (reps in reserve)</option><option value="rpe" ${WP.rirModeOf(st)==='rpe'?'selected':''}>RPE (rate of perceived exertion)</option><option value="none" ${WP.rirModeOf(st)==='none'?'selected':''}>None (do not ask)</option></select></label>${rpeTableHtml()}${mobLibraryHtml()}</div>
+<label><input type="checkbox" id="mobon" ${st.settings.mobilitySuggest!==false?'checked':''}> Suggest warm-up and stretches for each day's workout</label>${infoBtn('mob')}<label><input type="checkbox" id="clubon" ${st.settings.clubPage?'checked':''}> Show the 1000 lb Club status page (under History)</label><label><input type="checkbox" id="autoinc" ${st.settings.autoInc!==false?'checked':''}> Automatically suggest weight increase</label>${infoBtn('autoinc')}<label>Effort rating when I log a set ${infoBtn('rir')}<select id="rirmode"><option value="rir" ${WP.rirModeOf(st)==='rir'?'selected':''}>RIR (reps in reserve)</option><option value="rpe" ${WP.rirModeOf(st)==='rpe'?'selected':''}>RPE (rate of perceived exertion)</option><option value="none" ${WP.rirModeOf(st)==='none'?'selected':''}>None (do not ask)</option></select></label>${setProgHtml()}${rpeTableHtml()}${mobLibraryHtml()}</div>
 <div class="card"><h2>Equipment</h2>
 <button class="big" data-a="goequip">Equipment for locations</button>
 <label>Suggest replacement exercise when equipment is missing ${infoBtn('missgear')}<select id="missgear"><option value="ask" ${st.settings.missingGear!=='auto'&&st.settings.missingGear!=='off'?'selected':''}>Ask me to pick a replacement for each (default)</option><option value="auto" ${st.settings.missingGear==='auto'?'selected':''}>Let the app choose replacements</option><option value="off" ${st.settings.missingGear==='off'?'selected':''}>Off: do not suggest replacements</option></select></label></div>`,
@@ -4015,6 +4202,9 @@ backup:`<div class="card"><h2>Backup, restore and export ${infoBtn('backup')}</h
  if(setSub==='exercises')return viewExSettings();
  if(setSub&&P[setSub])return `<div class="stickybar"><button data-a="setsub" data-s="">&larr; Settings</button></div>`+P[setSub];
  return P.main}
+function setProgHtml(){
+ const m=WP.setModeOf(st,null),S=WP.SET_MODES,unit=st.settings.unit;
+ return `<label>Set progression ${infoBtn('setprog')}<select id="setmode">${['standard','pyramid','reverse'].map(k=>`<option value="${k}" ${m===k?'selected':''}>${S[k].label}${k==='standard'?' (default)':''}</option>`).join('')}</select></label><p class="small">${esc(S[m].desc)}</p><p class="small">The three settings below are used by Pyramid and Reverse pyramid.</p><label>Change per set (percent)<input id="setpct" type="number" inputmode="numeric" min="1" max="30" step="1" value="${WP.setPctOf(st)}"></label><label>Extra reps per set on the lighter sets<input id="setreps" type="number" inputmode="numeric" min="0" max="5" step="1" value="${WP.setRepsOf(st)}"></label><label><input type="checkbox" id="sethard" ${WP.setHardOn(st)?'checked':''}> Lower a set's weight next time when it was harder than planned, even if reps were in range</label>`}
 function gearSummary(it){
  const u=it.unit||st.settings.unit,f=WP.fmtW;
  if(it.kind==='bar')return 'Bar, '+f(it.weight)+' '+u+(it.lifts&&it.lifts.length?' · '+it.lifts.map(t=>(WP.BAR_TAGS.find(b=>b[0]===t)||[t,t])[1]).join(', '):'')+(it.unit&&it.unit!==st.settings.unit&&it.round!==false?' · totals rounded to '+(st.settings.unit==='lb'?'5 lb':'2.5 kg'):'');
@@ -4198,6 +4388,7 @@ function applyItems(){
   if(f.timedSec){const e=f.timedSec,cur=Number.isFinite(it.timedSec)?String(it.timedSec):'';if(String(e.value)!==cur){let n=null;if(e.value!==''&&e.value!==null){n=Number(e.value);if(!Number.isInteger(n)||n<5||n>3600)throw Error('Timed sets run 5 to 3600 seconds, or leave blank')}
    for(const d of st.plan.days)for(const x of d.items)if(x.exId===it.exId){if(n===null)delete x.timedSec;else{x.timedSec=n;x.warmup=false}}}}
   if(f.restSec){const e=f.restSec;if(e.value===''||e.value===null)delete it.restSec;else{const n=Number(e.value);if(!Number.isFinite(n)||n<0)throw Error('Rest must be seconds, or blank');it.restSec=n}}
+  if(f.setmode&&String(f.setmode.value)!==String(it.setMode||'')){WP.setPlanField(st,di,ii,'setMode',f.setmode.value);ents+=1}
   if(f.sidemode){const sep=f.sidemode.value==='sep';if(sep!==WP.isUni(it))it.uni=sep}
   if(f.startRight&&!!f.startRight.checked!==!!it.startRight){if(f.startRight.checked)it.startRight=true;else delete it.startRight}
   if(f.sideRest&&!!f.sideRest.checked!==!!it.sideRest){if(f.sideRest.checked)it.sideRest=true;else delete it.sideRest}}
@@ -4312,7 +4503,8 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
  else if(a==='voicetest'){if(!speakText('Rest 90 seconds. Next, set 2 of 4, 8 reps at 115 pounds.'))msg='This browser has no speech voice available.'}
  else if(a==='setmob'){st.settings.mobilitySuggest=$('#mobon').checked;msg='Saved.'}
  else if(a==='setautoinc'){st.settings.autoInc=$('#autoinc').checked;msg='Saved.'}
- else if(a==='setrirmode'){const mv=$('#rirmode').value;st.settings.rirMode=(mv==='rpe'||mv==='none')?mv:'rir';st.settings.rirOn=st.settings.rirMode!=='none';rirSel=null;msg='Saved.'}
+ else if(a==='setprog'){const mv=$('#setmode').value;st.settings.setMode=(mv==='pyramid'||mv==='reverse')?mv:'standard';const pe=$('#setpct'),re_=$('#setreps'),he=$('#sethard');let bad='';if(pe&&String(pe.value)!==''){const n=Math.round(Number(pe.value));if(n>=1&&n<=30)st.settings.setPct=n;else bad='Change per set must be a whole number from 1 to 30.'}if(re_&&String(re_.value)!==''){const n=Number(re_.value);if(Number.isInteger(n)&&n>=0&&n<=5)st.settings.setReps=n;else bad=bad||'Extra reps must be a whole number from 0 to 5.'}if(he&&typeof he.checked==='boolean')st.settings.setHard=he.checked;msg=bad||'Saved.'}
+  else if(a==='setrirmode'){const mv=$('#rirmode').value;st.settings.rirMode=(mv==='rpe'||mv==='none')?mv:'rir';st.settings.rirOn=st.settings.rirMode!=='none';rirSel=null;msg='Saved.'}
  else if(a==='rampsave'){const ls=[];for(let i=0;i<5;i++){const p=$('#rpp'+i).value.trim(),r=$('#rpr'+i).value.trim();if(p===''&&r==='')continue;ls.push({pct:p===''?NaN:Number(p),reps:r===''?NaN:Number(r)})}const n=WP.setStyleRamp(st,st.plan.style,ls);msg='Saved the warm-up ramp ('+n+(n===1?' line':' lines')+').'}
  else if(a==='rampreset'){if(confirm2('resetramp'+st.plan.style,'Reset the warm-up ramp for '+WP.STYLES[st.plan.style].label+' to its default?')){WP.resetStyleRamp(st,st.plan.style);msg='Warm-up ramp reset to the default.'}}
  else if(a==='mobstart'){const sp=WP.mobSpec(el.dataset.id);WP.mobStart(st,el.dataset.k,el.dataset.id,Date.now());try{beep()}catch(e){}if(st.settings.voicePrompt!==false)speakText(sp&&sp.perSide?WP.mobSideWord(sp,0)+' side. Go.':'Go.')}
@@ -4336,11 +4528,13 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
  else if(a==='impset'){const p=el.dataset.f.slice(4).split('.').map(Number),row=impReview&&impReview.days[p[0]]&&impReview.days[p[0]].rows[p[1]];if(row){if(el.value==='__skip')row.skip=true;else if(el.value)WP.importPick(st,impReview,p[0],p[1],el.value)}}
  else if(a==='impsec'){const p=el.dataset.f.slice(7).split('.').map(Number),row=impReview&&impReview.days[p[0]]&&impReview.days[p[0]].rows[p[1]];if(row){const n=Number(el.value);if(!Number.isInteger(n)||n<5||n>3600)throw Error('Timer seconds must be a whole number from 5 to 3600');row.timedSec=n;row.timedNote=''}}
  else if(a==='imppick'){const di=Number(el.dataset.di),ii=Number(el.dataset.ii);WP.importPick(st,impReview,di,ii,el.dataset.id);exq['imp:'+di+'.'+ii]=''}
+ else if(a==='impedit'){const di=Number(el.dataset.di),ii=Number(el.dataset.ii),rw=impReview.days[di].rows[ii];if(!rw||!rw.exId)throw Error('Choose an exercise first');const f=WP.exerciseForm(st,rw.exId);if(!f)throw Error('Unknown exercise');exUnl=null;exEd={id:f.id,f:f};impCtx={di,ri:ii};scrollTop=true}
+ else if(a==='impadd'){const di=Number(el.dataset.di),ii=Number(el.dataset.ii),rw=impReview.days[di].rows[ii];if(!rw)throw Error('Unknown row');exUnl=null;exEd={id:null,f:{user:true,name:String(rw.name||'').slice(0,60),equipment:'',timed:!!rw.timedSec,secs:rw.timedSec||30,sets:'',sides:'both',startRight:false,sideRest:false,mob:'',muscles:[],musclesEdited:false}};impCtx={di,ri:ii};scrollTop=true}
  else if(a==='impskipday'){const d=impReview.days[Number(el.dataset.di)];d.skip=!d.skip}
  else if(a==='impunskip'){impReview.days[Number(el.dataset.di)].rows[Number(el.dataset.ii)].skip=false}
  else if(a==='impconfirm'){const n=WP.importConfirmDefaults(impReview);msg='Accepted '+n+' suggested default'+(n===1?'':'s')+'.'}
- else if(a==='impapprove'){const r=WP.approveImportTo(st,impReview,val('impdest')||WP.defaultImportDest(impReview),Date.now());impReview=null;impText='';msg=r.message}
- else if(a==='impclear'){impReview=null;msg='Import cancelled. Nothing was added.'}
+ else if(a==='impapprove'){const pa=[];impReview.days.forEach(d=>{if(d.skip)return;d.rows.forEach(rw=>{if(!rw.skip&&rw.exId&&rw.pendingAlias)pa.push([rw.exId,rw.pendingAlias])})});const r=WP.approveImportTo(st,impReview,val('impdest')||WP.defaultImportDest(impReview),Date.now());pa.forEach(x=>{try{WP.addAlias(st,x[0],x[1])}catch(e3){}});impReview=null;impText='';msg=r.message}
+ else if(a==='impclear'){impCtx=null;impReview=null;msg='Import cancelled. Nothing was added.'}
  else if(a==='repopen'){const k='rep:'+el.dataset.di+'.'+el.dataset.ii;if(repOpen[k])delete repOpen[k];else repOpen[k]=1}
  else if(a==='replace'){const di=Number(el.dataset.di),ii=Number(el.dataset.ii),e=WP.replaceItem(st,di,ii,el.dataset.id);delete repOpen['rep:'+di+'.'+ii];exq['rep:'+di+'.'+ii]='';msg='Replaced with '+e.name+'. Planned weight and warm-up ramp were cleared; sets, reps and RIR follow the current style.'}
  else if(a==='gearpick'){equipDraft=readDraft();equipDraft.exId=el.dataset.id;exq.gear=''}
@@ -4371,10 +4565,10 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
   else if(a==='aladd'){WP.addAlias(st,exEd.id,$('#exalias').value);msg='Name added.'}
   else if(a==='exnew'){exEd={id:null,f:{user:true,name:'',equipment:'',timed:false,secs:30,sets:'',sides:'both',startRight:false,sideRest:false,mob:'',muscles:[],musclesEdited:false}}}
   else if(a==='exedit'){exUnl=null;const f=WP.exerciseForm(st,el.dataset.id);if(!f)throw Error('Unknown exercise');exEd={id:f.id,f:f};exq.setex=''}
-  else if(a==='excancel'){exEd=null;exUnl=null}
+  else if(a==='excancel'){exEd=null;exUnl=null;impCtx=null}
   else if(a==='exsave'){const fm={name:$('#exname').value,timed:$('#extype').value==='time',secs:$('#exsecs').value,sets:$('#exsets').value,sides:$('#exsides').value,startRight:$('#exright').checked,sideRest:$('#exsiderest').checked,equipment:$('#exeq').value,mob:$('#exwarm').checked?'warmup':($('#exstretch').checked?'stretch':''),muscles:[$('#exm0').value,$('#exm1').value,$('#exm2').value].filter(Boolean)};
    exEd.f=Object.assign(exEd.f,fm);
-   const id=WP.saveExercise(st,Object.assign({id:exEd.id,warmupBox:$('#exwarm').checked,stretchBox:$('#exstretch').checked},fm));msg='Saved '+exName(id)+'.';exEd=null}
+   const id=WP.saveExercise(st,Object.assign({id:exEd.id,warmupBox:$('#exwarm').checked,stretchBox:$('#exstretch').checked},fm));msg='Saved '+exName(id)+'.';exEd=null;if(impCtx&&impReview){try{const rw=impReview.days[impCtx.di].rows[impCtx.ri];WP.importPick(st,impReview,impCtx.di,impCtx.ri,id);if(rw){const nm=String(rw.name||'').trim();if(nm&&nm.toLowerCase()!==String(exName(id)).toLowerCase())rw.pendingAlias=nm}msg+=' It is selected for the imported row. Approve the import to keep it.'}catch(e2){msg+=' '+e2.message}impCtx=null}}
   else if(a==='exdel'){WP.deleteUserExercise(st,exEd.id);exEd=null;msg='Exercise deleted.'}
   else if(a==='exrestore'){WP.restoreMuscles(st,exEd.id);exEd.f=WP.exerciseForm(st,exEd.id);msg='Built-in muscle map restored for this exercise.'}
   else if(a==='exrestoreall'){const n=WP.restoreAllMuscles(st);msg='Restored the muscle maps of '+n+' stock exercise'+(n===1?'':'s')+'.'}
@@ -4474,8 +4668,8 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.type==='file')pi
 
  if(t.id==='bkremind'){st.settings.backupRemind=!!t.checked;msg=t.checked?'Backup reminders are on.':'Backup reminders are off.';save();render();return}
  if(t.id==='bkdays'){const n=Math.floor(Number(t.value));if(n>=1&&n<=60){st.settings.backupDays=n;msg='Saved.'}else msg='Days must be a whole number from 1 to 60.';save();render();return}
- if(['unit','wuon','plate125','missgear','wurest','voiceon','voicename','voicerate','mobon','clubon','autoinc','rirmode'].indexOf(t.id)>=0){
-  if(t.id==='unit')act('setunit',t);else if(t.id==='wuon')act('setwuon',t,true);else if(t.id==='plate125')act('setplate125',t,true);else if(t.id==='missgear')act('setmissgear',t,true);else if(t.id==='wurest')act('setwurest',t,true);else if(t.id==='voiceon'||t.id==='voicename'||t.id==='voicerate')act('setvoice',t,true);else if(t.id==='mobon')act('setmob',t,true);else if(t.id==='clubon')act('setclub',t,true);else if(t.id==='autoinc')act('setautoinc',t,true);else if(t.id==='rirmode')act('setrirmode',t,true);
+ if(['unit','wuon','plate125','missgear','wurest','voiceon','voicename','voicerate','mobon','clubon','autoinc','rirmode','setmode','setpct','setreps','sethard'].indexOf(t.id)>=0){
+  if(t.id==='unit')act('setunit',t);else if(t.id==='wuon')act('setwuon',t,true);else if(t.id==='plate125')act('setplate125',t,true);else if(t.id==='missgear')act('setmissgear',t,true);else if(t.id==='wurest')act('setwurest',t,true);else if(t.id==='voiceon'||t.id==='voicename'||t.id==='voicerate')act('setvoice',t,true);else if(t.id==='mobon')act('setmob',t,true);else if(t.id==='clubon')act('setclub',t,true);else if(t.id==='autoinc')act('setautoinc',t,true);else if(t.id==='rirmode')act('setrirmode',t,true);else if(t.id==='setmode'||t.id==='setpct'||t.id==='setreps'||t.id==='sethard')act('setprog',t,true);
   return}
  if(route==='plan'&&t.id==='style'){styleSel=t.value===st.plan.style?null:t.value;render();return}
  const f=t.dataset&&t.dataset.f;if(!f)return;
