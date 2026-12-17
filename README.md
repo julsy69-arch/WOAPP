@@ -1,8 +1,16 @@
 # Workout Platform
 
-Version: 0.5.49 (tester build, no personal data)
+Version: 0.5.50 (tester build, no personal data)
 
-## New in 0.5.49
+## New in 0.5.50
+- Settings > Equipment > Master list: new Add from the machine catalog card. Pick a manufacturer (Life Fitness, Hammer Strength, Cybex, Precor, Matrix Fitness, Technogym, Nautilus, Panatta, Gym80, Body-Solid or Other brand) and a machine. It opens in the add form with the name, exercise and any known specs filled in.
+  - Life Fitness has 48 machines with the specs found (Insignia, Axiom, Circuit, Signature cable). Other brands list common selectorized, plate-loaded and cable machines; Precor and Matrix carry the few specs found.
+  - Anything the catalog does not know is highlighted. For cable and stack machines you enter the total stack weight and the step between pins as printed on the pins. Leave the lightest weight blank and it becomes one pin.
+  - Add-on weights: a machine can have a small add-on plate (for example 5 lb, up to 2 at once). Loadable weights, suggestions and stepping then include the add-ons.
+  - Cable stations cover all cable exercises at that gym, and any machine can be used for extra exercises.
+- Specs come from public catalog pages and dealer listings and are defaults only. Check them against the pins on the machine.
+
+## Earlier: 0.5.49
 - Settings: the build is shown directly under the General heading.
 - Settings > Backup, restore and export: new Erase all data card. It deletes everything this app saved in the browser (plan, stored plans and workouts, history, equipment, settings, exercise names, safety copies) and returns the app to its original package. Export a backup first with the button in that card, then type ERASE and tap the erase button.
 - Import: weeks stay together and days stay in order (Week 1 Day 1, Week 1 Day 2, Week 1 Day 3, Week 1 Day 4, Week 2 Day 1, and so on).

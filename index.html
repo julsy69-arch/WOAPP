@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.49</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.50</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
 .card,.plain{background:#fff;border-radius:14px;padding:14px;margin:12px 0}.warn{background:#fff1c9}label{display:block;margin:10px 0}input,select{font:inherit;width:100%;padding:12px;box-sizing:border-box;margin-top:4px}
 input[type=checkbox]{width:auto}button{font:inherit;padding:12px 16px;margin:6px 4px 6px 0;border-radius:10px;border:1px solid #17304b;background:#fff}button:disabled{opacity:.45}button.big{width:100%;background:#17304b;color:#fff;padding:16px}button.sel{background:#17304b;color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccd}nav button{flex:1;margin:0;border:0;border-radius:0;padding:18px 2px}nav .on{background:#17304b;color:#fff}
@@ -91,7 +91,7 @@ fieldset{border-color:var(--line2)}
 <nav><button data-r="now">Now</button><button data-r="plan">Plan</button><button data-r="history">History</button><button data-r="settings">Settings</button></nav>
 <script>
 (function(g){'use strict';
-const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.49';
+const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.50';
 const TEST_BUILD=false;
 const REST={
  heavy_squat:{label:'Heavy squat',min:180,max:300,def:240},
@@ -280,7 +280,7 @@ const locKind=st=>{const l=locById(st,activeLocId(st));return l?l.kind:'commerci
 function itemFor(st,exId){
  if(!st.gear)return null;
  const loc=locById(st,activeLocId(st));if(!loc)return null;
- for(const id of loc.items){const it=st.gear.items[id];if(it&&it.kind==='machine'&&it.exId&&it.exId===exId)return it}
+ for(const id of loc.items){const it=st.gear.items[id];if(it&&it.kind==='machine'&&it.exId&&(it.exId===exId||(Array.isArray(it.exIds)&&it.exIds.indexOf(exId)>=0)))return it}
  return null;
 }
 function barTag(ex){
@@ -307,7 +307,9 @@ function equipSpec(st,exId){
  const it=itemFor(st,exId);
  if(!it)return null;
  if(it.type==='plate')return {mode:'plate',item:it};
- return {mode:'stack',min:it.min,max:it.max,inc:it.inc,item:it};
+ const sp={mode:'stack',min:it.min,max:it.max,inc:it.inc,item:it};
+ if(it.addon>0){const L=new Set(),n=Math.round((it.max-it.min)/it.inc),c=Math.max(1,Math.floor(it.addonCount||1));for(let i=0;i<=n;i++){const b=r10(it.min+i*it.inc);for(let k=0;k<=c;k++)L.add(r10(b+k*it.addon))}sp.list=Array.from(L).sort((a,b)=>a-b);sp.addon=it.addon;sp.addonCount=c}
+ return sp;
 }
 function validStack(q){
  q=q||{};
@@ -330,6 +332,40 @@ function validRange(q,what){
  if(!(max>=min+inc))return 'The heaviest must be at least one step above the lightest';
  const n=(max-min)/inc;if(Math.abs(n-Math.round(n))>1e-6)return 'The heaviest must land on a step: lightest plus a whole number of steps';
  return null;
+}
+const CAT_BRANDS=["Life Fitness", "Hammer Strength", "Cybex", "Precor", "Matrix Fitness", "Technogym", "Nautilus", "Panatta", "Gym80", "Body-Solid", "Other brand"];
+const CAT_LF=[["Insignia", "Abdominal", ["Ab_Crunch_Machine"], 170, 5, 2, 0], ["Insignia", "Abdominal Advanced", ["Ab_Crunch_Machine"], 170, 5, 2, 0], ["Insignia", "Arc Leg Press", ["Leg_Press", "Narrow_Stance_Leg_Press"], 335, 5, 2, 0], ["Insignia", "Back Extension", [], 260, 5, 2, 0], ["Insignia", "Calf Extension", ["Calf_Press", "Seated_Calf_Raise"], 335, 5, 2, 0], ["Insignia", "Glute", [], 170, 5, 2, 0], ["Insignia", "Glute Bridge", [], 260, 5, 2, 0], ["Insignia", "Hip Abduction / Adduction", ["Thigh_Abductor", "Thigh_Adductor"], 260, 5, 2, 0], ["Insignia", "Hip Abduction", ["Thigh_Abductor"], 260, 5, 2, 0], ["Insignia", "Hip Adduction", ["Thigh_Adductor"], 260, 5, 2, 0], ["Insignia", "Leg Curl", ["Lying_Leg_Curls"], 170, 5, 2, 0], ["Insignia", "Leg Extension", ["Leg_Extensions"], 260, 5, 2, 0], ["Insignia", "Seated Leg Curl", ["Seated_Leg_Curl"], 260, 5, 2, 0], ["Insignia", "Sit / Stand Hip Abduction", ["Thigh_Abductor"], 260, 5, 2, 0], ["Insignia", "Torso Rotation", [], 170, 5, 2, 0], ["Insignia", "Assist Dip / Chin", ["Dip_Machine"], 170, 5, 2, 0], ["Insignia", "Biceps Curl", ["Machine_Bicep_Curl"], 170, 5, 2, 0], ["Insignia", "Biceps Curl Dependent", ["Machine_Bicep_Curl"], 170, 5, 2, 0], ["Insignia", "Chest Press", ["Machine_Bench_Press"], 260, 5, 2, 0], ["Insignia", "Chest Press (Dual-Axis)", ["Machine_Bench_Press"], 260, 5, 2, 0], ["Insignia", "Lateral Raise", [], 170, 5, 2, 0], ["Insignia", "Pectoral Fly", ["Butterfly"], 260, 5, 2, 0], ["Insignia", "Pec Fly / Rear Delt", ["Butterfly", "Reverse_Machine_Flyes"], 260, 5, 2, 0], ["Insignia", "Pulldown", ["Wide-Grip_Lat_Pulldown", "V-Bar_Pulldown", "Close-Grip_Front_Lat_Pulldown"], 260, 5, 2, 0], ["Insignia", "Pulldown (Dual-Axis)", ["Wide-Grip_Lat_Pulldown", "V-Bar_Pulldown"], 260, 5, 2, 0], ["Insignia", "Row", ["Seated_Cable_Rows"], 260, 5, 2, 0], ["Insignia", "Shoulder Press", ["Machine_Shoulder_Military_Press"], 170, 5, 2, 0], ["Insignia", "Triceps Extension", ["Machine_Triceps_Extension"], 170, 5, 2, 0], ["Insignia", "Triceps Press", ["Machine_Triceps_Extension"], 260, 5, 2, 0], ["Axiom", "Chest Press", ["Machine_Bench_Press"], 202.5, 7.5, 1, 0], ["Axiom", "Lat Pulldown", ["Wide-Grip_Lat_Pulldown", "V-Bar_Pulldown"], 202.5, 7.5, 1, 0], ["Axiom", "Leg Press", ["Leg_Press", "Narrow_Stance_Leg_Press"], 262.5, 7.5, 1, 0], ["Axiom", "Leg Extension", ["Leg_Extensions"], null, 7.5, 1, 0], ["Axiom", "Multi-Press", ["Machine_Bench_Press", "Machine_Shoulder_Military_Press", "Leverage_Incline_Chest_Press"], 202.5, 7.5, 1, 0], ["Circuit", "Ab Crunch", ["Ab_Crunch_Machine"], null, 0, 0, 0], ["Circuit", "Chest Press", ["Machine_Bench_Press"], 96, 0, 0, 0], ["Circuit", "Seated Leg Curl", ["Seated_Leg_Curl"], null, 0, 0, 0], ["Circuit", "Leg Extension", ["Leg_Extensions"], 103, 0, 0, 0], ["Circuit", "Lat Pulldown", ["Wide-Grip_Lat_Pulldown", "V-Bar_Pulldown"], null, 0, 0, 0], ["Signature", "Dual Adjustable Pulley", "CABLE", 390, 0, 0, 1], ["Signature", "Multi-Jungle MJ4: Adjustable Pulley", "CABLE", 190, 0, 0, 1], ["Signature", "Multi-Jungle MJ4: Low Row", ["Seated_Cable_Rows"], 260, 0, 0, 1], ["Signature", "Multi-Jungle MJ4: Lat Pulldown", ["Wide-Grip_Lat_Pulldown", "V-Bar_Pulldown", "Close-Grip_Front_Lat_Pulldown"], 260, 0, 0, 1], ["Signature", "Multi-Jungle MJ4: Triceps Pushdown", ["Triceps_Pushdown", "Triceps_Pushdown_-_Rope_Attachment", "Triceps_Pushdown_-_V-Bar_Attachment"], 190, 0, 0, 1], ["Signature", "Multi-Jungle MJ5: Adjustable Cable Crossover", "CABLE", 190, 0, 0, 1], ["Signature", "Multi-Jungle MJ5: Low Row", ["Seated_Cable_Rows"], 260, 0, 0, 1], ["Signature", "Multi-Jungle MJ5: Lat Pulldown", ["Wide-Grip_Lat_Pulldown", "V-Bar_Pulldown", "Close-Grip_Front_Lat_Pulldown"], 260, 0, 0, 1], ["Signature", "Multi-Jungle MJ5: Triceps Pushdown", ["Triceps_Pushdown", "Triceps_Pushdown_-_Rope_Attachment", "Triceps_Pushdown_-_V-Bar_Attachment"], 190, 0, 0, 1]];
+const CAT_STACK=[["Chest Press", ["Machine_Bench_Press"]], ["Incline Chest Press", ["Leverage_Incline_Chest_Press"]], ["Shoulder Press", ["Machine_Shoulder_Military_Press"]], ["Pec Fly", ["Butterfly"]], ["Rear Delt Fly", ["Reverse_Machine_Flyes"]], ["Lat Pulldown", ["Wide-Grip_Lat_Pulldown", "V-Bar_Pulldown", "Close-Grip_Front_Lat_Pulldown"]], ["Seated Row", ["Seated_Cable_Rows"]], ["Leg Press", ["Leg_Press", "Narrow_Stance_Leg_Press"]], ["Leg Extension", ["Leg_Extensions"]], ["Seated Leg Curl", ["Seated_Leg_Curl"]], ["Lying Leg Curl", ["Lying_Leg_Curls"]], ["Hip Abductor", ["Thigh_Abductor"]], ["Hip Adductor", ["Thigh_Adductor"]], ["Calf Press", ["Calf_Press", "Seated_Calf_Raise"]], ["Biceps Curl", ["Machine_Bicep_Curl"]], ["Triceps Extension", ["Machine_Triceps_Extension"]], ["Ab Crunch", ["Ab_Crunch_Machine"]], ["Assisted Dip / Chin", ["Dip_Machine"]]];
+const CAT_PLATE=[["Chest Press", ["Leverage_Chest_Press"]], ["Incline Chest Press", ["Leverage_Incline_Chest_Press"]], ["Decline Chest Press", ["Leverage_Decline_Chest_Press"]], ["Shoulder Press", ["Leverage_Shoulder_Press"]], ["Iso Row", ["Leverage_Iso_Row"]], ["High Row", ["Leverage_High_Row"]], ["Leg Press", ["Leg_Press", "Narrow_Stance_Leg_Press"]], ["Hack Squat", ["Hack_Squat", "Narrow_Stance_Hack_Squats"]], ["Lying T-Bar Row", ["Lying_T-Bar_Row"]], ["Standing Calf Raise", ["Standing_Calf_Raises"]], ["Shrug", ["Leverage_Shrug"]], ["Deadlift", ["Leverage_Deadlift"]]];
+const CAT_EXTRA={'Matrix Fitness':[['Ultra','Calf Extension','stack',['Calf_Press','Seated_Calf_Raise'],400,20,0,0,0]]};
+const CAT_PLATE_FIRST={'Hammer Strength':1};
+function catalogEntries(brand){
+ const out=[],slug=String(brand);
+ const add=(line,name,type,ex,max,inc,addon,addonCount,cable)=>out.push({id:slug+'|'+line+'|'+name,brand:slug,line:line,name:name,type:type,ex:ex,max:max,inc:inc,addon:addon||0,addonCount:addonCount||0,cable:!!cable});
+ if(brand==='Life Fitness'){CAT_LF.forEach(r=>add(r[0],r[1],'stack',r[2],r[3],0,r[4],r[5],r[6]));return out}
+ const stacks=()=>CAT_STACK.forEach(r=>add('Selectorized',r[0],'stack',r[1],null,0,brand==='Precor'?5:0,brand==='Precor'?1:0,0));
+ const plates=()=>CAT_PLATE.forEach(r=>add('Plate loaded',r[0],'plate',r[1],null,0,0,0,0));
+ if(CAT_PLATE_FIRST[brand]){plates();stacks()}else{stacks();plates()}
+ add('Cable','Functional trainer / cable crossover','stack','CABLE',null,0,0,0,1);
+ (CAT_EXTRA[brand]||[]).forEach(r=>add(r[0],r[1],r[2],r[3],r[4],r[5],r[6],r[7],r[8]));
+ return out;
+}
+function catalogFind(id){
+ const b=String(id||'').split('|')[0];if(CAT_BRANDS.indexOf(b)<0)return null;
+ return catalogEntries(b).find(e=>e.id===id)||null;
+}
+function catalogDraft(st,id){
+ const e=catalogFind(id);if(!e)throw Error('That machine is not in the catalog');
+ const cable=e.ex==='CABLE'?LIBRARY.filter(x=>x.equipment==='Cable').map(x=>x.id):null;
+ let ids=(cable||e.ex||[]).filter(i=>exById(i));
+ const first=cable&&ids.indexOf('Cable_Crossover')>=0?'Cable_Crossover':ids[0];
+ const d={kind:'machine',type:e.type,name:String(e.brand+' '+(e.line&&e.line!=='Selectorized'&&e.line!=='Plate loaded'&&e.line!=='Cable'?e.line+' ':'')+e.name).slice(0,60),
+  exId:first||undefined,exIds:ids.filter(i=>i!==first),min:'',max:e.max||'',inc:e.inc||'',addon:e.addon||'',addonCount:e.addonCount||'',cable:!!e.cable,brand:e.brand,line:e.line,catalogId:e.id,unit:'',locs:[]};
+ const miss=[];
+ if(e.type==='stack'){if(!first)miss.push('The exercise this machine is for');if(!(d.inc>0))miss.push('Weight per pin (the step between pins)');if(!(d.max>0))miss.push('Heaviest weight on the stack');}
+ d.missing=miss;
+ const loc=locById(st,activeLocId(st));if(loc)d.locs=[loc.id];
+ return d;
 }
 function addGearItem(st,q){
  q=q||{};
@@ -358,9 +394,19 @@ function addGearItem(st,q){
   if(q.exId){if(!exById(q.exId))throw Error('Unknown exercise for this machine');it.exId=q.exId}
   if(q.type==='stack'){
    if(!it.exId)throw Error('A stack machine needs the exercise it is for, so the app can use its pins');
-   const e=validRange(q,'weight on the stack');if(e)throw Error(e);
-   it.min=Number(q.min);it.max=Number(q.max);it.inc=Number(q.inc);
+   const q2=Object.assign({},q);
+   if((q2.min===undefined||q2.min===null||String(q2.min).trim()==='')&&Number(q2.inc)>0)q2.min=q2.inc;
+   const e=validRange(q2,'weight on the stack');if(e)throw Error(e);
+   it.min=Number(q2.min);it.max=Number(q2.max);it.inc=Number(q2.inc);
+   const ad=Number(q.addon);
+   if(q.addon!==undefined&&q.addon!==null&&String(q.addon).trim()!==''){
+    if(!Number.isFinite(ad)||ad<0)throw Error('Add-on weight must be 0 or more, or blank');
+    if(ad>0){it.addon=ad;let c=Math.floor(Number(q.addonCount));if(!(c>=1&&c<=6))c=1;it.addonCount=c}
+   }
   }
+  if(Array.isArray(q.exIds)){const x=Array.from(new Set(q.exIds.filter(i=>i&&i!==it.exId&&exById(i))));if(x.length)it.exIds=x}
+  if(q.cable===true||q.cable==='true')it.cable=true;
+  ['brand','line'].forEach(k=>{const v=String(q[k]||'').trim().slice(0,40);if(v)it[k]=v});
  }
  const G=st.gear;
  if(q.id&&G.items[q.id]){it.id=q.id}else{G.seq++;it.id='eq'+G.seq}
@@ -507,7 +553,7 @@ function assumedTotals(st,exId,u){
 function loadList(st,exId,u){
  const ex=exById(exId);if(!ex)return null;
  const sp=equipSpec(st,exId);
- if(sp&&sp.mode==='stack'){const out=[],n=Math.round((sp.max-sp.min)/sp.inc);for(let i=0;i<=n;i++)out.push(r10(sp.min+i*sp.inc));return out}
+ if(sp&&sp.mode==='stack'){if(sp.list)return sp.list.slice();const out=[],n=Math.round((sp.max-sp.min)/sp.inc);for(let i=0;i<=n;i++)out.push(r10(sp.min+i*sp.inc));return out}
  if(barTag(ex)){
   let tot;
   if(locKind(st)!=='home')tot=assumedTotals(st,exId,u);
@@ -548,9 +594,9 @@ function stepLoad(st,exId,v,dir){
  for(let i=list.length-1;i>=0;i--)if(list[i]<v-1e-9)return list[i];return list[0];
 }
 // ---- weights, steps, units ----
-function onStackV(w,sp){const q=(w-sp.min)/sp.inc;return w>=sp.min-1e-9&&w<=sp.max+1e-9&&Math.abs(q-Math.round(q))<1e-6}
+function onStackV(w,sp){if(sp.list)return sp.list.some(x=>Math.abs(x-w)<1e-6);const q=(w-sp.min)/sp.inc;return w>=sp.min-1e-9&&w<=sp.max+1e-9&&Math.abs(q-Math.round(q))<1e-6}
 const onStack=onStackV;
-function snapStack(w,sp){const top=Math.round((sp.max-sp.min)/sp.inc);let n=Math.floor((Number(w)-sp.min)/sp.inc+0.5+1e-9);n=Math.max(0,Math.min(top,n));return r3(sp.min+n*sp.inc)}
+function snapStack(w,sp){if(sp.list){let b=sp.list[0],bd=Math.abs(Number(w)-b);for(const x of sp.list){const d=Math.abs(Number(w)-x);if(d<bd-1e-9){b=x;bd=d}}return b}const top=Math.round((sp.max-sp.min)/sp.inc);let n=Math.floor((Number(w)-sp.min)/sp.inc+0.5+1e-9);n=Math.max(0,Math.min(top,n));return r3(sp.min+n*sp.inc)}
 function cfgFor(st,exId){
  const u=unitOf(st,exId),c=cfgOf(st,u),sp=equipSpec(st,exId),ex=exById(exId);
  const list=loadList(st,exId,u);
@@ -562,6 +608,7 @@ function cfgFor(st,exId){
 }
 function stepWeight(v,dir,step,sp){
  v=Number(v);if(!Number.isFinite(v))return NaN;
+ if(sp&&sp.mode==='stack'&&sp.list){const e=1e-9,L=sp.list;if(dir>0){for(const x of L)if(x>v+e)return x;return L[L.length-1]}for(let i=L.length-1;i>=0;i--)if(L[i]<v-e)return L[i];return L[0]}
  if(sp&&sp.mode==='stack'){const e=1e-9;let n;
   if(dir>0){if(v<sp.min-e)return sp.min;n=Math.floor((v-sp.min)/sp.inc+e)+1}
   else{if(v<=sp.min+e)return sp.min;n=Math.ceil((v-sp.min)/sp.inc-e)-1}
@@ -2622,7 +2669,7 @@ function equipmentStatus(st,loc,e){
  if(!e.equipment)return 'available';
  const fam=FAMILY[e.equipment],items=loc.items.map(id=>st.gear.items[id]).filter(Boolean);
  if(fam==='none')return 'available';
- if(fam==='machine')return items.some(it=>it.kind==='machine'&&it.exId===e.id)?'available':(loc.machinesComplete?'unavailable':'unconfirmed');
+ if(fam==='machine')return items.some(it=>it.kind==='machine'&&(it.exId===e.id||(Array.isArray(it.exIds)&&it.exIds.indexOf(e.id)>=0)))?'available':(loc.machinesComplete?'unavailable':'unconfirmed');
  if(e.equipment==='Dumbbell')return items.some(it=>it.kind==='dumbbells')?'available':'unavailable';
  if(fam==='barbell'){const tag=barTag(e);return items.some(it=>it.kind==='bar'&&Array.isArray(it.lifts)&&it.lifts.indexOf(tag)>=0)?'available':'unavailable'}
  const re=e.equipment==='Kettlebell'?/kettlebell/i:/band/i;
@@ -2895,7 +2942,7 @@ function allExercisesToday(st){
  });
 }
 
-const API={condensedHistory,exerciseDetail,clubStatus,allExercisesToday,...GEN,...GEN2,coreKey,moveIndex,typicalFor,defaultEquipment,statedEquipment,FAMILY,isMachineWork,TYP,alternativesFor,equipmentStatus,setMachinesComplete,searchExFor,isWlExcluded,wlCats,wlCheck,wlCheckDay,PRESET_WL,importReview,importPick,importConfirmDefaults,importBlockers,approveImport,freeWeekdays,APP,SCHEMA,VERSION,TEST_BUILD,REST,EQUIPMENT,LIBRARY,UNITS,MAX_TRAVEL,MAX_TEMP_DAYS,searchEx,reportPreflight,reportDates,REPORT_MAP,REVIEWED,MASTER_GROUPS,parseMappingAudit,loadMaps,mapFor,normName,fmtW,GEAR_KINDS,BAR_TAGS,MY_GEAR,loadMyGear,barFor,barItemFor,barTag,validRange,noteRecent,replaceItem,loadList,snapLoad,snapIfList,roundStepFor,stepLoad,platePairs,assumedTotals,locKind,fallbackLoc,hasPlates,MAX_COMMERCIAL,commercialGyms,homeGym,addCommercial,renameLocation,itemLocations,setItemLocations,ruleStep,rangeOf,repText,targetRir,moveType,presetFor,applyPreset,applyStyle,styleWeightRows,bestSetOf,MOVE_TYPES,setNote,historyByDate,historyByExercise,historyExercises,epleyReps,resetSession,resetToday,reopenSession,canReopen,todaysSaved,THEMES,DEFAULT_THEME,themeOf,setTheme,themeCss,isMachine,isDumbbell,equipSpec,validStack,onStack,snapStack,cfgFor,recEa,unitLbl,unitOf,primary,convertW,showWeight,changeUnit,stepFor,dayLabel,ALT,STYLES,DAYNAMES,exById,epley,weightForReps,roundTo,assumeRir,rirLabel,RPE_STEPS,rpeToRir,rirToRpe,fmtRpe,rpeOf,rpeLabel,rirModeOf,rirShown,e1rmOf,DEFAULT_CFG,stepOf,cfgOf,stepWeight,emptyStart,expireRest,isTimed,setItemTimed,startTimed,cancelTimed,finishTimed,autoStartTimed,timerLeft,planNext,nextWeight,SET_MODES,setModeOf,setPctOf,setRepsOf,setHardOn,seqActive,seqItem,seqWeights,seqRecord,seqAnchor,warmupRamp,restFor,emptyPlan,testPlan,ensure,newState,startSession,currentItem,workSetsFor,exerciseStarted,mathSets,setsTarget,addSet,pendingWarmup,guide,lastSetInfo,swapTo,stayAtBar,logWarmup,logSet,adjustRest,undoRest,skipWarmup,endSession,newDay,layoutWeek,setDaysPerWeek,setWeekdayKind,setWeekDay,addItem,setPlanField,propagate,defaultRamp,setItemWarmup,resetRamp,setRampLines,removeItem,moveItem,removeDay,clearPlan,loadTestPlan,scheduleFor,isDone,missedList,remaining,bringPlan,bringOptions,skipMissed,applyBringForward,dropLater,dateKey,addDays,dow,weekStart,dateLabel,checksum,exportBackup,parseBackup,fmtTime,gearDefaults,locById,activeLocId,itemFor,lastKey,lastOf,addGearItem,deleteGearItem,setLocationItem,addLocation,deleteLocation,purgeExpired,setActiveLocation,startWarnings,tempGyms,savedTravel,missingGearMode,equipmentCheck,autoReplacements,applyStartReplacements,restorePlanAfterSession};
+const API={condensedHistory,exerciseDetail,clubStatus,allExercisesToday,...GEN,...GEN2,coreKey,moveIndex,typicalFor,defaultEquipment,statedEquipment,FAMILY,isMachineWork,TYP,alternativesFor,equipmentStatus,setMachinesComplete,searchExFor,isWlExcluded,wlCats,wlCheck,wlCheckDay,PRESET_WL,importReview,importPick,importConfirmDefaults,importBlockers,approveImport,freeWeekdays,APP,SCHEMA,VERSION,TEST_BUILD,REST,EQUIPMENT,LIBRARY,UNITS,MAX_TRAVEL,MAX_TEMP_DAYS,searchEx,reportPreflight,reportDates,REPORT_MAP,REVIEWED,MASTER_GROUPS,parseMappingAudit,loadMaps,mapFor,normName,fmtW,GEAR_KINDS,BAR_TAGS,MY_GEAR,loadMyGear,barFor,barItemFor,barTag,validRange,noteRecent,replaceItem,loadList,snapLoad,snapIfList,roundStepFor,stepLoad,platePairs,assumedTotals,locKind,fallbackLoc,hasPlates,MAX_COMMERCIAL,commercialGyms,homeGym,addCommercial,renameLocation,itemLocations,setItemLocations,ruleStep,rangeOf,repText,targetRir,moveType,presetFor,applyPreset,applyStyle,styleWeightRows,bestSetOf,MOVE_TYPES,setNote,historyByDate,historyByExercise,historyExercises,epleyReps,resetSession,resetToday,reopenSession,canReopen,todaysSaved,THEMES,DEFAULT_THEME,themeOf,setTheme,themeCss,isMachine,isDumbbell,equipSpec,validStack,onStack,snapStack,cfgFor,recEa,unitLbl,unitOf,primary,convertW,showWeight,changeUnit,stepFor,dayLabel,ALT,STYLES,DAYNAMES,exById,epley,weightForReps,roundTo,assumeRir,rirLabel,RPE_STEPS,rpeToRir,rirToRpe,fmtRpe,rpeOf,rpeLabel,rirModeOf,rirShown,e1rmOf,DEFAULT_CFG,stepOf,cfgOf,stepWeight,emptyStart,expireRest,isTimed,setItemTimed,startTimed,cancelTimed,finishTimed,autoStartTimed,timerLeft,planNext,nextWeight,CAT_BRANDS,catalogEntries,catalogFind,catalogDraft,SET_MODES,setModeOf,setPctOf,setRepsOf,setHardOn,seqActive,seqItem,seqWeights,seqRecord,seqAnchor,warmupRamp,restFor,emptyPlan,testPlan,ensure,newState,startSession,currentItem,workSetsFor,exerciseStarted,mathSets,setsTarget,addSet,pendingWarmup,guide,lastSetInfo,swapTo,stayAtBar,logWarmup,logSet,adjustRest,undoRest,skipWarmup,endSession,newDay,layoutWeek,setDaysPerWeek,setWeekdayKind,setWeekDay,addItem,setPlanField,propagate,defaultRamp,setItemWarmup,resetRamp,setRampLines,removeItem,moveItem,removeDay,clearPlan,loadTestPlan,scheduleFor,isDone,missedList,remaining,bringPlan,bringOptions,skipMissed,applyBringForward,dropLater,dateKey,addDays,dow,weekStart,dateLabel,checksum,exportBackup,parseBackup,fmtTime,gearDefaults,locById,activeLocId,itemFor,lastKey,lastOf,addGearItem,deleteGearItem,setLocationItem,addLocation,deleteLocation,purgeExpired,setActiveLocation,startWarnings,tempGyms,savedTravel,missingGearMode,equipmentCheck,autoReplacements,applyStartReplacements,restorePlanAfterSession};
 if(typeof module!=='undefined')module.exports=API;else g.WP=API;
 })(typeof globalThis!=='undefined'?globalThis:this);
 </script><script>
@@ -2903,7 +2950,7 @@ const WPG_EMBED={figure:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABgAAAAQAC
 (function(){'use strict';
 const KEY='workout-platform-05-t14';
 let altOpen={},altRel={},impReview=null,impText='';
-let st,route='now',msg='',storageOk=true,restore=null,rirSel=null,editing={},dayPick=null,pending=null,holdT=null,holdI=null,suppressClick=false,addPick={},addQ={},planPos=null,applied=0,equipDraft={},editGearId=null,startWarn=null,exq={},eqq='',eqk='',addOpen=false,eqSec=null,eqLoc=null,repOpen={},hview='menu',cndSel=null,cndDate=null,hImp=null,mImp=null,calM={},exUnl=null,hdateD=null,repDate=null,weekBrowse=null,exEd=null,impCtx=null,allexOpen=false,allexQ='',hdate=null,hex=null,hnote={},rsel=null,rshow=false,styleSel=null,pendingConfirm=null,heldConfirm=null,scrollTop=false,planSub=null,setSub=null,repSub=null,pdfInfo=null,xlsInfo=null,startPick=null,infoKey=null,askC=null,forceKey=null,curA=null,curEl=null,archQ='',archEx=null,archId=null,archSel=false,archPick={};
+let st,route='now',msg='',storageOk=true,restore=null,rirSel=null,editing={},dayPick=null,pending=null,holdT=null,holdI=null,suppressClick=false,addPick={},addQ={},planPos=null,applied=0,equipDraft={},editGearId=null,startWarn=null,exq={},eqq='',eqk='',addOpen=false,eqSec=null,eqLoc=null,repOpen={},hview='menu',cndSel=null,cndDate=null,hImp=null,mImp=null,calM={},exUnl=null,hdateD=null,repDate=null,weekBrowse=null,exEd=null,impCtx=null,catBrand='Life Fitness',catSel='',allexOpen=false,allexQ='',hdate=null,hex=null,hnote={},rsel=null,rshow=false,styleSel=null,pendingConfirm=null,heldConfirm=null,scrollTop=false,planSub=null,setSub=null,repSub=null,pdfInfo=null,xlsInfo=null,startPick=null,infoKey=null,askC=null,forceKey=null,curA=null,curEl=null,archQ='',archEx=null,archId=null,archSel=false,archPick={};
 const $=s=>document.querySelector(s);
 let genSvg=null,genBusy=false,genFor=null;
 const WPE=(typeof WPG_EMBED!=='undefined')?WPG_EMBED:null;let GA=null;
@@ -4213,7 +4260,7 @@ function gearSummary(it){
  if(it.kind==='bar')return 'Bar, '+f(it.weight)+' '+u+(it.lifts&&it.lifts.length?' · '+it.lifts.map(t=>(WP.BAR_TAGS.find(b=>b[0]===t)||[t,t])[1]).join(', '):'')+(it.unit&&it.unit!==st.settings.unit&&it.round!==false?' · totals rounded to '+(st.settings.unit==='lb'?'5 lb':'2.5 kg'):'');
  if(it.kind==='plates')return 'Plates, '+f(it.weight)+' '+u+' x '+it.count;
  if(it.kind==='dumbbells')return 'Dumbbells '+f(it.min)+' to '+f(it.max)+' '+u+', step '+f(it.inc);
- if(it.kind==='machine')return (it.type==='plate'?'Machine, plate loaded':'Machine, stack loaded: '+f(it.min)+' to '+f(it.max)+' '+u+', '+f(it.inc)+' per pin')+(it.exId?' · '+exName(it.exId):'');
+ if(it.kind==='machine')return (it.type==='plate'?'Machine, plate loaded':'Machine, '+(it.cable?'cable stack: ':'stack loaded: ')+f(it.min)+' to '+f(it.max)+' '+u+', '+f(it.inc)+' per pin'+(it.addon>0?', add-on '+f(it.addon)+(it.addonCount>1?' (up to '+it.addonCount+')':''):''))+(it.exId?' · '+exName(it.exId):'')+(Array.isArray(it.exIds)&&it.exIds.length?' +'+it.exIds.length+' more':'');
  return it.kind==='support'?'Support':'Other';
 }
 function eqMatches(it){
@@ -4245,7 +4292,7 @@ function eqRefresh(){
 function eqForm(){
  const d=equipDraft,u=st.settings.unit,kind=WP.GEAR_KINDS[d.kind]?d.kind:'bar';
  const unitSel=`<label>Unit for this equipment<select data-f="gunit">${optsFor([['','Same as the app ('+u+')'],['lb','lb'],['kg','kg']],d.unit||'')}</select></label>`;
- const key={gweight:'weight',gcount:'count',gmin:'min',gmax:'max',ginc:'inc'};
+ const key={gweight:'weight',gcount:'count',gmin:'min',gmax:'max',ginc:'inc',gaddon:'addon',gaddonn:'addonCount'};
  const num=(k,l,mode)=>`<label>${l}<input data-f="${k}" type="number" inputmode="${mode||'decimal'}" step="any" value="${esc(d[key[k]]===undefined?'':d[key[k]])}"></label>`;
  let h=`<label>Type of equipment<select data-f="gkind">${optsFor(Object.keys(WP.GEAR_KINDS).map(k=>[k,WP.GEAR_KINDS[k]]),kind)}</select></label>
 <label>Name (brand or model)<input data-f="gname" type="text" placeholder="For example, Rogue Ohio bar" value="${esc(d.name||'')}"></label>`;
@@ -4255,11 +4302,13 @@ function eqForm(){
  else if(kind==='machine'){
   const type=d.type==='stack'?'stack':'plate';
   h+=`<label>How it is loaded<select data-f="gtype">${optsFor([['plate','Plate loaded (works like free weights)'],['stack','Stack loaded (pins)']],type)}</select></label>`;
-  if(type==='stack')h+=`<p class="small">Exercise this stack is for: <b>${d.exId?esc(exName(d.exId)):'not chosen yet'}</b></p>${exSearch('gear','gearpick',undefined,undefined,'Search for its exercise')}<div class="stepper">${num('gmin','Lightest')}${num('gmax','Heaviest')}${num('ginc','Per pin')}</div>`+unitSel;
+  if(type==='stack')h+=`<p class="small">Exercise this stack is for: <b>${d.exId?esc(exName(d.exId)):'not chosen yet'}</b></p>${exSearch('gear','gearpick',undefined,undefined,'Search for its exercise')}<div class="stepper">${num('gmin','Lightest (blank = one pin)')}${num('gmax','Heaviest')}${num('ginc','Per pin')}</div>`+unitSel+`<label><input data-f="gcable" type="checkbox" ${d.cable?'checked':''}> Cable machine: enter the total stack weight and the step between pins, as printed on the pins</label><div class="stepper">${num('gaddon','Add-on weight (optional)')}${num('gaddonn','Most add-ons at once','numeric')}</div><p class="small">Some machines have small add-on plates that sit on the stack. Enter the weight of one add-on and how many can be used together.</p>`+(Array.isArray(d.exIds)&&d.exIds.length?`<p class="small">Also used for ${d.exIds.length} other exercise${d.exIds.length===1?'':'s'}: ${esc(d.exIds.slice(0,5).map(exName).join(', '))}${d.exIds.length>5?' and more':''}.</p><button data-a="gearclearx">Remove the extra exercises</button>`:'')+exSearch('gear2','gearpick2',undefined,undefined,'Also used for another exercise? Search to add it');
  }
  const locs=d.locs||[];
  h+=`<p class="small">Available at (tick every gym that has it):</p>${st.gear.locations.map(l=>`<label><input data-f="gloc:${l.id}" type="checkbox" ${locs.indexOf(l.id)>=0?'checked':''}> ${esc(l.name)} <span class="small">(${l.kind==='home'?'home':l.kind==='commercial'?'commercial':'travel'})</span></label>`).join('')}`;
- return h+`<button class="big" data-a="additem">${editGearId?'Save changes':'Add to master list'}</button><button data-a="canceledit">Cancel</button>`;
+ const miss=[];if(d.catalogId&&kind==='machine'&&d.type==='stack'){if(!d.exId)miss.push('the exercise this machine is for');if(!(Number(d.inc)>0))miss.push('the weight per pin (the step between pins)');if(!(Number(d.max)>0))miss.push('the heaviest weight on the stack')}
+ const banner=miss.length?`<div class="msg"><b>The catalog does not have these for ${esc(d.name||'this machine')}. Please fill in:</b> ${esc(miss.join('; '))}. Read them off the machine's pins.</div>`:'';
+ return banner+h+`<button class="big" data-a="additem">${editGearId?'Save changes':'Add to master list'}</button><button data-a="canceledit">Cancel</button>`;
 }
 function backBar(label,action,extra){return `<div class="stickybar"><button data-a="${action}">&larr; ${esc(label)}</button><span class="small">${esc(extra||'')}</span></div>`}
 function gymBrief(l){
@@ -4299,9 +4348,17 @@ function eqGym(){
  if(!isHome&&!(loc.kind==='commercial'&&coms.length<=1))h+=`<div class="card"><button data-a="delgym" data-loc="${loc.id}">Delete this gym</button></div>`;
  return h+`<button class="big" data-a="eqback">Back to equipment</button>`;
 }
+function catalogCard(){
+ const ents=WP.catalogEntries(catBrand);
+ return `<div class="card"><h2>Add from the machine catalog</h2><p class="small">Pick a manufacturer and a machine. It opens in the form below with what the catalog knows already filled in. For cable and stack machines you enter the total weight and the step between pins as printed on the pins. Anything the catalog does not know is highlighted for you to fill in.</p>
+<label>Manufacturer<select data-f="catbrand">${WP.CAT_BRANDS.map(b=>`<option value="${esc(b)}" ${b===catBrand?'selected':''}>${esc(b)}</option>`).join('')}</select></label>
+<label>Machine<select data-f="catmach"><option value="">Choose a machine</option>${ents.map(e=>`<option value="${esc(e.id)}" ${e.id===catSel?'selected':''}>${esc((e.line&&e.line!=='Selectorized'&&e.line!=='Plate loaded'&&e.line!=='Cable'?e.line+': ':'')+e.name+(e.type==='plate'?' (plate loaded)':(e.cable?' (cable)':'')))}</option>`).join('')}</select></label>
+<button class="big" data-a="catadd">Add this machine</button></div>`;
+}
 function eqMaster(){
  let h=(editGearId||addOpen)?`<div class="card" id="eqform"><h2>${editGearId?'Edit equipment':'Add equipment'}</h2>${eqForm()}</div>`:'';
  h+=backBar('Back to equipment','eqback','Master list');
+ h+=catalogCard();
  h+=`<div class="card"><h2>Master equipment list</h2>
 <label>Search your equipment<input id="eqsearch" data-f="eqsearch" type="text" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type to search, for example rogue or plate" value="${esc(eqq)}"></label>
 <button data-a="eqclear">Clear search</button>
@@ -4398,7 +4455,8 @@ function applyItems(){
  return ents}
 function readDraft(){
  const d=Object.assign({},equipDraft),pick=(k,f)=>{const v=val(f);if(v!==undefined)d[k]=v};
- pick('kind','gkind');pick('name','gname');pick('unit','gunit');pick('weight','gweight');pick('count','gcount');pick('min','gmin');pick('max','gmax');pick('inc','ginc');pick('type','gtype');
+ pick('kind','gkind');pick('name','gname');pick('unit','gunit');pick('weight','gweight');pick('count','gcount');pick('min','gmin');pick('max','gmax');pick('inc','ginc');pick('type','gtype');pick('addon','gaddon');pick('addonCount','gaddonn');
+ if(fields().some(x=>x.dataset.f==='gcable'))d.cable=!!chk('gcable');
  if(fields().some(x=>x.dataset.f==='ground'))d.round=!!chk('ground');
  if(fields().some(x=>x.dataset.f.indexOf('glift:')===0)){d.lifts=[];for(const b of WP.BAR_TAGS)if(chk('glift:'+b[0]))d.lifts.push(b[0])}
  if(fields().some(x=>x.dataset.f.indexOf('gloc:')===0)){d.locs=[];for(const l of st.gear.locations)if(chk('gloc:'+l.id))d.locs.push(l.id)}
@@ -4544,7 +4602,11 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
  else if(a==='repopen'){const k='rep:'+el.dataset.di+'.'+el.dataset.ii;if(repOpen[k])delete repOpen[k];else repOpen[k]=1}
  else if(a==='replace'){const di=Number(el.dataset.di),ii=Number(el.dataset.ii),e=WP.replaceItem(st,di,ii,el.dataset.id);delete repOpen['rep:'+di+'.'+ii];exq['rep:'+di+'.'+ii]='';msg='Replaced with '+e.name+'. Planned weight and warm-up ramp were cleared; sets, reps and RIR follow the current style.'}
  else if(a==='gearpick'){equipDraft=readDraft();equipDraft.exId=el.dataset.id;exq.gear=''}
- else if(a==='eqfilter'){eqk=el.dataset.k||''}
+ else if(a==='catpick'){const f=el.dataset.f||el.dataset.field,v=el.value!==undefined&&el.value!==''?el.value:(el.dataset.value||'');if(f==='catbrand'){catBrand=v;catSel=''}else catSel=v}
+  else if(a==='catadd'){if(!catSel)throw Error('Choose a machine first');const d0=WP.catalogDraft(st,catSel);equipDraft=d0;editGearId=null;addOpen=true;msg=(d0.missing.length?'Fill in the highlighted values':'Check the values')+', tick the gyms that have it, then tap Add to master list.';scrollTop=true}
+  else if(a==='gearpick2'){equipDraft=readDraft();const x=(equipDraft.exIds||[]).filter(i=>i!==el.dataset.id);if(el.dataset.id!==equipDraft.exId)x.push(el.dataset.id);equipDraft.exIds=x;exq.gear2=''}
+  else if(a==='gearclearx'){equipDraft=readDraft();equipDraft.exIds=[]}
+  else if(a==='eqfilter'){eqk=el.dataset.k||''}
  else if(a==='eqclear'){eqq='';eqk=''}
  else if(a==='eqopen'){eqSec='gym';eqLoc=el.dataset.loc;eqq='';scrollTop=true}
  else if(a==='eqmaster'){eqSec='master';eqq='';eqk='';addOpen=false;editGearId=null;equipDraft={};scrollTop=true}
@@ -4684,6 +4746,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.type==='file')pi
  if(route==='equip'){
   if(f==='eqsearch'||f==='newcom'||f==='gymname'||f==='tname'||f==='tdays'||f==='ttemp')return;
   if(f==='gtype'||f==='gunit'||f==='gkind')act('equiprefresh',t);
+  else if(f==='catbrand'||f==='catmach')act('catpick',t);
   else if(f.indexOf('locitem:')===0)act('locitem',{dataset:{id:f.slice(8)}},true);
   return}
  if(route!=='plan')return;
