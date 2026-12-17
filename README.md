@@ -1,8 +1,13 @@
 # Workout Platform
 
-Version: 0.5.48 (tester build, no personal data)
+Version: 0.5.49 (tester build, no personal data)
 
-## New in 0.5.48
+## New in 0.5.49
+- Settings: the build is shown directly under the General heading.
+- Settings > Backup, restore and export: new Erase all data card. It deletes everything this app saved in the browser (plan, stored plans and workouts, history, equipment, settings, exercise names, safety copies) and returns the app to its original package. Export a backup first with the button in that card, then type ERASE and tap the erase button.
+- Import: weeks stay together and days stay in order (Week 1 Day 1, Week 1 Day 2, Week 1 Day 3, Week 1 Day 4, Week 2 Day 1, and so on).
+
+## Earlier: 0.5.48
 - Settings > Workout > Set progression: Standard (default, works exactly as before), Pyramid, or Reverse pyramid. Each plan card can override it.
   - Pyramid: the planned weight is your top set (the last set). Earlier sets build up to it in steps of about 10 percent (you can change the percent), snapped to weights you can load at the gym, never less than one loadable step. Lighter sets add extra reps (default 2 per set).
   - Reverse pyramid: the planned weight is your top set, done first. Each later set drops by about the same percent, with extra reps on the lighter sets.

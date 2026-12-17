@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.48</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.49</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
 .card,.plain{background:#fff;border-radius:14px;padding:14px;margin:12px 0}.warn{background:#fff1c9}label{display:block;margin:10px 0}input,select{font:inherit;width:100%;padding:12px;box-sizing:border-box;margin-top:4px}
 input[type=checkbox]{width:auto}button{font:inherit;padding:12px 16px;margin:6px 4px 6px 0;border-radius:10px;border:1px solid #17304b;background:#fff}button:disabled{opacity:.45}button.big{width:100%;background:#17304b;color:#fff;padding:16px}button.sel{background:#17304b;color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccd}nav button{flex:1;margin:0;border:0;border-radius:0;padding:18px 2px}nav .on{background:#17304b;color:#fff}
@@ -91,7 +91,7 @@ fieldset{border-color:var(--line2)}
 <nav><button data-r="now">Now</button><button data-r="plan">Plan</button><button data-r="history">History</button><button data-r="settings">Settings</button></nav>
 <script>
 (function(g){'use strict';
-const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.48';
+const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.49';
 const TEST_BUILD=false;
 const REST={
  heavy_squat:{label:'Heavy squat',min:180,max:300,def:240},
@@ -3837,7 +3837,8 @@ function sheetsToDraft(sheets,fileName){
   text+=' '+s.name+' '+(s.grid||[]).slice(0,6).map(r=>(r||[]).join(' ')).join(' ');
   {const wk=weekGridToWorkouts(s.grid||[],s.name,d.doc_flags);if(wk.length)wk.forEach(w=>d.workouts.push(w));else sheetToWorkouts(s.grid||[],s.name,d.doc_flags).forEach(w=>d.workouts.push(w))}
  });
- Object.assign(d.program,pdfStyleInfo(text));
+ if(d.workouts.some(w=>Number.isInteger(w.week))){const dn=l=>{const m=/(\d+)/.exec(String(l||''));return m?+m[1]:0};d.workouts=d.workouts.map((w,i)=>[w,i]).sort((a,b)=>(a[0].week||0)-(b[0].week||0)||dn(a[0].label)-dn(b[0].label)||a[1]-b[1]).map(x=>x[0])}
+Object.assign(d.program,pdfStyleInfo(text));
  {const wn=d.workouts.map(w=>w.week).filter(n=>Number.isInteger(n));if(wn.length){const mx=Math.max(...wn),mn=Math.min(...wn);d.program.duration=(mx-mn+1)+' weeks';d.program.first_week=mn;const dd=new Set(d.workouts.filter(w=>w.week===mn).map(w=>w.label));d.program.days_per_week=dd.size}}
  if(sheets.length>1)d.doc_flags.push('This workbook has '+sheets.length+' sheets; every sheet with a workout table was read.');
  return d;
@@ -4177,6 +4178,7 @@ function viewExSettings(){
  if(ed.length)h+=`<div class="card"><h3>Edited stock exercises (${ed.length})</h3>${ed.map(id=>`<div class="xc"><button data-a="exedit" data-id="${esc(id)}">${esc(exName(id))}</button></div>`).join('')}${em.length?`<button data-a="exrestoreall">Restore the muscle maps of all stock exercises (${em.length})</button><p class="small">This only puts muscle maps back. Your own exercises and your name, equipment and timed changes are kept.</p>`:''}</div>`;
  return h}
 function viewSettings(){const u=st.settings.unit,busy=!!st.session,tk=WP.themeOf(st);const P={main:`<div class="card"><h2>General</h2>
+<p class="small" id="buildinfo">Workout Platform, build ${WP.VERSION}</p>
 <button class="big" data-a="setsub" data-s="theme">Themes</button>
 <label>Primary weight unit ${infoBtn('unit')}<select id="unit" ${busy?'disabled':''}>${['lb','kg'].map(x=>`<option value="${x}" ${u===x?'selected':''}>${x==='lb'?'Pounds (lb)':'Kilograms (kg)'}</option>`).join('')}</select></label>
 ${busy?'<p class="small"><b>Finish or end the workout to change the unit.</b></p>':''}
@@ -4198,7 +4200,8 @@ backup:`<div class="card"><h2>Backup, restore and export ${infoBtn('backup')}</h
 <button class="big" data-a="exportxlsx">Export to Excel (.xlsx)</button>${infoBtn('xlsx')}
 <label><input type="checkbox" id="bkremind" ${st.settings.backupRemind!==false?'checked':''}> Remind me to back up</label>
 <label>Days before a reminder<input id="bkdays" type="number" inputmode="numeric" min="1" max="60" value="${esc(st.settings.backupDays||7)}"></label>
-<p>Storage: ${storageOk?'browser storage working':'<b>unavailable</b>'}. Build ${WP.VERSION}.</p></div>`};
+<p>Storage: ${storageOk?'browser storage working':'<b>unavailable</b>'}. Build ${WP.VERSION}.</p></div>
+<div class="card"><h2>Erase all data</h2><p class="small">Deletes everything this app saved in this browser (plan, stored plans and workouts, history, equipment, settings, exercise names and the automatic safety copies) and returns the app to how it came in its package. Your backup files are not touched. Export a backup first if you may want this data back.</p><button class="big" data-a="export">Export backup first</button><label>Type ERASE to confirm<input id="erasetxt" type="text" autocomplete="off" value=""></label><button class="big" data-a="eraseall">Erase all data and start fresh</button></div>`};
  if(setSub==='exercises')return viewExSettings();
  if(setSub&&P[setSub])return `<div class="stickybar"><button data-a="setsub" data-s="">&larr; Settings</button></div>`+P[setSub];
  return P.main}
@@ -4504,6 +4507,9 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
  else if(a==='setmob'){st.settings.mobilitySuggest=$('#mobon').checked;msg='Saved.'}
  else if(a==='setautoinc'){st.settings.autoInc=$('#autoinc').checked;msg='Saved.'}
  else if(a==='setprog'){const mv=$('#setmode').value;st.settings.setMode=(mv==='pyramid'||mv==='reverse')?mv:'standard';const pe=$('#setpct'),re_=$('#setreps'),he=$('#sethard');let bad='';if(pe&&String(pe.value)!==''){const n=Math.round(Number(pe.value));if(n>=1&&n<=30)st.settings.setPct=n;else bad='Change per set must be a whole number from 1 to 30.'}if(re_&&String(re_.value)!==''){const n=Number(re_.value);if(Number.isInteger(n)&&n>=0&&n<=5)st.settings.setReps=n;else bad=bad||'Extra reps must be a whole number from 0 to 5.'}if(he&&typeof he.checked==='boolean')st.settings.setHard=he.checked;msg=bad||'Saved.'}
+  else if(a==='eraseall'){if(String($('#erasetxt').value||'').trim().toUpperCase()!=='ERASE')throw Error('Type ERASE in the box to confirm. Nothing was erased.');
+   [KEY,KEY+'-lastgood',KEY+'-prerestore',KEY+'-unreadable-1',KEY+'-unreadable-2',KEY+'-restoremsg',PDFLOG].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+   st=WP.newState();preloadNow();save();impReview=null;impText='';exEd=null;exUnl=null;impCtx=null;editing={};setSub=null;planSub=null;msg='All saved data was erased. The app is back to its original package.'}
   else if(a==='setrirmode'){const mv=$('#rirmode').value;st.settings.rirMode=(mv==='rpe'||mv==='none')?mv:'rir';st.settings.rirOn=st.settings.rirMode!=='none';rirSel=null;msg='Saved.'}
  else if(a==='rampsave'){const ls=[];for(let i=0;i<5;i++){const p=$('#rpp'+i).value.trim(),r=$('#rpr'+i).value.trim();if(p===''&&r==='')continue;ls.push({pct:p===''?NaN:Number(p),reps:r===''?NaN:Number(r)})}const n=WP.setStyleRamp(st,st.plan.style,ls);msg='Saved the warm-up ramp ('+n+(n===1?' line':' lines')+').'}
  else if(a==='rampreset'){if(confirm2('resetramp'+st.plan.style,'Reset the warm-up ramp for '+WP.STYLES[st.plan.style].label+' to its default?')){WP.resetStyleRamp(st,st.plan.style);msg='Warm-up ramp reset to the default.'}}
