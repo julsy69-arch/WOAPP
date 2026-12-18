@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.50</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.51</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
 .card,.plain{background:#fff;border-radius:14px;padding:14px;margin:12px 0}.warn{background:#fff1c9}label{display:block;margin:10px 0}input,select{font:inherit;width:100%;padding:12px;box-sizing:border-box;margin-top:4px}
 input[type=checkbox]{width:auto}button{font:inherit;padding:12px 16px;margin:6px 4px 6px 0;border-radius:10px;border:1px solid #17304b;background:#fff}button:disabled{opacity:.45}button.big{width:100%;background:#17304b;color:#fff;padding:16px}button.sel{background:#17304b;color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccd}nav button{flex:1;margin:0;border:0;border-radius:0;padding:18px 2px}nav .on{background:#17304b;color:#fff}
@@ -85,13 +85,15 @@ fieldset{border-color:var(--line2)}
 .cal button.w{background:var(--gold);color:var(--btntext);border-color:var(--gold);font-weight:700}
 .cal button.sk{border:2px dashed var(--coral)}.cal button.td{box-shadow:inset 0 0 0 2px var(--text)}.cal button.sel{outline:3px solid var(--text);outline-offset:1px}
 .calleg .lg{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;border:1px solid var(--line2)}.calleg .lg.w{background:var(--gold)}.calleg .lg.sk{border:2px dashed var(--coral)}
+.xcard{border:2px solid var(--gold);border-radius:14px;padding:10px;margin:12px 0}.xcard.xed{background:color-mix(in srgb,var(--s1) 85%,#fff 15%)}.xcard.xed .edit{background:transparent;border-color:transparent}.xcard.xed .timersec{background:transparent}
+.tipd summary{cursor:pointer;list-style:none;margin:6px 0}.tipd summary::-webkit-details-marker{display:none}.ibtn{display:inline-block;width:22px;height:22px;line-height:20px;text-align:center;border:1px solid var(--gold,#888);border-radius:50%;font-style:italic;font-weight:700;margin-left:6px;box-sizing:border-box}
 </style></head><body>
 <div id="err"></div>
 <div id="main"></div>
 <nav><button data-r="now">Now</button><button data-r="plan">Plan</button><button data-r="history">History</button><button data-r="settings">Settings</button></nav>
 <script>
 (function(g){'use strict';
-const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.50';
+const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.51';
 const TEST_BUILD=false;
 const REST={
  heavy_squat:{label:'Heavy squat',min:180,max:300,def:240},
@@ -150,7 +152,7 @@ const ALT={
  'Barbell_Squat':[{name:'Goblet Squat',factor:0.3,perHand:false},{name:'Smith Machine Squat',factor:0.9,perHand:false},{name:'Leg Press',factor:1.5,perHand:false}],
  'Barbell_Deadlift':[{name:'Dumbbell Romanian Deadlift',factor:0.3,perHand:true}],
  'Romanian_Deadlift':[{name:'Dumbbell Romanian Deadlift',factor:0.3,perHand:true}]};
-const MOVE_TYPES=[['heavy','Heavy compound (squat, bench)'],['hinge_heavy','Deadlift'],['hinge_light','Romanian deadlift and similar'],['compound','Other compound'],['isolation','Isolation and machine'],['sensitive','Joint-sensitive, core']];
+const MOVE_TYPES=[['heavy','Heavy compound (squat, bench)'],['hinge_heavy','Deadlift'],['hinge_light','Romanian deadlift and similar'],['compound','Other compound'],['isolation','Isolation and machine'],['sensitive','Core and carries']];
 const PR=(sets,reps,rir)=>({sets,reps,rir});
 const PRESET_HYP={heavy:PR(3,[6,10],[1,3]),hinge_heavy:PR(2,[5,8],[2,3]),hinge_light:PR(3,[8,12],[2,3]),compound:PR(3,[8,12],[1,3]),isolation:PR(3,[10,15],[0,2]),sensitive:PR(2,[10,14],[2,3])};
 const PRESET_STR={heavy:PR(3,[1,5],[1,3]),hinge_heavy:PR(2,[1,5],[2,3]),hinge_light:PR(2,[3,5],[2,3]),compound:PR(3,[6,8],[1,3]),isolation:PR(2,[8,12],[1,2]),sensitive:PR(2,[10,14],[2,3])};
@@ -177,7 +179,7 @@ function targetRir(item){
 }
 function moveType(exId,item){
  const ex=exById(exId);if(!ex)return 'compound';
- if((item&&item.sensitive)||ex.slot==='carry_core'||ex.metric==='steps')return 'sensitive';
+ if(ex.slot==='carry_core'||ex.metric==='steps')return 'sensitive';
  if(ex.slot==='heavy_squat'||ex.slot==='heavy_bench'||ex.slot==='heavy_single')return 'heavy';
  if(ex.slot==='heavy_deadlift')return 'hinge_heavy';
  if(ex.slot==='secondary_barbell')return 'hinge_light';
@@ -876,6 +878,7 @@ const sideFor=(it,wn)=>(it&&it.startRight?['R','L']:['L','R'])[wn%2];
 const sideWordOf=(it,wn)=>sideFor(it,wn)==='L'?'left':'right';
 const setsTarget=(st,item)=>(item.sets+((st.session&&st.session.extra[item.exId])||0))*(isUni(item)?2:1);
 const isTimed=it=>!!it&&Number.isFinite(it.timedSec)&&it.timedSec>0;
+const sideRestSecs=it=>Number.isFinite(it.sideRestSec)&&it.sideRestSec>0?it.sideRestSec:(it.sideRest?restFor(it):0);
 function setItemTimed(st,di,ii,sec){const it=st.plan.days[di]&&st.plan.days[di].items[ii];if(!it)throw Error('No such exercise');
  if(sec===null||sec===''||sec===undefined||sec===false){delete it.timedSec;return it}
  sec=Number(sec);if(!Number.isInteger(sec)||sec<5||sec>3600)throw Error('Timed sets run 5 to 3600 seconds');it.timedSec=sec;it.warmup=false;return it}
@@ -892,8 +895,9 @@ function finishTimed(st,now,opts){
  const rec=baseRec(st,it,now,'work',0,0,{rir:null,rirSource:'none'},uniNow?Math.floor(wn/2)+1:wn+1);
  rec.timed=true;rec.secs=sec;if(uniNow)rec.side=sideFor(it,wn);
  s.sets.push(rec);s.lastSetT=now;s.timer=null;
- if(uniNow&&wn%2===0&&!it.sideRest){s.restEnd=null;s.restKind=null;s.restUndo=null;s.restPlanned=0;s.timer={exId:it.exId,secs:it.timedSec,start:now,end:now+it.timedSec*1000};s.autoStart=false;return rec}
- startRest(st,restFor(it),'work',it.exId,now);
+ const srT=uniNow&&wn%2===0?sideRestSecs(it):0;
+ if(uniNow&&wn%2===0&&srT<=0){s.restEnd=null;s.restKind=null;s.restUndo=null;s.restPlanned=0;s.timer={exId:it.exId,secs:it.timedSec,start:now,end:now+it.timedSec*1000};s.autoStart=false;return rec}
+ startRest(st,srT>0?srT:restFor(it),'work',it.exId,now);
  let more=true;
  if(workSetsFor(st,it.exId).length>=setsTarget(st,it)){s.idx++;more=false;if(!currentItem(st)){s.restPlanned=0;s.restEnd=null;s.restKind=null}}
  s.autoStart=more;return rec}
@@ -1013,8 +1017,9 @@ function logSet(st,{weight,reps,rirInput,rpeInput,now},cfg){
  const wn=workSetsFor(st,it.exId).length,uniNow=isUni(it);const rec=baseRec(st,it,now,'work',weight,reps,r,uniNow?Math.floor(wn/2)+1:wn+1);if(rpeIn!==null)rec.rpe=rpeIn;if(uniNow)rec.side=sideFor(it,wn);
  if(sw){rec.alt=sw.name;if(sw.id)rec.altId=sw.id;if(sw.perHand)rec.ea=true}
  s.sets.push(rec);s.lastSetT=now;
- if(uniNow&&wn%2===0&&!it.sideRest){s.restEnd=null;s.restKind=null;s.restUndo=null;s.restPlanned=0}
- else startRest(st,restFor(it),'work',it.exId,now);
+ const srL=uniNow&&wn%2===0?sideRestSecs(it):0;
+ if(uniNow&&wn%2===0&&srL<=0){s.restEnd=null;s.restKind=null;s.restUndo=null;s.restPlanned=0}
+ else startRest(st,srL>0?srL:restFor(it),'work',it.exId,now);
  if(workSetsFor(st,it.exId).length>=setsTarget(st,it)){s.idx++;if(!currentItem(st)){s.restPlanned=0;s.restEnd=null;s.restKind=null}}
  return rec;
 }
@@ -2090,7 +2095,7 @@ function deleteArchives(st,ids){const set=new Set(ids),n=(st.archives||[]).lengt
 function skipPreview(st){
  const s=st.session;if(!s)return null;const it=currentItem(st);if(!it)return null;
  const done=workSetsFor(st,it.exId).length,target=setsTarget(st,it),rem=target-done,ex=exById(it.exId),sw=s.swap&&s.swap[it.exId];
- return {exId:it.exId,name:sw?sw.name:(ex?ex.name:it.exId),done:done,remaining:rem,last:s.idx>=dayOf(st).items.length-1,canSkip:done>=1&&rem>=1};
+ return {exId:it.exId,name:sw?sw.name:(ex?ex.name:it.exId),done:done,remaining:rem,last:s.idx>=dayOf(st).items.length-1,canSkip:done>=1&&rem>=1,canSkipAll:true};
 }
 function skipRemaining(st){
  const p=skipPreview(st);if(!p)throw Error('No active exercise');
@@ -2098,6 +2103,12 @@ function skipRemaining(st){
  if(p.remaining<1)throw Error('No unperformed sets are left.');
  const s=st.session;if(!s.skipped)s.skipped={};s.skipped[p.exId]=(s.skipped[p.exId]||0)+p.remaining;
  s.idx++;s.restPlanned=0;s.restEnd=null;s.restKind=null;s.restUndo=null;return p;
+}
+function skipExercise(st){
+ const s=st.session;if(!s)throw Error('No active workout');
+ const p=skipPreview(st);if(!p)throw Error('No active exercise');
+ if(p.remaining>0){if(!s.skipped)s.skipped={};s.skipped[p.exId]=(s.skipped[p.exId]||0)+p.remaining}
+ s.idx++;s.restPlanned=0;s.restEnd=null;s.restKind=null;s.restUndo=null;s.timer=null;s.autoStart=false;return p;
 }
 // ---- warm-up and stretch library. Suggestions only; saved in the workout record, never in reports. ----
 const MOB_LIB=[["w_walk", "warmup", "Easy walk", "2 to 3 minutes", "Easy pace to raise body temperature.", []], ["w_emptybar", "warmup", "Empty-bar rehearsal of the first lift", "8 reps", "Movement practice before your ramp sets.", ["quadriceps", "chest", "hamstrings", "glutes"]], ["w_ankle", "warmup", "Ankle dorsiflexion rocks (hand on rack)", "10 per side", "Knee tracks over the toes; heel stays down.", ["calves", "tibialis_anterior", "quadriceps"]], ["w_hipcircle", "warmup", "Standing hip circles", "10 per direction per side", "Hold a rack for balance; slow and controlled.", ["glutes", "hip_abductors", "hip_adductors", "hip_thigh_support"]], ["w_legswing", "warmup", "Supported leg swings, front to back", "10 per side", "Hold a rack; keep the torso tall, small swing.", ["hamstrings", "glutes", "quadriceps", "hip_thigh_support"]], ["w_legswing_side", "warmup", "Supported leg swings, side to side", "10 per side", "Hold a rack; stay within a comfortable range.", ["hip_adductors", "hip_abductors", "tensor_fasciae_latae"]], ["w_bwsquat", "warmup", "Bodyweight squat to a bench", "10 reps", "Sit back and stand tall; knees comfortable.", ["quadriceps", "glutes"]], ["w_hinge", "warmup", "Unloaded hip hinge", "10 reps", "Hips back, spine neutral, no rounding.", ["hamstrings", "glutes", "lower_back"]], ["w_bridge", "warmup", "Glute bridge (on your back)", "10 reps", "Squeeze glutes at the top; ribs down.", ["glutes", "hamstrings"]], ["w_calf", "warmup", "Bodyweight calf raise", "12 reps", "Full range, slow lowering.", ["calves"]], ["w_tib", "warmup", "Wall-supported tibialis raise", "10 reps", "Heels on the floor, toes up.", ["tibialis_anterior"]], ["w_hipabd", "warmup", "Standing hip abduction (bodyweight)", "10 per side", "Hold a rack; no leaning.", ["hip_abductors", "glutes"]], ["w_kneelift", "warmup", "Supported standing knee lift", "10 per side", "Tall posture; no twisting of the lower back.", ["abdominals", "quadriceps"]], ["w_shouldercircle", "warmup", "Shoulder circles", "10 per direction", "Large, relaxed circles.", ["anterior_deltoids", "lateral_deltoids", "posterior_deltoids", "trapezius"]], ["w_scap", "warmup", "Scapular retractions", "10 reps", "Pull shoulder blades back and down; no shrugging.", ["scapular_muscles", "lats", "trapezius", "posterior_deltoids"]], ["w_wallslide", "warmup", "Wall slides", "10 reps", "Back and forearms on the wall; stay pain free.", ["scapular_muscles", "serratus", "trapezius", "lateral_deltoids"]], ["w_armswing", "warmup", "Controlled arm swings (hug and open)", "10 reps", "Smooth swings; no forcing the end range.", ["chest", "posterior_deltoids", "lats", "anterior_deltoids"]], ["w_rotations", "warmup", "Unloaded shoulder rotations (elbow at side)", "10 per side", "Small, smooth range; stop if the shoulder complains.", ["posterior_deltoids", "anterior_deltoids"]], ["w_shrug", "warmup", "Unloaded shoulder shrugs with a pause", "10 reps", "Lift, pause one second, lower slowly.", ["trapezius", "neck"]], ["w_inclinepush", "warmup", "Incline push-up (hands on the rack)", "8 reps", "Body in a straight line; stop short of fatigue.", ["chest", "triceps", "anterior_deltoids", "serratus"]], ["w_thoracic", "warmup", "Gentle standing thoracic rotations", "8 per side", "Turn through the upper back only; hips stay square.", ["obliques", "lats", "scapular_muscles"]], ["w_lat", "warmup", "Rack-supported lat reach", "8 reps", "Hands on the rack, hips back, long spine.", ["lats", "scapular_muscles"]], ["w_elbow", "warmup", "Elbow bends with no weight", "10 reps", "Smooth range, relaxed shoulders.", ["biceps_arm_flexors", "triceps"]], ["w_wrist", "warmup", "Wrist circles", "10 per direction", "Gentle; loosen the hands.", ["forearms"]], ["w_forearm", "warmup", "Forearm rotations (palm up, palm down)", "10 reps", "Slow and pain free.", ["forearms"]], ["w_fingers", "warmup", "Finger open and close", "10 reps", "Gentle; stop if the joints are sore.", ["forearms"]], ["w_neck", "warmup", "Gentle neck turns and nods", "5 each way", "Small range, no forcing.", ["neck"]], ["s_quad", "stretch", "Standing supported quadriceps stretch", "2 x 20 to 30 seconds per side", "Hold a rack; knees together, tall posture; mild to moderate tension.", ["quadriceps"]], ["s_ham", "stretch", "Supported hamstring stretch (heel on a low step)", "2 x 20 to 30 seconds per side", "Hinge from the hips with a flat back; no rounding.", ["hamstrings"]], ["s_suphams", "stretch", "Supine hamstring stretch with a towel", "2 x 20 to 30 seconds per side", "On your back; keep the other leg resting; gentle pull.", ["hamstrings"]], ["s_hipflexor", "stretch", "Standing hip flexor stretch (split stance)", "2 x 20 to 30 seconds per side", "Hold a rack; tuck the pelvis slightly; no arching the lower back.", ["quadriceps", "hip_thigh_support"]], ["s_calf_straight", "stretch", "Straight-knee calf stretch (wall)", "2 x 20 to 30 seconds per side", "Heel down, back knee straight.", ["calves"]], ["s_calf_bent", "stretch", "Bent-knee calf stretch", "2 x 20 to 30 seconds per side", "Back knee soft, heel down.", ["calves"]], ["s_fig4", "stretch", "Supine figure-four glute stretch", "2 x 20 to 30 seconds per side", "On your back; gentle, stop short of pinching in the hip.", ["glutes", "hip_abductors"]], ["s_adductor", "stretch", "Seated hip adductor stretch (gentle)", "2 x 20 to 30 seconds", "Sit tall; let the knees fall naturally.", ["hip_adductors"]], ["s_tib", "stretch", "Standing tibialis stretch (supported)", "2 x 20 to 30 seconds per side", "Top of the foot on the floor behind you, hold a rack; no knee pain.", ["tibialis_anterior"]], ["s_itb", "stretch", "Standing cross-over side stretch (outer hip)", "2 x 20 to 30 seconds per side", "Cross one leg behind, lean away gently.", ["tensor_fasciae_latae", "hip_abductors"]], ["s_chest", "stretch", "Doorway chest stretch", "2 x 20 to 30 seconds", "Forearm on the frame, elbow below shoulder height.", ["chest", "anterior_deltoids"]], ["s_crossbody", "stretch", "Cross-body posterior shoulder stretch", "2 x 20 to 30 seconds per side", "Pull the arm across the chest below chin height.", ["posterior_deltoids"]], ["s_triceps", "stretch", "Overhead triceps stretch", "2 x 20 to 30 seconds per side", "Only to mild tension; keep the neck relaxed.", ["triceps"]], ["s_lat", "stretch", "Supported lat stretch (hands on the rack)", "2 x 20 to 30 seconds", "Hips back, long spine, feet flat on the floor.", ["lats"]], ["s_biceps", "stretch", "Gentle biceps stretch (hand on the wall)", "2 x 20 to 30 seconds per side", "Palm on the wall, turn away slowly.", ["biceps_arm_flexors"]], ["s_wristflex", "stretch", "Wrist flexor stretch", "2 x 20 to 30 seconds per side", "Arm straight, gently pull the fingers back.", ["forearms"]], ["s_wristext", "stretch", "Wrist extensor stretch", "2 x 20 to 30 seconds per side", "Arm straight, gently pull the hand down.", ["forearms"]], ["s_lateral", "stretch", "Standing lateral trunk stretch (if comfortable)", "2 x 20 to 30 seconds per side", "Reach overhead and lean a short way; stop for any back discomfort.", ["obliques"]], ["s_trap", "stretch", "Upper trapezius side-neck stretch (gentle)", "2 x 20 to 30 seconds per side", "Ear toward shoulder; no pulling on the head.", ["trapezius", "neck"]], ["s_reach", "stretch", "Supported overhead reach (ribs down)", "2 x 20 to 30 seconds", "Hands on the rack above head height; keep the ribs down.", ["abdominals", "lats"]], ["s_serratus", "stretch", "Wall angel hold (light)", "2 x 20 seconds", "Back on the wall, forearms sliding up to mild tension only.", ["serratus", "scapular_muscles"]]];
@@ -2532,7 +2543,7 @@ function backupDue(st,now){
 
   function editedStock(st){return Object.keys(st.exEdit||{}).filter(id=>EXMAP.get(id)&&!EXMAP.get(id).user)}
 
-  return {aliasesOf,addAlias,unlinkAlias,aliasSetCount,applyExEdits,exerciseForm,saveExercise,deleteUserExercise,restoreMuscles,restoreAllMuscles,editedStock,reportExcluded:reportExcluded,userMuscles:userMuscles,parseHistorySheets,applyHistoryImport,parseMasterSheets,masterPlanWeeks,applyMasterPlan,backupDue,exFromName,refreshLast,discardSession,dropStaleEmpty,addPersonal,PERSONAL,purgeTestData,applyRampOverrides,setStyleRamp,resetStyleRamp,MOB_LIB,mobById,mobSpec,mobStart,mobGo,mobTick,mobCancel,mobSideWord,mobilityPlan,mapCoverage,GUIDE,guideUrl,xlsxBuild,exportSheets,crc32,THEME_BG,THEME_BTN,THEME_BG_KEYS,THEME_BTN_KEYS,THEME_LABEL,THEME_SWATCH,themeVars,themeColors,themeVarsFor,themeCssFor,setThemeColors,resetTheme,contrastRatio,mixHex,archivePreview,archiveExercise,archiveList,archiveInfo,archiveRows,deleteArchives,archivedSetsFor,allSetsFor,archiveGone,skipPreview,skipRemaining,addPreloaded,PRELOAD,timeSplit,isUni,approveImportTo,defaultImportDest,multiWeek,storedList:list,saveStored,storeDay,renameStored,deleteStored,placeStored,addTestStored,pdfProbe,planList:plans,planKind,weekSummary,savePlan,addWeek,copyLastWeek,removeLastWeek,replaceWeek,renamePlan,deletePlan,applyPlanWeek,startFollow,stopFollow,followInfo,syncFollow,advanceFollow,createWorkout,renameWorkout,saveNewWorkout,deleteWorkout,otherWorkouts,makeProgram,MAX_PROGRAM_WEEKS};
+  return {aliasesOf,addAlias,unlinkAlias,aliasSetCount,applyExEdits,exerciseForm,saveExercise,deleteUserExercise,restoreMuscles,restoreAllMuscles,editedStock,reportExcluded:reportExcluded,userMuscles:userMuscles,parseHistorySheets,applyHistoryImport,parseMasterSheets,masterPlanWeeks,applyMasterPlan,backupDue,exFromName,refreshLast,discardSession,dropStaleEmpty,addPersonal,PERSONAL,purgeTestData,applyRampOverrides,setStyleRamp,resetStyleRamp,MOB_LIB,mobById,mobSpec,mobStart,mobGo,mobTick,mobCancel,mobSideWord,mobilityPlan,mapCoverage,GUIDE,guideUrl,xlsxBuild,exportSheets,crc32,THEME_BG,THEME_BTN,THEME_BG_KEYS,THEME_BTN_KEYS,THEME_LABEL,THEME_SWATCH,themeVars,themeColors,themeVarsFor,themeCssFor,setThemeColors,resetTheme,contrastRatio,mixHex,archivePreview,archiveExercise,archiveList,archiveInfo,archiveRows,deleteArchives,archivedSetsFor,allSetsFor,archiveGone,skipPreview,skipRemaining,skipExercise,sideRestSecs,addPreloaded,PRELOAD,timeSplit,isUni,approveImportTo,defaultImportDest,multiWeek,storedList:list,saveStored,storeDay,renameStored,deleteStored,placeStored,addTestStored,pdfProbe,planList:plans,planKind,weekSummary,savePlan,addWeek,copyLastWeek,removeLastWeek,replaceWeek,renamePlan,deletePlan,applyPlanWeek,startFollow,stopFollow,followInfo,syncFollow,advanceFollow,createWorkout,renameWorkout,saveNewWorkout,deleteWorkout,otherWorkouts,makeProgram,MAX_PROGRAM_WEEKS};
 })();
 
 
@@ -3301,7 +3312,7 @@ function warmCard(){
 <h4>Warm-up ramp for ${esc(WP.STYLES[k].label)} ${infoBtn('ramp')}</h4>${rows}<button class="big" data-a="rampsave">Save warm-up ramp</button><button class="big" data-a="rampreset">Reset to the default for this style</button></div>`;
 }
 function say(t){}
-function confirm2(key,text){if(!/^(resetday|resetsaved|resetramp|delgym|bdel|stdel|spdel|delitem|sprem|setkind|clearplan|archive|archdel|skipsets|mstapply)/.test(key))return true;if(forceKey===key){forceKey=null;return true}askC={key:key,text:String(text).replace(/\s*Choose \w+ again.*$/,''),a:curA,el:curEl,backup:/^archive/.test(key)};return false}
+function confirm2(key,text){if(!/^(resetday|resetsaved|resetramp|skipex|endnone|delgym|bdel|stdel|spdel|delitem|sprem|setkind|clearplan|archive|archdel|skipsets|mstapply)/.test(key))return true;if(forceKey===key){forceKey=null;return true}askC={key:key,text:String(text).replace(/\s*Choose \w+ again.*$/,''),a:curA,el:curEl,backup:/^archive/.test(key)};return false}
 function applyTheme(){
  let s=document.getElementById('themevars');if(!s){s=document.createElement('style');s.id='themevars';document.head.appendChild(s)}
  const k=WP.themeOf(st),css=WP.themeCssFor(st);if(s.textContent!==css)s.textContent=css;
@@ -3457,23 +3468,28 @@ ${it.ramp.map((r,j)=>`<div class="stepper"><label>Weight<input data-f="${f(j,'we
  if(WP.defaultRamp(st,it).length)return `<div class="edit"><p class="small">This ramp is calculated automatically from your weight: ${WP.defaultRamp(st,it).map(r=>WP.fmtW(r.weight)+' x '+r.reps).join(', ')}. Tap Edit ramp to turn it into lines you can change.</p><button data-a="resetwu" data-di="${di}" data-ii="${ii}">Edit ramp</button></div>`;
  return `<div class="edit"><p class="small">No planned or last weight yet, so there is no default ramp to load. Until you edit it, the ramp is calculated from your weight each time.</p><button data-a="addwu" data-di="${di}" data-ii="${ii}">Add line by hand</button><button data-a="resetwu" data-di="${di}" data-ii="${ii}">Load default</button></div>`}
 function cardEdit(it,di,ii){
- const f=k=>`it:${di}.${ii}.${k}`,rk='rep:'+di+'.'+ii,steps=isSteps(it),rir=Array.isArray(it.rir)?it.rir:[1,1];
+ const f=k=>`it:${di}.${ii}.${k}`,rk='rep:'+di+'.'+ii,steps=isSteps(it),rir=Array.isArray(it.rir)?it.rir:[1,1],timed=WP.isTimed(it),rpeM=st.settings.rirMode==='rpe',uni=WP.isUni(it);
+ const defRest=WP.restFor(Object.assign({},it,{restSec:undefined}));
+ const sideVal=Number.isFinite(it.sideRestSec)&&it.sideRestSec>0?it.sideRestSec:(it.sideRest?WP.restFor(it):'');
+ const tipTxt=rpeM?`Weight changes use about RPE ${WP.fmtRpe(WP.rirToRpe(WP.targetRir(it)))} (a range of two uses the high end of reps in reserve). After every set the app works out how many reps you could have done and compares that with the rep range: above the max raises the weight, failure or below the min lowers it.`:`Weight changes use RIR ${WP.targetRir(it)}: a range of two uses the high number, three or more uses the middle. After every set the calculated reps (reps plus RIR) are compared with the rep range: above the max raises the weight, failure or below the min lowers it, and the new weight aims for the min reps with that RIR left, snapped to a weight you can load.`;
+ const tip=`<details class="tipd"><summary>Weight changes <span class="ibtn">i</span></summary><p class="small">${tipTxt}</p></details>`;
+ const effort=st.settings.rirOn===false?'':(rpeM?`<div class="stepper"><label>RPE low<input data-f="${f('rpeLo')}" type="number" inputmode="numeric" value="${Math.max(5,10-rir[1])}"></label><label>RPE high<input data-f="${f('rpeHi')}" type="number" inputmode="numeric" value="${Math.max(5,10-rir[0])}"></label></div>`:`<div class="stepper"><label>RIR low<input data-f="${f('rirLo')}" type="number" inputmode="numeric" value="${rir[0]}"></label><label>RIR high<input data-f="${f('rirHi')}" type="number" inputmode="numeric" value="${rir[1]}"></label></div>`)+(st.settings.rirOn===false?'':tip);
  return `<div class="edit"><p class="small">Changes save automatically and also apply to every other entry of this exercise in your plan.</p>
 <button data-a="repopen" data-di="${di}" data-ii="${ii}">${repOpen[rk]?'Cancel replace':'Replace this exercise'}</button>
 ${repOpen[rk]?exSearch(rk,'replace',di,ii,'Search for the new exercise'):''}
 ${equipBlock(it,di,ii)}
 <label>Sets<input data-f="${f('sets')}" type="number" value="${it.sets}"></label>
-<div class="stepper"><label>${steps?'Steps':'Min reps'}<input data-f="${f('reps')}" type="number" inputmode="numeric" value="${it.reps}"></label>${steps?'':`<label>Max reps (blank = same)<input data-f="${f('maxReps')}" type="number" inputmode="numeric" placeholder="same" value="${it.maxReps>it.reps?it.maxReps:''}"></label>`}</div>
-${steps?'':`${st.settings.rirOn===false?'':(st.settings.rirMode==='rpe'?`<div class="stepper"><label>RPE low<input data-f="${f('rpeLo')}" type="number" inputmode="numeric" value="${Math.max(5,10-rir[1])}"></label><label>RPE high<input data-f="${f('rpeHi')}" type="number" inputmode="numeric" value="${Math.max(5,10-rir[0])}"></label></div>
-<p class="small">Weight changes use about RPE ${WP.fmtRpe(WP.rirToRpe(WP.targetRir(it)))} (a range of two uses the high end of reps in reserve). After every set the app works out how many reps you could have done and compares that with the rep range: above the max raises the weight, failure or below the min lowers it.</p>`:`<div class="stepper"><label>RIR low<input data-f="${f('rirLo')}" type="number" inputmode="numeric" value="${rir[0]}"></label><label>RIR high<input data-f="${f('rirHi')}" type="number" inputmode="numeric" value="${rir[1]}"></label></div>
-<p class="small">Weight changes use RIR ${WP.targetRir(it)}: a range of two uses the high number, three or more uses the middle. After every set the calculated reps (reps plus RIR) are compared with the rep range: above the max raises the weight, failure or below the min lowers it, and the new weight aims for the min reps with that RIR left, snapped to a weight you can load.</p>`)}
-<label><input data-f="${f('sensitive')}" type="checkbox" ${it.sensitive?'checked':''}> Joint-sensitive (uses the joint-sensitive style preset)</label>`}
+${(steps||timed)?(steps?`<div class="stepper"><label>Steps<input data-f="${f('reps')}" type="number" inputmode="numeric" value="${it.reps}"></label></div>`:''):`<div class="stepper"><label>Min reps<input data-f="${f('reps')}" type="number" inputmode="numeric" value="${it.reps}"></label><label>Max reps (blank = same)<input data-f="${f('maxReps')}" type="number" inputmode="numeric" placeholder="same" value="${it.maxReps>it.reps?it.maxReps:''}"></label></div>`}
+${(steps||timed)?'':effort}
+<label><input data-f="${f('timedOn')}" type="checkbox" ${timed?'checked':''}> Timed set</label>
+${timed?`<div class="timersec"><label>Seconds per set<input data-f="${f('timedSec')}" type="number" inputmode="numeric" value="${it.timedSec}"></label><p class="small">Each set runs on a countdown, then rest, then the next set starts by itself.</p></div>`:''}
 <label>Planned weight (${esc(WP.unitLbl(st,it.exId))}; blank = auto from last workout)<input data-f="${f('weight')}" type="number" step="any" placeholder="auto" value="${it.weight>0?WP.fmtW(it.weight):''}"></label>
-<label>Rest sec (blank = default)<input data-f="${f('restSec')}" type="number" placeholder="${WP.restFor(Object.assign({},it,{restSec:undefined}))}" value="${Number.isFinite(it.restSec)?it.restSec:''}"></label>
-<div class="timersec"><b>Timer</b><p class="small">Make this a timed exercise: each set runs on a countdown, then rest, then the next set starts by itself. Leave blank for normal reps and weight.</p><label>Seconds per set<input data-f="${f('timedSec')}" type="number" inputmode="numeric" placeholder="not timed" value="${Number.isFinite(it.timedSec)?it.timedSec:''}"></label></div>
+<label>Rest sec (blank = ${defRest} sec)<input data-f="${f('restSec')}" type="number" placeholder="${defRest}" value="${Number.isFinite(it.restSec)?it.restSec:''}"></label>
+${timed?'':`<label><input data-f="${f('warmup')}" type="checkbox" ${it.warmup?'checked':''}> Warm-up ramp</label>`}
+<div class="timersec"><b>Settings</b>
 <label>Set progression<select data-f="${f('setmode')}"><option value="" ${it.setMode?'':'selected'}>Use the Settings choice (${esc(WP.SET_MODES[WP.setModeOf(st,null)].label)})</option>${['standard','pyramid','reverse'].map(k=>`<option value="${k}" ${it.setMode===k?'selected':''}>${WP.SET_MODES[k].label}</option>`).join('')}</select></label>
-<div class="timersec"><b>Sides</b><label>Sides<select data-f="${f('sidemode')}"><option value="both" ${WP.isUni(it)?'':'selected'}>Both sides together</option><option value="sep" ${WP.isUni(it)?'selected':''}>Left and right separately</option></select></label>${WP.isUni(it)?`<label><input data-f="${f('startRight')}" type="checkbox" ${it.startRight?'checked':''}> Start on the right side</label><label><input data-f="${f('sideRest')}" type="checkbox" ${it.sideRest?'checked':''}> Rest between sides</label>`:''}</div>
-<label><input data-f="${f('warmup')}" type="checkbox" ${it.warmup?'checked':''}> Warm-up ramp</label></div>${it.warmup?rampEditor(it,di,ii):''}`}
+<label>Sides<select data-f="${f('sidemode')}"><option value="both" ${uni?'':'selected'}>Both sides together</option><option value="sep" ${uni?'selected':''}>Left and right separately</option></select></label>
+${uni?`<label><input data-f="${f('startRight')}" type="checkbox" ${it.startRight?'checked':''}> Start on the right side</label><label>Rest between sides (sec, blank = no rest)<input data-f="${f('sideRestSec')}" type="number" inputmode="numeric" placeholder="none" value="${sideVal}"></label>`:''}</div></div>${(it.warmup&&!timed)?rampEditor(it,di,ii):''}`}
 function stylePreview(k){
  const rows=WP.styleWeightRows(st,k),S=WP.STYLES[k],unitTxt=st.settings.unit;
  const rg=(a,b)=>a===b?String(a):a+'-'+b,fw=w=>w>0?WP.fmtW(w):'blank';
@@ -3576,7 +3592,7 @@ function buildView(){
  if(!d){planSub=null;return planMain()}
  let h=planSubBar('New workout')+`<div class="card"><h2>${d.name?esc(d.name):'New workout'}</h2><p class="small">Name it, add exercises, set the sets and reps, then save. It stays in your plan as a workout you can start from the Now tab. Save also keeps a reusable copy in Stored workouts.</p><label>Name<input data-f="bname" type="text" maxlength="60" value="${esc(d.name||'')}" placeholder="For example, Upper A"></label></div>`;
  d.items.forEach((it,ii)=>{const k=di+'.'+ii,ed=!!editing[k];
-  h+=`<div class="xc">${cardLines(it)}<div><button data-a="editcard" data-di="${di}" data-ii="${ii}">${ed?'Close':'Edit'}</button><button data-a="upcard" data-di="${di}" data-ii="${ii}">Up</button><button data-a="downcard" data-di="${di}" data-ii="${ii}">Down</button><button data-a="delcard" data-di="${di}" data-ii="${ii}">Remove</button></div>${ed?cardEdit(it,di,ii):''}</div>`});
+  h+=`<div class="xc xcard${ed?' xed':''}">${cardLines(it)}<div><button data-a="editcard" data-di="${di}" data-ii="${ii}">${ed?'Close':'Edit'}</button><button data-a="upcard" data-di="${di}" data-ii="${ii}">Up</button><button data-a="downcard" data-di="${di}" data-ii="${ii}">Down</button><button data-a="delcard" data-di="${di}" data-ii="${ii}">Remove</button></div>${ed?cardEdit(it,di,ii):''}</div>`});
  if(!d.items.length)h+='<div class="card"><p class="small">No exercises yet. Search below and tap one to add it.</p></div>';
  h+=`<div class="card">${exSearch('add:'+di,'addpick',di,undefined,'Add exercise (type to search)')}</div>`;
  h+=`<div class="card"><h3>Save the workout</h3><p class="small">${d.items.length} exercise${d.items.length===1?'':'s'}. Saving again with the same workout updates the stored copy.</p><button class="big" data-a="bsave">Save workout</button></div>`;
@@ -4037,7 +4053,7 @@ function planCard(i){
 <h2 class="dayhead">${WP.DAYNAMES[i]}</h2><label>Type<select data-f="wk:${i}">${optsFor([['rest','Rest'],['work','Workout']],d?'work':'rest')}</select></label>`;
  if(!d)return h+'<p>Rest day. Switch the type to Workout to add exercises.</p></div><button class="big" data-a="planmain">Back to week</button>';
  d.items.forEach((it,ii)=>{const k=di+'.'+ii,ed=!!editing[k];
-  h+=`<div class="xc">${cardLines(it)}<div><button data-a="editcard" data-di="${di}" data-ii="${ii}">${ed?'Close':'Edit'}</button><button data-a="upcard" data-di="${di}" data-ii="${ii}">Up</button><button data-a="downcard" data-di="${di}" data-ii="${ii}">Down</button><button data-a="delcard" data-di="${di}" data-ii="${ii}">Remove</button></div>${ed?cardEdit(it,di,ii):''}</div>`});
+  h+=`<div class="xc xcard${ed?' xed':''}">${cardLines(it)}<div><button data-a="editcard" data-di="${di}" data-ii="${ii}">${ed?'Close':'Edit'}</button><button data-a="upcard" data-di="${di}" data-ii="${ii}">Up</button><button data-a="downcard" data-di="${di}" data-ii="${ii}">Down</button><button data-a="delcard" data-di="${di}" data-ii="${ii}">Remove</button></div>${ed?cardEdit(it,di,ii):''}</div>`});
  if(st.plan.style==='weightloss')h+=wlDayCard(d);
  h+=exSearch('add:'+di,'addpick',di,undefined,'Add exercise (type to search)');
  h+='</div>';
@@ -4378,8 +4394,8 @@ function workoutView(){
  const day=st.plan.days.find(d=>d.id===s.dayId)||{items:[]},total=day.items.length;
  const locName=(WP.locById(st,WP.activeLocId(st))||{}).name||'';
  const left=s.restEnd?Math.ceil((s.restEnd-Date.now())/1000):0;
- const logged=!!(s.sets&&s.sets.length),sk=WP.skipPreview(st),endBtn='<button class="big" data-a="allex">All exercises</button>'+(sk&&sk.canSkip?'<button class="big" data-a="skipsets">Skip to next exercise</button>':'')+(logged?'<button class="big" data-a="end">End workout early and save</button>':'')+'<button class="big" data-a="resetday">Reset today\'s workout</button>';
- if(!it)return mobGuide('stretch')+`<div class="card guided"><h2>${esc(g.text)}</h2><button class="big" data-a="end">End workout and save</button></div><button class="big" data-a="allex">All exercises</button><button class="big" data-a="resetday">Reset today's workout</button>`;
+ const logged=!!(s.sets&&s.sets.length),sk=WP.skipPreview(st),endBtn=(sk?'<button class="big" data-a="skipex">Skip this exercise for this workout</button>':'')+'<button class="big" data-a="allex">All exercises</button><button class="big" data-a="end">End workout</button>';
+ if(!it)return mobGuide('stretch')+`<div class="card guided"><h2>${esc(g.text)}</h2><button class="big" data-a="end">End workout and save</button></div><button class="big" data-a="allex">All exercises</button>`;
  const head=`<p class="small">${esc(locName)} &middot; Exercise ${s.idx+1} of ${total}</p><h2 class="exname">${esc(g.exName)} ${guideBtn((s.swap&&s.swap[it.exId]&&s.swap[it.exId].id)||it.exId)}</h2><p class="small">${esc(g.sub||'')}${(it.maxReps>it.reps&&!WP.isTimed(it))?' &middot; range '+WP.repText(it)+' reps':''}</p>`;
  const note=`<label class="small">Note for this exercise (saved with the workout)<textarea data-f="note" rows="2" maxlength="500" style="width:100%;font:inherit;box-sizing:border-box">${esc((s.notes&&s.notes[it.exId])||'')}</textarea></label>`;
  if(left>0)return `<div class="card guided">${head}<h1 id="gmain">Rest ${WP.fmtTime(left)}</h1>${restControls()}${lastLine()}<p class="cue">Next: ${esc(g.text)}</p>${g.why?`<p class="small">${esc(g.why)}</p>`:''}<button class="big" data-a="skiprest">Skip rest</button></div>${endBtn}`;
@@ -4437,21 +4453,25 @@ function applyItems(){
  for(const key in items){const {di,ii,f,wu}=items[key];const it=st.plan.days[di]&&st.plan.days[di].items[ii];if(!it)continue;
   let changed=false;
   
-  if(f.warmup){const on=!!f.warmup.checked;if(on!==!!it.warmup){WP.setItemWarmup(st,di,ii,on);changed=true}}
-  if(!changed&&wu.length)WP.setRampLines(st,di,ii,wu);
+  let tog=false;
+  if(f.timedOn){const on=!!f.timedOn.checked,cur=WP.isTimed(it);if(on!==cur){let n=null;if(on){n=f.timedSec&&f.timedSec.value!==''?Number(f.timedSec.value):30;if(!Number.isInteger(n)||n<5||n>3600)throw Error('Timed sets run 5 to 3600 seconds')}
+   for(const d of st.plan.days)for(const x of d.items)if(x.exId===it.exId){if(n===null)delete x.timedSec;else{x.timedSec=n;x.warmup=false}}
+   tog=true;ents+=1}}
+  if(f.warmup&&!WP.isTimed(it)){const on=!!f.warmup.checked;if(on!==!!it.warmup){WP.setItemWarmup(st,di,ii,on);changed=true}}
+  if(!changed&&wu.length&&!WP.isTimed(it))WP.setRampLines(st,di,ii,wu);
   for(const k of ['sets','reps']){if(f[k]&&String(f[k].value)!==String(it[k]))ents+=WP.setPlanField(st,di,ii,k,f[k].value).entries}
   if(f.maxReps){const cur=it.maxReps>it.reps?String(it.maxReps):'';if(String(f.maxReps.value)!==cur)ents+=WP.setPlanField(st,di,ii,'maxReps',f.maxReps.value).entries}
   if(f.rirLo&&f.rirHi){const cur=Array.isArray(it.rir)?it.rir:[1,1];if(String(f.rirLo.value)!==String(cur[0])||String(f.rirHi.value)!==String(cur[1]))ents+=WP.setPlanField(st,di,ii,'rir',[f.rirLo.value,f.rirHi.value]).entries}
   if(f.rpeLo&&f.rpeHi){const lo=Number(f.rpeLo.value),hi=Number(f.rpeHi.value);if(!Number.isInteger(lo)||!Number.isInteger(hi)||lo<5||hi>10||hi<lo)throw Error('RPE must be two whole numbers from 5 to 10, low then high');const cur=Array.isArray(it.rir)?it.rir:[1,1],nlo=10-hi,nhi=10-lo;if(String(nlo)!==String(cur[0])||String(nhi)!==String(cur[1]))ents+=WP.setPlanField(st,di,ii,'rir',[nlo,nhi]).entries}
-  if(f.sensitive&&!!f.sensitive.checked!==!!it.sensitive)ents+=WP.setPlanField(st,di,ii,'sensitive',f.sensitive.checked).entries
   if(f.weight&&!changed){const nv=f.weight.value===''?0:Number(f.weight.value);if(!Number.isFinite(nv)||nv<0)throw Error('Planned weight must be 0 or more, or blank');if(nv!==(it.weight||0))ents+=WP.setPlanField(st,di,ii,'weight',f.weight.value).entries}
-  if(f.timedSec){const e=f.timedSec,cur=Number.isFinite(it.timedSec)?String(it.timedSec):'';if(String(e.value)!==cur){let n=null;if(e.value!==''&&e.value!==null){n=Number(e.value);if(!Number.isInteger(n)||n<5||n>3600)throw Error('Timed sets run 5 to 3600 seconds, or leave blank')}
+  if(f.timedSec&&!tog&&f.timedOn&&f.timedOn.checked&&(f.timedSec.value===''||f.timedSec.value===null))throw Error('Enter the seconds per set, 5 to 3600, or untick Timed set');
+  if(f.timedSec&&!tog){const e=f.timedSec,cur=Number.isFinite(it.timedSec)?String(it.timedSec):'';if(String(e.value)!==cur){let n=null;if(e.value!==''&&e.value!==null){n=Number(e.value);if(!Number.isInteger(n)||n<5||n>3600)throw Error('Timed sets run 5 to 3600 seconds, or leave blank')}
    for(const d of st.plan.days)for(const x of d.items)if(x.exId===it.exId){if(n===null)delete x.timedSec;else{x.timedSec=n;x.warmup=false}}}}
   if(f.restSec){const e=f.restSec;if(e.value===''||e.value===null)delete it.restSec;else{const n=Number(e.value);if(!Number.isFinite(n)||n<0)throw Error('Rest must be seconds, or blank');it.restSec=n}}
   if(f.setmode&&String(f.setmode.value)!==String(it.setMode||'')){WP.setPlanField(st,di,ii,'setMode',f.setmode.value);ents+=1}
   if(f.sidemode){const sep=f.sidemode.value==='sep';if(sep!==WP.isUni(it))it.uni=sep}
   if(f.startRight&&!!f.startRight.checked!==!!it.startRight){if(f.startRight.checked)it.startRight=true;else delete it.startRight}
-  if(f.sideRest&&!!f.sideRest.checked!==!!it.sideRest){if(f.sideRest.checked)it.sideRest=true;else delete it.sideRest}}
+  if(f.sideRestSec){const e=f.sideRestSec,cur=Number.isFinite(it.sideRestSec)&&it.sideRestSec>0?String(it.sideRestSec):(it.sideRest?String(WP.restFor(it)):'');if(String(e.value)!==cur){if(e.value===''||e.value===null){delete it.sideRestSec;delete it.sideRest}else{const n=Number(e.value);if(!Number.isFinite(n)||n<0||n>3600)throw Error('Rest between sides is 0 to 3600 seconds, or blank for none');if(n>0)it.sideRestSec=n;else delete it.sideRestSec;delete it.sideRest}}}}
  return ents}
 function readDraft(){
  const d=Object.assign({},equipDraft),pick=(k,f)=>{const v=val(f);if(v!==undefined)d[k]=v};
@@ -4495,7 +4515,9 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
  else if(a==='gosettings'){route='settings'}
  else if(a==='goequip'){route='equip';eqSec=null;eqLoc=null;eqq='';eqk='';addOpen=false;editGearId=null;equipDraft={};scrollTop=true}
  else if(a==='setsplus'){const w=$('#w'),r=$('#r');restore={w:w?w.value:undefined,r:r?r.value:undefined};WP.addSet(st);msg='Set added.'}
- else if(a==='end'){if(true){WP.endSession(st,Date.now());const fi=WP.followInfo(st,Date.now());if(fi)msg='Saved. Following '+fi.name+': '+fi.label+'.'}}
+ else if(a==='end'){const nS=st.session?st.session.sets.length:0;
+  if(nS===0){if(confirm2('endnone','Nothing is logged in this workout, so there is nothing to save. Close it without saving? Today\'s workout stays due and nothing goes into History.')){WP.discardSession(st);rirSel=null;msg='Workout closed. Nothing was logged, so nothing was saved.';scrollTop=true}}
+  else{WP.endSession(st,Date.now());const fi=WP.followInfo(st,Date.now());if(fi)msg='Saved. Following '+fi.name+': '+fi.label+'.'}}
  else if(a==='skipmissed'){const m=WP.missedList(st,today())[0];WP.skipMissed(st,m,Date.now());msg=WP.dateLabel(m.date)+' workout marked skipped.'}
  else if(a==='bringfwd'){const t=today(),m=WP.missedList(st,t)[0],o=WP.bringOptions(st,t,m);
   if(o.fits){WP.applyBringForward(st,t,m,Date.now());msg=WP.dateLabel(m.date)+' workout moved to today. Later workouts shifted.'}else pending={date:m.date,opts:o}}
@@ -4539,6 +4561,12 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
  else if(a==='askno'){askC=null}
  else if(a==='askyes'){if(askC){const c=askC;askC=null;forceKey=c.key;try{act(c.a,c.el)}finally{forceKey=null}return}}
  else if(a==='askbackup'){st.settings.backupAt=Date.now();dlFile('workout-platform-05-backup.json',new Blob([WP.exportBackup(st,Date.now())],{type:'application/json'}));if(askC)askC.note='Backup file exported. Check your Downloads folder, then tap Confirm to archive.'}
+ else if(a==='skipex'){const p=WP.skipPreview(st);if(!p)throw Error('No active exercise.');
+  const w=p.done>0?('Remove the '+p.remaining+' unperformed set'+(p.remaining===1?'':'s')+' of '+p.name+' for this workout?'):('Skip '+p.name+' for this workout?');
+  if(confirm2('skipex'+st.session.idx+':'+p.done,w+(p.last?' This is the last exercise, so the workout will end and save.':' You go to the next exercise.')+' Sets you did are kept. Your saved plan is not changed.')){
+   WP.skipExercise(st);rirSel=null;
+   if(p.last){const nSets=st.session.sets.length;if(nSets===0){WP.discardSession(st);msg='Skipped '+p.name+'. Nothing was logged, so nothing was saved.'}else{WP.endSession(st,Date.now());const fi=WP.followInfo(st,Date.now());msg='Skipped '+p.name+'. Workout saved.'+(fi?' Following '+fi.name+': '+fi.label+'.':'')}}
+   else msg='Skipped '+p.name+'. Next exercise.';scrollTop=true}}
  else if(a==='skipsets'){const p=WP.skipPreview(st);if(!p||!p.canSkip)throw Error('Log at least one working set of this exercise first.');
   const n=p.remaining,w=n+' unperformed set'+(n===1?'':'s');
   if(confirm2('skipsets'+st.session.idx+':'+n,p.last?('Remove the '+w+' of '+p.name+' and end and save the workout? Sets you did are kept.'):('Remove the '+w+' of '+p.name+' and go to the next exercise? Sets you did are kept. Your saved plan is not changed.'))){

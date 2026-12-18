@@ -1,8 +1,21 @@
 # Workout Platform
 
-Version: 0.5.50 (tester build, no personal data)
+Version: 0.5.51 (tester build, no personal data)
 
-## New in 0.5.50
+## New in 0.5.51
+- Workout screen: the buttons are now Skip this exercise for this workout, All exercises, End workout, in that order, and they show from the first warm-up on. Reset today's workout is no longer on the workout screen. It stays on the saved-workout card after you end a workout.
+  - Skip this exercise: leaves this exercise out of today's workout only. Sets you already logged are kept, the rest are recorded as skipped, and your plan does not change. On the last exercise it ends and saves the workout.
+  - End workout shows even before a set is logged. With nothing logged it asks, then closes without saving anything.
+- Plan editor (exercise card):
+  - Joint-sensitive is removed.
+  - Weight changes is now a label with an i button that opens the explanation.
+  - The rest box says what blank means, for example Blank = 90 sec.
+  - The Timer section is replaced by a Timed set checkbox under the weight changes note. Checking it hides reps and RIR or RPE and shows seconds per set.
+  - Set progression and Sides are together in a Settings box. For left and right exercises the box also has Rest between sides (seconds, blank = no rest). The old Rest between sides checkbox is gone; plans that had it ticked keep resting for the normal rest time until you set a number.
+  - The Warm-up ramp checkbox sits before the Settings box.
+- Plan screen: each exercise is in its own box with a gold border (2 px). While you edit it, the box is 15 percent lighter than the card around it.
+
+## Earlier: 0.5.50
 - Settings > Equipment > Master list: new Add from the machine catalog card. Pick a manufacturer (Life Fitness, Hammer Strength, Cybex, Precor, Matrix Fitness, Technogym, Nautilus, Panatta, Gym80, Body-Solid or Other brand) and a machine. It opens in the add form with the name, exercise and any known specs filled in.
   - Life Fitness has 48 machines with the specs found (Insignia, Axiom, Circuit, Signature cable). Other brands list common selectorized, plate-loaded and cable machines; Precor and Matrix carry the few specs found.
   - Anything the catalog does not know is highlighted. For cable and stack machines you enter the total stack weight and the step between pins as printed on the pins. Leave the lightest weight blank and it becomes one pin.
