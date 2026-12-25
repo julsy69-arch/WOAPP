@@ -1,8 +1,18 @@
 # Workout Platform
 
-Version: 0.5.51 (tester build, no personal data)
+Version: 0.5.52 (tester build, no personal data)
 
-## New in 0.5.51
+## New in 0.5.52
+- Settings > Workout: Smallest weight increment. Choose 0.5, 1, 1.25, 2.5 or 5 lb (kg: 0.25, 0.5, 1, 1.25 or 2.5). It is the step the app uses when it raises or lowers a weight, when the plus and minus buttons step the weight, and when it has to guess what a gym can load. Automatic keeps the old behaviour (5 lb, or 2.5 lb with change plates). At home, the plates you list under Equipment still decide what can be loaded, so add small plates there too. Changing the unit clears the choice.
+- History: each workout header now shows how long it took (for example 52 min or 1 h 05 min) in the Condensed log and in Workouts by date. Workouts with no end time show nothing.
+- History > Body weight and steps (new):
+  - Add a weigh-in with a date and weight. One entry per day; saving a date again changes it. Edit and Remove are in the daily list.
+  - 7 day average: worked out only on Fridays, from the 7 days Saturday to Friday. It does not change on other days. Every Friday is kept as a weekly record (average, change from the week before, number of weigh-ins). If you skip opening the app on a Friday, that Friday is filled in when you next open it.
+  - Graph: daily weights as dots and the Friday averages as a gold line, for 4 weeks, 12 weeks, 26 weeks or all.
+  - Steps: turn on Track daily steps and set a daily step target. Each day keeps the target that was set that day and shows met or not met. Friday records add average steps and days the target was met. For now steps are typed in; the entries have a source field ready for the Google Health sync.
+  - Weights are stored in lb inside and shown in your unit. Backups include all of it.
+
+## Earlier: 0.5.51
 - Workout screen: the buttons are now Skip this exercise for this workout, All exercises, End workout, in that order, and they show from the first warm-up on. Reset today's workout is no longer on the workout screen. It stays on the saved-workout card after you end a workout.
   - Skip this exercise: leaves this exercise out of today's workout only. Sets you already logged are kept, the rest are recorded as skipped, and your plan does not change. On the last exercise it ends and saves the workout.
   - End workout shows even before a set is logged. With nothing logged it asks, then closes without saving anything.
