@@ -1,8 +1,25 @@
 # Workout Platform
 
-Version: 0.5.52 (tester build, no personal data)
+Version: 0.5.55 (tester build, no personal data)
 
-## New in 0.5.52
+## New in 0.5.55
+- History > Body weight and steps > Edit: the window that opens when you tap a day now has a Date box. Change the date to move that entry to another day, which also lets you fill in earlier days that were not recorded. The old date is cleared. If the new date already has an entry, the app asks before replacing it. Future dates are refused.
+- Steps and the step target saved with an entry move with it.
+
+## Earlier: 0.5.54
+- Wrapper: spoken prompts use the phone's own text-to-speech in the Android wrapper. The Android back button steps back through pages and cards until the primary card, then stops (the app does not close).
+- Settings > General: Stay Awake keeps the screen from sleeping or locking while the app is open (i tip explains it).
+- Equipment > gym page: Smallest weight increment for that gym. It applies to every plate-loaded exercise done there, to typed weights and to plate snapping. At the home gym it replaces the plate list for barbell exercises.
+- Add exercise: Sets and Timed fields stay hidden until you choose the type; start-right and rest-between-sides show only for left and right separately; primary muscle boxes appear one at a time; Equipment None reads "None no notes needed" with no note; choosing Other shows a box to type the equipment.
+- Edit exercise: the set progression choice "Use the Settings choice" now reads "Setting Preset".
+- Skipped and moved workouts: when a later day is performed or skipped, earlier incomplete days this week are marked skipped automatically. In Workouts by date, a day whose workout was moved forward shows an arrow.
+- Body weight: one Edit button; with Edit on, tap a day to change or remove it in a pop-up window.
+
+## Earlier: 0.5.53
+- Ready for the Android wrapper (Capacitor). Inside the wrapper, Export backup and every other file export (reports, Excel) are written to the phone's cache and opened in the Android share sheet, so you can save them to Drive or Files. In a normal browser nothing changes: files download as before.
+- No other app changes. The wrapper project (config, setup steps, Capacitor 8) is a separate ZIP.
+
+## Earlier: 0.5.52
 - Settings > Workout: Smallest weight increment. Choose 0.5, 1, 1.25, 2.5 or 5 lb (kg: 0.25, 0.5, 1, 1.25 or 2.5). It is the step the app uses when it raises or lowers a weight, when the plus and minus buttons step the weight, and when it has to guess what a gym can load. Automatic keeps the old behaviour (5 lb, or 2.5 lb with change plates). At home, the plates you list under Equipment still decide what can be loaded, so add small plates there too. Changing the unit clears the choice.
 - History: each workout header now shows how long it took (for example 52 min or 1 h 05 min) in the Condensed log and in Workouts by date. Workouts with no end time show nothing.
 - History > Body weight and steps (new):
