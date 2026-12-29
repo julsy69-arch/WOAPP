@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.56</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.58</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
 .card,.plain{background:#fff;border-radius:14px;padding:14px;margin:12px 0}.warn{background:#fff1c9}label{display:block;margin:10px 0}input,select{font:inherit;width:100%;padding:12px;box-sizing:border-box;margin-top:4px}
 input[type=checkbox]{width:auto}button{font:inherit;padding:12px 16px;margin:6px 4px 6px 0;border-radius:10px;border:1px solid #17304b;background:#fff}button:disabled{opacity:.45}button.big{width:100%;background:#17304b;color:#fff;padding:16px}button.sel{background:#17304b;color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccd}nav button{flex:1;margin:0;border:0;border-radius:0;padding:18px 2px}nav .on{background:#17304b;color:#fff}
@@ -94,7 +94,7 @@ fieldset{border-color:var(--line2)}
 <nav><button data-r="now">Now</button><button data-r="plan">Plan</button><button data-r="history">History</button><button data-r="settings">Settings</button></nav>
 <script>
 (function(g){'use strict';
-const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.56';
+const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.58';
 const TEST_BUILD=false;
 const REST={
  heavy_squat:{label:'Heavy squat',min:180,max:300,def:240},
@@ -1612,7 +1612,22 @@ function addBody(st,o,now){
  b.log.sort((x,y)=>x.d<y.d?-1:(x.d>y.d?1:0));
  refreshBodyWeek(st,d,now);return ne;
 }
-// ---- 0.5.56: edit a saved workout (web app only) ----
+// ---- 0.5.58: lifetime totals ----
+function lifetimeTotals(st){
+ let workouts=0,sets=0,reps=0,weight=0;const u=primary(st);
+ for(const s of (st.history||[])){
+  if(!s||!Array.isArray(s.sets)||!s.sets.length)continue;workouts++;
+  for(const r of s.sets){
+   if(r.kind!=='work')continue;sets++;
+   if(r.timed)continue;
+   const n=Number(r.reps)||0;reps+=n;
+   const w0=Number(r.weight)||0;
+   if(w0>0){const ru=recUnit(st,r),wu=ru===u?w0:convertW(w0,ru,u);weight+=wu*n*(recEa(r)?2:1)}
+  }
+ }
+ return {workouts:workouts,sets:sets,reps:reps,weight:Math.round(weight),unit:u};
+}
+// ---- 0.5.58: edit a saved workout (web app only) ----
 function sessionById(st,id){const s=(st.history||[]).find(x=>x&&x.id===id);if(!s)throw Error('That workout was not found');return s}
 const editKey=r=>r.alt||r.exId;
 const editSetKey=r=>r.alt?r.altId:(r.lk||r.exId);
@@ -2793,7 +2808,7 @@ function backupDue(st,now){
 
   function editedStock(st){return Object.keys(st.exEdit||{}).filter(id=>EXMAP.get(id)&&!EXMAP.get(id).user)}
 
-  return {aliasesOf,addAlias,unlinkAlias,aliasSetCount,applyExEdits,exerciseForm,saveExercise,deleteUserExercise,restoreMuscles,restoreAllMuscles,editedStock,reportExcluded:reportExcluded,userMuscles:userMuscles,parseHistorySheets,applyHistoryImport,parseMasterSheets,masterPlanWeeks,applyMasterPlan,backupDue,exFromName,refreshLast,discardSession,dropStaleEmpty,addPersonal,PERSONAL,purgeTestData,applyRampOverrides,setStyleRamp,resetStyleRamp,MOB_LIB,mobById,mobSpec,mobStart,mobGo,mobTick,mobCancel,mobSideWord,mobilityPlan,mapCoverage,GUIDE,guideUrl,xlsxBuild,exportSheets,crc32,THEME_BG,THEME_BTN,THEME_BG_KEYS,THEME_BTN_KEYS,THEME_LABEL,THEME_SWATCH,themeVars,themeColors,themeVarsFor,themeCssFor,setThemeColors,resetTheme,contrastRatio,mixHex,archivePreview,archiveExercise,archiveList,archiveInfo,archiveRows,deleteArchives,archivedSetsFor,allSetsFor,archiveGone,skipPreview,skipRemaining,skipExercise,sideRestSecs,incChoices,minIncOf,setLocMinInc,locMinInc,autoSkipEarlier,bodyOf,fridayOf,addBody,moveBody,delBody,sessionById,editStart,editGroups,editAddSet,editDelSet,editDelExercise,editReplace,editDateClash,editCheck,editCommit,syncBody,bodyDaily,bodyWeeks,durText,addPreloaded,PRELOAD,timeSplit,isUni,approveImportTo,defaultImportDest,multiWeek,storedList:list,saveStored,storeDay,renameStored,deleteStored,placeStored,addTestStored,pdfProbe,planList:plans,planKind,weekSummary,savePlan,addWeek,copyLastWeek,removeLastWeek,replaceWeek,renamePlan,deletePlan,applyPlanWeek,startFollow,stopFollow,followInfo,syncFollow,advanceFollow,createWorkout,renameWorkout,saveNewWorkout,deleteWorkout,otherWorkouts,makeProgram,MAX_PROGRAM_WEEKS};
+  return {aliasesOf,addAlias,unlinkAlias,aliasSetCount,applyExEdits,exerciseForm,saveExercise,deleteUserExercise,restoreMuscles,restoreAllMuscles,editedStock,reportExcluded:reportExcluded,userMuscles:userMuscles,parseHistorySheets,applyHistoryImport,parseMasterSheets,masterPlanWeeks,applyMasterPlan,backupDue,exFromName,refreshLast,discardSession,dropStaleEmpty,addPersonal,PERSONAL,purgeTestData,applyRampOverrides,setStyleRamp,resetStyleRamp,MOB_LIB,mobById,mobSpec,mobStart,mobGo,mobTick,mobCancel,mobSideWord,mobilityPlan,mapCoverage,GUIDE,guideUrl,xlsxBuild,exportSheets,crc32,THEME_BG,THEME_BTN,THEME_BG_KEYS,THEME_BTN_KEYS,THEME_LABEL,THEME_SWATCH,themeVars,themeColors,themeVarsFor,themeCssFor,setThemeColors,resetTheme,contrastRatio,mixHex,archivePreview,archiveExercise,archiveList,archiveInfo,archiveRows,deleteArchives,archivedSetsFor,allSetsFor,archiveGone,skipPreview,skipRemaining,skipExercise,sideRestSecs,incChoices,minIncOf,setLocMinInc,locMinInc,autoSkipEarlier,bodyOf,fridayOf,addBody,moveBody,delBody,lifetimeTotals,sessionById,editStart,editGroups,editAddSet,editDelSet,editDelExercise,editReplace,editDateClash,editCheck,editCommit,syncBody,bodyDaily,bodyWeeks,durText,addPreloaded,PRELOAD,timeSplit,isUni,approveImportTo,defaultImportDest,multiWeek,storedList:list,saveStored,storeDay,renameStored,deleteStored,placeStored,addTestStored,pdfProbe,planList:plans,planKind,weekSummary,savePlan,addWeek,copyLastWeek,removeLastWeek,replaceWeek,renamePlan,deletePlan,applyPlanWeek,startFollow,stopFollow,followInfo,syncFollow,advanceFollow,createWorkout,renameWorkout,saveNewWorkout,deleteWorkout,otherWorkouts,makeProgram,MAX_PROGRAM_WEEKS};
 })();
 
 
@@ -3372,6 +3387,24 @@ function load(){
  st=WP.newState();preloadNow();
 }
 function preloadNow(){let ch=0;try{WP.applyExEdits(st)}catch(e){}try{if(WP.addPreloaded(st).added)ch=1}catch(e){msg='Could not add the preloaded plans: '+(e&&e.message||e)}try{const r=WP.addPersonal(st);if(r.done)ch=1;if(r.errors&&r.errors.length)msg='Your data loaded only in part. Step that failed: '+r.errors.join(' | ')}catch(e){msg='Could not load your data: '+(e&&e.message||e)}try{if(WP.purgeTestData(st).changed)ch=1}catch(e){}try{WP.applyRampOverrides(st)}catch(e){}if(ch)save()}
+window.PPApp={
+ version:()=>WP.VERSION,
+ unit:()=>st.settings.unit,
+ bodyRows:()=>WP.bodyOf(st).log.map(e=>({d:e.d,kg:e.w>0?Math.round(e.w*0.45359237*100)/100:null,steps:Number.isInteger(e.steps)?e.steps:null,src:e.src||'manual'})),
+ bodySync:list=>{let n=0;const u=st.settings.unit;
+  (list||[]).forEach(x=>{const o={date:x.d,src:'sync'};
+   if(x.kg>0)o.weight=u==='kg'?Math.round(x.kg*100)/100:Math.round(x.kg/0.45359237*100)/100;
+   if(Number.isInteger(x.steps)&&x.steps>0)o.steps=x.steps;
+   if(o.weight===undefined&&o.steps===undefined)return;
+   try{WP.addBody(st,o,Date.now());n++}catch(e){}});
+  if(n){save();render()}return n},
+ sessions:()=>(st.history||[]).map(s=>({id:s.id,date:s.date||'',startedAt:s.startedAt,endedAt:s.endedAt||null,title:s.title||''}))
+};
+function backupName(){
+ const d=new Date(),p=n=>String(n).padStart(2,'0'),k=p(d.getMonth()+1)+p(d.getDate())+d.getFullYear();
+ const q=st.settings.backupSeq;let n=0;if(q&&q.d===k)n=(Number(q.n)||0)+1;
+ st.settings.backupSeq={d:k,n:n};return 'PLifts_'+k+(n?'_'+n:'')+'.json';
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){storageOk=false;msg='Browser storage unavailable. Export a backup.'}}
 // ---- spoken prompts (the phone's own voice; no internet needed) ----
 function voiceList(){try{return (window.speechSynthesis&&speechSynthesis.getVoices&&speechSynthesis.getVoices()||[]).filter(v=>/^en/i.test(v.lang))}catch(e){return []}}
@@ -3877,7 +3910,7 @@ function reportCards(pf){
 function histBar(label){return `<div class="stickybar"><button data-a="hview" data-v="menu">&larr; History</button><span class="small">${esc(label)}</span></div>`}
 function historyMenu(){
  const n=st.history.length,r=WP.reportDates(st).length;
- return `<div class="card"><h2>History</h2><p class="small">${n} saved workout${n===1?'':'s'}.</p></div><div class="card"><h3>Workout log</h3><button class="big" data-a="hview" data-v="cond">Condensed log</button><button class="big" data-a="hview" data-v="date">Workouts by date</button><button class="big" data-a="hview" data-v="ex">Workouts by exercise</button><button class="big" data-a="hview" data-v="arch">Archived exercise history</button></div><div class="card"><h3>Body</h3><p class="small">Weight list, 7 day average, graph and daily steps.</p><button class="big" data-a="hview" data-v="body">Body weight and steps</button></div><div class="card"><h3>Update your data</h3><p class="small">Bring in new workouts from your Workout History workbook.</p><button class="big" data-a="hview" data-v="himp">Import history from Excel</button></div><div class="card"><h3>Reports</h3><p class="small">An anatomical report is built from a saved workout, only when you ask. ${r} workout${r===1?'':'s'} can be checked.</p><button class="big" data-a="hview" data-v="rep">Open reports</button></div>${st.settings.clubPage?'<div class="card"><h3>Status</h3><button class="big" data-a="hview" data-v="club">1000 lb Club</button></div>':''}`}
+ return `<div class="card"><h2>History</h2><p class="small">${n} saved workout${n===1?'':'s'}.</p></div><div class="card"><h3>Workout log</h3><button class="big" data-a="hview" data-v="cond">Condensed log</button><button class="big" data-a="hview" data-v="date">Workouts by date</button><button class="big" data-a="hview" data-v="ex">Workouts by exercise</button><button class="big" data-a="hview" data-v="arch">Archived exercise history</button></div><div class="card"><h3>Body</h3><p class="small">Weight list, 7 day average, graph and daily steps.</p><button class="big" data-a="hview" data-v="body">Body weight and steps</button></div><div class="card"><h3>Lifetime</h3><p class="small">Workouts completed, total weight, sets and reps since you started.</p><button class="big" data-a="hview" data-v="life">Lifetime totals</button></div><div class="card"><h3>Reports</h3><p class="small">An anatomical report is built from a saved workout, only when you ask. ${r} workout${r===1?'':'s'} can be checked.</p><button class="big" data-a="hview" data-v="rep">Open reports</button></div>${st.settings.clubPage?'<div class="card"><h3>Status</h3><button class="big" data-a="hview" data-v="club">1000 lb Club</button></div>':''}`}
 function repTools(){return WP.TEST_BUILD?`<div class="card"><h3>Report tools</h3><button data-a="repsub" data-s="test">Test workout days</button></div>`:''}
 function repBack(label){return `<div class="stickybar"><button data-a="repsub" data-s="">&larr; Reports</button><span class="small">${esc(label)}</span></div>`}
 function loadCard(){const n=(st.stored||[]).length,np=(st.storedPlans||[]).length;
@@ -4182,7 +4215,7 @@ async function readSheetFiles(files){
    if(/\.(gsheet|gdoc|gslides)$/.test(lower)){info.error='This is a Google Drive shortcut, not the sheet itself. Open the sheet in Google Sheets, choose File > Download > Microsoft Excel (.xlsx), then choose the downloaded file.';continue}
    if(/\.xls$/.test(lower)){info.error='Old .xls files cannot be read. In Excel use Save As and choose Excel Workbook (.xlsx) or CSV.';continue}
    if(/\.(csv|tsv|txt)$/.test(lower)){sheets=[{name:String(f.name).replace(/\.\w+$/,''),grid:csvToGrid(await f.text())}]}
-   else{sheets=await xlsxToSheets(await f.arrayBuffer(),{dates:true});sheets.forEach(s=>{s.grid=s.grid.map(r=>(r||[]).map(c=>(typeof c==='string'&&c.charCodeAt(0)===1)?(dateRangeText(c)||c.replace(/^\u0001date:/,'')):c))})}
+   else{const buf=await f.arrayBuffer(),zb=new Uint8Array(buf);if(!/\.xlsx$/.test(lower)&&!(zb[0]===0x50&&zb[1]===0x4B)){sheets=[{name:String(f.name||'Sheet').replace(/\.\w+$/,''),grid:csvToGrid(await f.text())}]}else{sheets=await xlsxToSheets(buf,{dates:true})}sheets.forEach(s=>{s.grid=s.grid.map(r=>(r||[]).map(c=>(typeof c==='string'&&c.charCodeAt(0)===1)?(dateRangeText(c)||c.replace(/^\u0001date:/,'')):c))})}
    const d=sheetsToDraft(sheets,f.name);
    if(!d.workouts.length){info.error='No workout table was found. The sheet needs a header row with Exercise and Sets and/or Reps columns (or one row per exercise: name, sets, reps).';continue}
    info.ok=true;info.workouts=d.workouts.length;info.notes=d.doc_flags;
@@ -4197,7 +4230,7 @@ async function readWorkbookSheets(f){
  if(/\.(gsheet|gdoc|gslides)$/.test(lower))throw Error('This is a Google Drive shortcut, not the sheet itself. Open the sheet in Google Sheets, choose File > Download > Microsoft Excel (.xlsx), then choose the downloaded file.');
  if(/\.xls$/.test(lower))throw Error('Old .xls files cannot be read. In Excel use Save As and choose Excel Workbook (.xlsx) or CSV.');
  if(/\.(csv|tsv|txt)$/.test(lower))return [{name:String(f.name).replace(/\.\w+$/,''),grid:csvToGrid(await f.text())}];
- return await xlsxToSheets(await f.arrayBuffer());
+ {const buf=await f.arrayBuffer(),zb=new Uint8Array(buf);if(!/\.xlsx$/.test(lower)&&!(zb[0]===0x50&&zb[1]===0x4B))return [{name:String(f.name||'Sheet').replace(/\.\w+$/,''),grid:csvToGrid(await f.text())}];return await xlsxToSheets(buf)}
 }
 // ---- 0.5.19 sheets end ----
 const PDF_STYLE_WORDS=[['hypertrophy',/hypertrophy|muscle[- ]building|muscle gain|build muscle/i],['bodybuilding',/bodybuilding/i],['powerbuilding',/powerbuilding/i],['powerlifting',/powerlifting/i],['strength',/\bstrength\b/i],['endurance',/\bendurance\b/i],['weightloss',/weight loss|fat loss|lose weight/i]];
@@ -4283,7 +4316,7 @@ async function readPdfFiles(files){
  return out;
 }
 function xlsBlock(){
- let h=`<div class="card"><h3>Read an Excel or CSV sheet</h3><p class="small">Choose one or more .xlsx or .csv files. The app reads them on your device (nothing is uploaded) and fills the draft box above. Each sheet needs a header row with Exercise and Sets and/or Reps columns, or one row per exercise (name, sets, reps). A Day or Workout column, or a title row such as "Day 1 - Push", splits a sheet into several workouts. Old .xls files must be saved as .xlsx or CSV first. After you review the rows, the default destination is Stored workouts.</p><label>Excel or CSV files<input type="file" id="xlsfile" accept=".xlsx,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" multiple></label>`;
+ let h=`<div class="card"><h3>Read an Excel or CSV sheet</h3><p class="small">Choose one or more .xlsx or .csv files. The app reads them on your device (nothing is uploaded) and fills the draft box above. Each sheet needs a header row with Exercise and Sets and/or Reps columns, or one row per exercise (name, sets, reps). A Day or Workout column, or a title row such as "Day 1 - Push", splits a sheet into several workouts. Old .xls files must be saved as .xlsx or CSV first. After you review the rows, the default destination is Stored workouts.</p><label>Excel or CSV files<input type="file" id="xlsfile" accept=".xlsx,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/vnd.google-apps.spreadsheet" multiple></label>`;
  if(xlsInfo){
   if(xlsInfo.busy)h+='<p><b>Reading...</b></p>';
   else if(xlsInfo.error)h+=`<p class="warnnote">${esc(xlsInfo.error)}</p>`;
@@ -4404,7 +4437,7 @@ function viewCondensed(){
  day.forEach(w=>{h+=cndCards(w)});
  return h}
 function viewHistImport(){
- let h=histBar('Import history')+`<div class="card"><h2>Import history from Excel</h2><p class="small">Choose your Workout History workbook, or a history export made by this app. Days that are already in the app are skipped, so nothing is duplicated. Nothing changes until you tap Import.</p><label>Excel or CSV file<input type="file" id="histfile" accept=".xlsx,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label></div>`;
+ let h=histBar('Import history')+`<div class="card"><h2>Import history from Excel</h2><p class="small">Choose your Workout History workbook, or a history export made by this app. Days that are already in the app are skipped, so nothing is duplicated. Nothing changes until you tap Import.</p><label>Excel or CSV file<input type="file" id="histfile" accept=".xlsx,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/vnd.google-apps.spreadsheet"></label></div>`;
  if(!hImp)return h;
  if(hImp.busy)return h+'<div class="card"><b>Reading...</b></div>';
  if(hImp.error)return h+`<div class="card"><p class="warnnote">${esc(hImp.error)}</p></div>`;
@@ -4426,7 +4459,7 @@ function viewHistImport(){
  h+=`<button class="big" data-a="himpgo" ${chosen.length&&!pend?'':'disabled'}>Import ${chosen.length} day${chosen.length===1?'':'s'}</button>${pend?'<p class="small">Choose an exercise for each name above first.</p>':''}`;
  return h}
 function viewMasterImport(){
- let h=`<div class="card"><h2>Update plan from your master workbook</h2><p class="small">Choose the Combined Workout Master (Excel). The app rebuilds <b>My 12-week plan (Combined Master)</b> from today to the last week in the file and follows it from today. Days before today, and days that already have a saved workout, are left out. Your logged workouts are not changed.</p><label>Excel file<input type="file" id="mstfile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label></div>`;
+ let h=`<div class="card"><h2>Update plan from your master workbook</h2><p class="small">Choose the Combined Workout Master (Excel). The app rebuilds <b>My 12-week plan (Combined Master)</b> from today to the last week in the file and follows it from today. Days before today, and days that already have a saved workout, are left out. Your logged workouts are not changed.</p><label>Excel file<input type="file" id="mstfile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.google-apps.spreadsheet"></label></div>`;
  if(!mImp)return h;
  if(mImp.busy)return h+'<div class="card"><b>Reading...</b></div>';
  if(mImp.error)return h+`<div class="card"><p class="warnnote">${esc(mImp.error)}</p></div>`;
@@ -4458,12 +4491,12 @@ function viewClub(){
  h+='</div>';
  c.lifts.forEach(l=>{h+=`<div class="card"><div class="x1">${esc(l.name)}</div>${l.e1rm!=null?`<p style="font-size:26px;font-weight:700;margin:4px 0">${esc(l.e1rm)} lb${u==='kg'?' <span class="small">('+toU(l.e1rm)+' kg)</span>':''}</p><p class="small">From ${esc(l.w)} lb × ${esc(l.reps)} on ${esc(WP.dateLabel(l.date))}</p>`:'<p class="small">No logged sets yet.</p>'}</div>`});
   return h}
-let bwRange=12,bwShow=20,bwEdit=null,bwMode=false,bwModal=null,bwDraft=null;
+let bwRange=12,bwShow=20,bwDays=30,bwEdit=null,bwMode=false,bwModal=null,bwDraft=null;
 function minIncHtml(){
  const u=st.settings.unit,cur=WP.minIncOf(st,u),auto=u==='kg'?'2.5 kg, or 1 kg with change plates':'5 lb, or 2.5 lb with change plates';
  return `<label>Smallest weight increment ${infoBtn('mininc')}<select id="mininc"><option value="0" ${cur?'':'selected'}>Automatic (${auto})</option>${WP.incChoices(u).map(v=>`<option value="${v}" ${cur===v?'selected':''}>${v} ${u}</option>`).join('')}</select></label>`}
 function bwModalHtml(){
- if(!bwModal||route!=='history'||hview!=='body')return '';
+ if(!bwModal||route!=='history'||(hview!=='body'&&hview!=='bwfull'))return '';
  const b=WP.bodyOf(st),u=st.settings.unit,x=WP.bodyDaily(st).find(r=>r.d===bwModal);if(!x)return '';
  const dr=bwDraft||{date:x.d,weight:x.w!=null?x.w:'',steps:x.steps!=null?x.steps:''};
  return `<div class="modal"><div class="modalbox"><h3>${esc(WP.dateLabel(x.d))}</h3><label>Date<input type="date" id="bwmd" value="${esc(dr.date)}" max="${esc(today())}"></label><label>Weight (${esc(u)})<input type="number" id="bwmw" inputmode="decimal" step="any" value="${esc(dr.weight)}"></label>${b.stepsOn?`<label>Steps<input type="number" id="bwms" inputmode="numeric" value="${esc(dr.steps)}"></label>`:''}<button class="big" data-a="bwmsave">Save changes</button><button class="big" data-a="bwmdel">Remove this day</button><button class="big" data-a="bwmcancel">Cancel</button></div></div>`}
@@ -4491,15 +4524,26 @@ function viewBody(){
  h+=`<div class="card"><h3>${ed?'Edit '+esc(WP.dateLabel(ed.d)):'Add a weigh-in'}</h3><label>Date<input type="date" id="bwdate" value="${esc(fdate)}" max="${esc(t)}"></label><label>Weight (${esc(u)})<input type="number" id="bwweight" inputmode="decimal" step="any" value="${ed&&ed.w!=null?esc(ed.w):''}" placeholder="for example ${u==='kg'?'82.5':'182.5'}"></label>${b.stepsOn?`<label>Steps<input type="number" id="bwsteps" inputmode="numeric" value="${ed&&ed.steps!=null?esc(ed.steps):''}" placeholder="${b.stepTarget?'target '+b.stepTarget:'steps for the day'}"></label>`:''}<button class="big" data-a="bwadd">${ed?'Save changes':'Save'}</button>${ed?'<button data-a="bwcancel">Cancel</button>':''}<p class="small">One entry per day. Saving a date that already has an entry changes it.</p></div>`;
  h+=`<div class="card"><h3>Graph</h3><div>${[[4,'4 weeks'],[12,'12 weeks'],[26,'26 weeks'],[0,'All']].map(r=>`<button data-a="bwrange" data-n="${r[0]}" class="${bwRange===r[0]?'sel':''}">${r[1]}</button>`).join('')}</div>${bwGraph()}</div>`;
  if(weeks.length)h+=`<div class="card"><h3>Weekly records</h3><table><tr><th>Friday</th>${weeks.some(w=>w.avgU!=null)?`<th>Average</th><th>Change</th><th>Days</th>`:''}${b.stepsOn?'<th>Steps/day</th><th>Target met</th>':''}</tr>${weeks.map(w=>`<tr><td>${esc(WP.dateLabel(w.fri))}</td>${weeks.some(x=>x.avgU!=null)?`<td>${w.avgU!=null?esc(w.avgU)+' '+esc(u):''}</td><td>${w.change!=null?(w.change>0?'+':'')+esc(w.change):''}</td><td>${w.n||''}</td>`:''}${b.stepsOn?`<td>${w.steps!=null?esc(w.steps):''}</td><td>${w.tracked?esc(w.met)+' of '+esc(w.tracked):''}</td>`:''}</tr>`).join('')}</table></div>`;
- h+=`<div class="card"><h3>Daily list</h3>${daily.length?`<button data-a="bwmode" class="${bwMode?'sel':''}">${bwMode?'Done editing':'Edit'}</button>${bwMode?'<p class="small">Tap a day to change it or remove it.</p>':''}<table><tr><th>Date</th><th>Weight (${esc(u)})</th>${b.stepsOn?'<th>Steps</th><th>Target</th>':''}</tr>${daily.slice(0,bwShow).map(x=>`<tr><td>${bwMode?`<button data-a="bwpick" data-d="${esc(x.d)}">${esc(WP.dateLabel(x.d))}</button>`:esc(WP.dateLabel(x.d))}${x.src==='sync'?' <span class="small">(synced)</span>':''}</td><td>${x.w!=null?esc(x.w):''}</td>${b.stepsOn?`<td>${x.steps!=null?esc(x.steps):''}</td><td>${x.met===null?'':(x.met?'met':'not met')}</td>`:''}</tr>`).join('')}</table>${daily.length>bwShow?`<button data-a="bwmore">Show 30 more</button>`:''}`:'<p>No entries yet.</p>'}</div>`;
+ const cut=WP.addDays(t,-bwDays),recent=daily.filter(x=>x.d>cut);
+ h+=`<div class="card"><h3>Daily list</h3><div>${[[7,'7 days'],[14,'14 days'],[30,'30 days']].map(r=>`<button data-a="bwdays" data-n="${r[0]}" class="${bwDays===r[0]?'sel':''}">${r[1]}</button>`).join('')}</div>${daily.length?bwListHtml(recent,b,u,'Nothing recorded in the last '+bwDays+' days.')+`<button class="big" data-a="hview" data-v="bwfull">Open the full list (${daily.length} day${daily.length===1?'':'s'})</button>`:'<p>No entries yet.</p>'}</div>`;
  h+=`<div class="card"><h3>Steps</h3><label><input type="checkbox" id="bwstepson" ${b.stepsOn?'checked':''}> Track daily steps</label><label>Daily step target (blank = none)<input type="number" id="bwtarget" inputmode="numeric" value="${b.stepTarget||''}" placeholder="for example 8000"></label><button data-a="bwsteps">Save steps settings</button><p class="small">Each step entry keeps the target that was set that day, so changing the target later does not change old results. For now you type steps in. When syncing with Google Health starts, steps and the target will come in here by themselves.</p></div>`;
  return h}
+function bwListHtml(list,b,u,emptyMsg){
+ return `<button data-a="bwmode" class="${bwMode?'sel':''}">${bwMode?'Done editing':'Edit'}</button>${bwMode?'<p class="small">Tap a day to change it or remove it.</p>':''}${list.length?`<table><tr><th>Date</th><th>Weight (${esc(u)})</th>${b.stepsOn?'<th>Steps</th><th>Target</th>':''}</tr>${list.map(x=>`<tr><td>${bwMode?`<button data-a="bwpick" data-d="${esc(x.d)}">${esc(WP.dateLabel(x.d))}</button>`:esc(WP.dateLabel(x.d))}${x.src==='sync'?' <span class="small">(synced)</span>':''}</td><td>${x.w!=null?esc(x.w):''}</td>${b.stepsOn?`<td>${x.steps!=null?esc(x.steps):''}</td><td>${x.met===null?'':(x.met?'met':'not met')}</td>`:''}</tr>`).join('')}</table>`:'<p>'+esc(emptyMsg)+'</p>'}`}
+function viewBodyFull(){
+ const b=WP.bodyOf(st),u=st.settings.unit,daily=WP.bodyDaily(st);
+ return `<div class="stickybar"><button data-a="hview" data-v="body">&larr; Body weight and steps</button><span class="small">Full daily list</span></div><div class="card"><h3>Full daily list</h3><p class="small">${daily.length} day${daily.length===1?'':'s'}, newest first.</p>${daily.length?bwListHtml(daily,b,u,''):'<p>No entries yet.</p>'}</div>`}
+function viewLife(){
+ const t=WP.lifetimeTotals(st),f=n=>Number(n).toLocaleString('en-US'),big=(label,val,unit)=>`<div class="card"><div class="x2">${esc(label)}</div><p style="font-size:30px;font-weight:700;margin:4px 0" data-life="${esc(label)}">${esc(val)}${unit?' <span class="small">'+esc(unit)+'</span>':''}</p></div>`;
+ return histBar('Lifetime totals')+big('Workouts completed',f(t.workouts))+big('Total weight lifted',f(t.weight),t.unit)+big('Lifetime sets',f(t.sets))+big('Lifetime reps',f(t.reps))+`<div class="card"><p class="small">Counts every saved workout, including imported history. Sets and reps are working sets only (warm-ups are left out; a timed set counts as a set with no reps). Total weight is weight x reps added up over working sets, in ${esc(t.unit)}; dumbbell and other per-hand exercises count both hands. It updates when you edit past workouts.</p></div>`}
 function viewHistory(){
  if(hview==='menu')return historyMenu();
+ if(hview==='life')return viewLife();
  if(hview==='cond')return viewCondensed();
  if(hview==='himp')return viewHistImport();
  if(hview==='club')return viewClub();
  if(hview==='body')return viewBody();
+ if(hview==='bwfull')return viewBodyFull();
  if(hview==='arch')return histBar('Archived exercise history')+viewArchive();
  if(hview==='rep')return histBar('Reports')+viewReports();
  let h=histBar(hview==='ex'?'Workouts by exercise':'Workouts by date');
@@ -4583,7 +4627,7 @@ ${busy?'<p class="small"><b>Finish or end the workout to change the unit.</b></p
 <label><input type="checkbox" id="voiceon" ${st.settings.voicePrompt!==false?'checked':''}> Spoken prompts</label>${infoBtn('voice')}
 <label><input type="checkbox" id="stayawake" ${st.settings.stayAwake===true?'checked':''}> Stay Awake</label>${infoBtn('awake')}
 <button class="big" data-a="setsub" data-s="voice">Voice settings</button>
-<button class="big" data-a="setsub" data-s="backup">Backup, restore and export</button></div>
+<button class="big" data-a="setsub" data-s="backup">Backup, restore, import and export</button></div>
 <div class="card"><h2>Exercises</h2><p class="small">Add your own exercises, edit stock ones, and manage other names for an exercise.</p><button class="big" data-a="setsub" data-s="exercises">Add and edit exercises</button></div>
 <div class="card"><h2>Workout</h2>
 <label><input type="checkbox" id="mobon" ${st.settings.mobilitySuggest!==false?'checked':''}> Suggest warm-up and stretches for each day's workout</label>${infoBtn('mob')}<label><input type="checkbox" id="clubon" ${st.settings.clubPage?'checked':''}> Show the 1000 lb Club status page (under History)</label><label><input type="checkbox" id="autoinc" ${st.settings.autoInc!==false?'checked':''}> Automatically suggest weight increase</label>${infoBtn('autoinc')}${minIncHtml()}<label>Effort rating when I log a set ${infoBtn('rir')}<select id="rirmode"><option value="rir" ${WP.rirModeOf(st)==='rir'?'selected':''}>RIR (reps in reserve)</option><option value="rpe" ${WP.rirModeOf(st)==='rpe'?'selected':''}>RPE (rate of perceived exertion)</option><option value="none" ${WP.rirModeOf(st)==='none'?'selected':''}>None (do not ask)</option></select></label>${setProgHtml()}${rpeTableHtml()}${mobLibraryHtml()}</div>
@@ -4595,8 +4639,9 @@ voice:`<div class="card"><h2>Voice settings</h2>
 <label>Voice<select id="voicename"><option value="">Best available (automatic)</option>${voiceList().map(v=>`<option value="${esc(v.name)}" ${st.settings.voiceName===v.name?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></label>
 <label>Speed<select id="voicerate">${[['0.85','Slower'],['0.95','Natural (default)'],['1.05','Faster']].map(o=>`<option value="${o[0]}" ${String(st.settings.voiceRate||0.95)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
 <button class="big" data-a="voicetest">Test voice</button></div>`,
-backup:`<div class="card"><h2>Backup, restore and export ${infoBtn('backup')}</h2><button class="big" data-a="export">Export backup</button><label>Restore backup<input id="file" type="file" accept=".json"></label>
+backup:`<div class="card"><h2>Backup, restore, import and export ${infoBtn('backup')}</h2><button class="big" data-a="export">Export backup</button><label>Restore backup<input id="file" type="file" accept=".json"></label>
 <button class="big" data-a="exportxlsx">Export to Excel (.xlsx)</button>${infoBtn('xlsx')}
+<button class="big" data-a="gohimp">Import history from Excel</button><p class="small">Brings in workouts from your Workout History workbook or a history export. Days already in the app are skipped. Imported workouts are saved in the backup file like any other workout.</p>
 <label><input type="checkbox" id="bkremind" ${st.settings.backupRemind!==false?'checked':''}> Remind me to back up</label>
 <label>Days before a reminder<input id="bkdays" type="number" inputmode="numeric" min="1" max="60" value="${esc(st.settings.backupDays||7)}"></label>
 <p>Storage: ${storageOk?'browser storage working':'<b>unavailable</b>'}. Build ${WP.VERSION}.</p></div>
@@ -4905,7 +4950,7 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
  else if(a==='infokeep'||a==='askkeep'){}
  else if(a==='askno'){askC=null}
  else if(a==='askyes'){if(askC){const c=askC;askC=null;forceKey=c.key;try{act(c.a,c.el)}finally{forceKey=null}return}}
- else if(a==='askbackup'){st.settings.backupAt=Date.now();dlFile('workout-platform-05-backup.json',new Blob([WP.exportBackup(st,Date.now())],{type:'application/json'}));if(askC)askC.note='Backup file exported. Check your Downloads folder, then tap Confirm to archive.'}
+ else if(a==='askbackup'){st.settings.backupAt=Date.now();dlFile(backupName(),new Blob([WP.exportBackup(st,Date.now())],{type:'application/json'}));if(askC)askC.note='Backup file exported. Check your Downloads folder, then tap Confirm to archive.'}
  else if(a==='bwadd'){const o={date:$('#bwdate').value,weight:$('#bwweight').value,steps:$('#bwsteps')?$('#bwsteps').value:''};const e=WP.addBody(st,o,Date.now());bwEdit=null;msg='Saved '+WP.dateLabel(e.d)+'.';scrollTop=true}
   else if(a==='bwedit'){bwEdit=el.dataset.d;scrollTop=true}
   else if(a==='bwmode'){bwMode=!bwMode;bwModal=null}
@@ -4919,7 +4964,7 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
   else if(a==='bwcancel'){bwEdit=null}
   else if(a==='bwdel'){const d=el.dataset.d;if(confirm2('bwdel'+d,'Remove the '+WP.dateLabel(d)+' entry? Weekly averages that include it are recalculated.')){WP.delBody(st,d,Date.now());bwEdit=null;msg='Removed.'}}
   else if(a==='bwrange'){bwRange=Number(el.dataset.n)||0}
-  else if(a==='bwmore'){bwShow+=30}
+  else if(a==='bwdays'){bwDays=[7,14,30].includes(Number(el.dataset.n))?Number(el.dataset.n):30}
   else if(a==='bwsteps'){const b=WP.bodyOf(st),on=$('#bwstepson').checked,tv=$('#bwtarget').value;const n=tv===''?0:Number(tv);if(!Number.isInteger(n)||n<0||n>200000)throw Error('The step target must be a whole number from 0 to 200000, or blank');b.stepsOn=on;b.stepTarget=n;msg='Saved.'}
   else if(a==='skipex'){const p=WP.skipPreview(st);if(!p)throw Error('No active exercise.');
   const w=p.done>0?('Remove the '+p.remaining+' unperformed set'+(p.remaining===1?'':'s')+' of '+p.name+' for this workout?'):('Skip '+p.name+' for this workout?');
@@ -5036,6 +5081,7 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
   else if(a==='mstapply'){if(confirm2('mstapply','This replaces My 12-week plan (Combined Master) and follows it from today. Your logged workouts are not changed.')){const r=WP.applyMasterPlan(st,mImp.parsed,mImp.maps,Date.now());msg='Plan updated: '+r.days+' workout days over '+r.weeks+' weeks, '+WP.dateLabel(r.first)+' to '+WP.dateLabel(r.last)+'. You now follow it from today.'+(r.created?' '+r.created+' new exercise'+(r.created===1?'':'s')+' added; set equipment and muscles in Settings > Exercises.':'')+(r.linked?' '+r.linked+' name'+(r.linked===1?'':'s')+' remembered.':'');mImp=null;planSub=null}}
   else if(a==='backupignore'){const off=$('#bkoff')&&$('#bkoff').checked;if(off){st.settings.backupRemind=false;msg='Backup reminders are off. Turn them back on in Settings > Backup, restore and export.'}else{st.settings.backupSnooze=Date.now()+(Number(st.settings.backupDays)||7)*86400000;msg='Ignored until the next reminder period.'}}
   else if(a==='backuplater'){st.settings.backupSnooze=Date.now()+86400000;msg='OK. I will remind you tomorrow.'}
+  else if(a==='gohimp'){if(st.session)throw Error('Finish your current workout first.');route='history';hview='himp';setSub=null;hedit=null;hdate=null;hex=null;hImp=null;scrollTop=true}
   else if(a==='hview'){hedit=null;hview=el.dataset.v;cndSel=null;if(el.dataset.v==='cond')cndDate=null;hdate=null;hdateD=null;repDate=null;hex=null;archEx=null;archId=null;archSel=false;archPick={};repSub=null;scrollTop=true}
   else if(a==='repsub'){repSub=el.dataset.s||null;scrollTop=true}
   else if(a==='setsub'){setSub=el.dataset.s||null;scrollTop=true}
@@ -5096,7 +5142,7 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
  else if(a==='canceledit'){editGearId=null;addOpen=false;equipDraft={}}
  else if(a==='edititem'){const it=st.gear.items[el.dataset.id];if(it){editGearId=it.id;addOpen=false;equipDraft=Object.assign({},it,{unit:it.unit||'',lifts:(it.lifts||[]).slice(),locs:WP.itemLocations(st,it.id)});msg='Editing '+it.name+'. Change it in the form at the top of the page, then tap Save changes.';scrollTop=true}}
  else if(a==='delitem'){const it=st.gear.items[el.dataset.id];if(it){const g=gymNames(it.id);if(confirm2('delitem'+it.id,'Delete '+it.name+' from the master list'+(g.length?' and from '+g.join(', '):'')+'?')){WP.deleteGearItem(st,it.id);if(editGearId===it.id){editGearId=null;equipDraft={}}msg='Deleted '+it.name+'.'}}}
- else if(a==='export'){st.settings.backupAt=Date.now();const b=new Blob([WP.exportBackup(st,Date.now())],{type:'application/json'});dlFile('workout-platform-05-backup.json',b);msg='Backup exported.'}
+ else if(a==='export'){st.settings.backupAt=Date.now();const b=new Blob([WP.exportBackup(st,Date.now())],{type:'application/json'});dlFile(backupName(),b);msg='Backup exported.'}
  }catch(e){msg=e.message;restore=null}
  save();if(defer)setTimeout(render,350);else render()}
 var lastAuto=0,downT=0;
@@ -5186,7 +5232,7 @@ function backStep(){
  else if(allexOpen){allexOpen=false}
  else if(route==='settings'&&setSub){setSub=null}
  else if(route==='plan'&&planSub){planSub=null;planPos=null;editing={}}
- else if(route==='history'&&(repSub||hview!=='menu')){if(repSub)repSub=null;else{hview='menu';hdate=null;hex=null;bwMode=false}}
+ else if(route==='history'&&(repSub||hview!=='menu')){if(repSub)repSub=null;else if(hview==='bwfull'){hview='body'}else{hview='menu';hdate=null;hex=null;bwMode=false}}
  else if(route==='equip'){if(editGearId||addOpen){editGearId=null;addOpen=false}else if(eqSec){eqSec=null}else{route='settings'}}
  else if(route!=='now'){route='now'}
  else return false;

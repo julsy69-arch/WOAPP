@@ -1,8 +1,20 @@
 # Workout Platform
 
-Version: 0.5.56 (tester build, no personal data)
+Version: 0.5.58 (tester build, no personal data)
 
-## New in 0.5.56
+## New in 0.5.58
+- History > Body weight and steps > Daily list: range buttons 7 days, 14 days and 30 days (30 days to start), and an Open the full list button that shows every day on its own card (with its own back button and the same Edit mode). The old Show 30 more button is gone.
+- Import history from Excel now lives in Settings > Backup, restore, import and export (next to Export to Excel). The History menu no longer has its own import card. Imported workouts are ordinary saved workouts, so they are inside every backup file and come back with a restore.
+- One file box for sheets: the Google Sheets link box is removed. The Excel or CSV file box (and the history import box) now allow Google Sheets in Google Drive, and a picked file with no extension is recognised as Excel or CSV by its contents. Whether Android's Drive picker hands over a Google Sheet this way has to be tried on the phone.
+
+## Earlier: 0.5.57
+## New in 0.5.57
+- Backup files are named PLifts_MMDDYYYY.json with the date the backup is made (for example PLifts_12292026.json). More backups the same day are PLifts_12292026_1.json, _2 and so on. The app counts the backups it has saved that day, so the count starts again each day and could restart if the app's data is erased or restored. Restore accepts any backup file name.
+- History > Lifetime totals: workouts completed, total weight lifted (weight x reps over working sets, in your Settings unit, per-hand exercises counted for both hands), lifetime sets and lifetime reps. Warm-ups are left out and timed sets count as sets with no reps. It updates when you edit past workouts.
+- (Replaced in 0.5.58 by the one file box.) Import a workout > Read an Excel or CSV sheet: Google Sheets link box. Paste the link of a sheet shared as Anyone with the link and the app reads it like a file (every tab if Google sends the whole workbook, otherwise the tab named in the link). If Google blocks the download the app says so and you can download the sheet as .xlsx and choose the file instead.
+- A neutral hook for the Android wrapper (window.PPApp: read body weight rows, put Health steps and weight into the body list, list saved workouts). It does nothing in a browser.
+
+## Earlier: 0.5.56
 - History > Workouts by date > Edit this workout: fix a past workout when you made a mistake logging. Open the day on the calendar, tap Edit this workout, then:
   - change the weight and reps of any set, or the seconds of a timed set;
   - Add a set (it starts as a copy of the last set of that exercise) or Delete this set;
