@@ -1,0 +1,1455 @@
+[
+ {
+  "date": "2026-11-16",
+  "input": {
+   "schema_version": "2.0.0",
+   "date": "2026-11-16",
+   "duration": "1:00",
+   "exercises": [
+    {
+     "exercise_id": "back_squat",
+     "display_name": "Barbell Squat",
+     "sets": [
+      {
+       "set": 1,
+       "weight": "155 lb",
+       "rir": 2,
+       "reps": 5
+      },
+      {
+       "set": 2,
+       "weight": "165 lb",
+       "rir": 1,
+       "reps": 5
+      },
+      {
+       "set": 3,
+       "weight": "175 lb",
+       "rir": 1,
+       "reps": 5
+      }
+     ]
+    },
+    {
+     "exercise_id": "romanian_deadlift",
+     "display_name": "Romanian Deadlift",
+     "sets": [
+      {
+       "set": 1,
+       "weight": "135 lb",
+       "rir": 3,
+       "reps": 8
+      },
+      {
+       "set": 2,
+       "weight": "145 lb",
+       "rir": 2,
+       "reps": 8
+      }
+     ]
+    },
+    {
+     "exercise_id": "standing_hamstring_curl",
+     "display_name": "Standing Leg Curl",
+     "sets": [
+      {
+       "set": 1,
+       "weight": "60 lb",
+       "rir": 2,
+       "reps": 14
+      },
+      {
+       "set": 2,
+       "weight": "65 lb",
+       "rir": 1,
+       "reps": 12
+      }
+     ]
+    },
+    {
+     "exercise_id": "calf_raise",
+     "display_name": "Standing Dumbbell Calf Raise",
+     "sets": [
+      {
+       "set": 1,
+       "weight": "50 lb each",
+       "rir": 2,
+       "reps": 15
+      },
+      {
+       "set": 2,
+       "weight": "50 lb each",
+       "rir": 1,
+       "reps": 15
+      }
+     ]
+    }
+   ]
+  },
+  "js": {
+   "ranked": [
+    {
+     "id": "hamstrings",
+     "label": "Hamstrings",
+     "color": "#E60E0E",
+     "score": 4.6483,
+     "sets": 4,
+     "reps": 42,
+     "steps": 0
+    },
+    {
+     "id": "glutes",
+     "label": "Glutes",
+     "color": "#7AE60E",
+     "score": 4.47215,
+     "sets": 5,
+     "reps": 31,
+     "steps": 0
+    },
+    {
+     "id": "calves",
+     "label": "Calves",
+     "color": "#0EE6E6",
+     "score": 2.93939,
+     "sets": 2,
+     "reps": 30,
+     "steps": 0
+    },
+    {
+     "id": "quadriceps",
+     "label": "Quadriceps",
+     "color": "#7A0EE6",
+     "score": 2.50195,
+     "sets": 3,
+     "reps": 15,
+     "steps": 0
+    }
+   ],
+   "blocks": [
+    {
+     "number": 1,
+     "label": "Barbell Squat",
+     "groups": [
+      "glutes",
+      "quadriceps"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "5",
+       "weight": "155 lb total"
+      },
+      {
+       "set": 2,
+       "display": "5",
+       "weight": "165 lb total"
+      },
+      {
+       "set": 3,
+       "display": "5",
+       "weight": "175 lb total"
+      }
+     ],
+     "colors": [
+      "#7AE60E",
+      "#7A0EE6"
+     ]
+    },
+    {
+     "number": 2,
+     "label": "Romanian Deadlift",
+     "groups": [
+      "hamstrings",
+      "glutes"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "8",
+       "weight": "135 lb total"
+      },
+      {
+       "set": 2,
+       "display": "8",
+       "weight": "145 lb total"
+      }
+     ],
+     "colors": [
+      "#E60E0E",
+      "#7AE60E"
+     ]
+    },
+    {
+     "number": 3,
+     "label": "Standing Leg Curl",
+     "groups": [
+      "hamstrings"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "14",
+       "weight": "60 lb"
+      },
+      {
+       "set": 2,
+       "display": "12",
+       "weight": "65 lb"
+      }
+     ],
+     "colors": [
+      "#E60E0E"
+     ]
+    },
+    {
+     "number": 4,
+     "label": "Standing Dumbbell Calf Raise",
+     "groups": [
+      "calves"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "15",
+       "weight": "50 lb hand"
+      },
+      {
+       "set": 2,
+       "display": "15",
+       "weight": "50 lb hand"
+      }
+     ],
+     "colors": [
+      "#0EE6E6"
+     ]
+    }
+   ],
+   "summary": {
+    "exercise_count": 4,
+    "working_sets": 9,
+    "lifting_reps": 87,
+    "steps": 0
+   }
+  },
+  "est": {
+   "notes": [
+    "squat: 175 lb x 5 on 2026-11-16 = 204 lb",
+    "bench: 115 lb x 10 on 2026-11-16 = 153 lb",
+    "deadlift: 185 lb x 5 on 2026-11-16 = 216 lb"
+   ],
+   "squat_lb": 204,
+   "bench_lb": 153,
+   "deadlift_lb": 216
+  }
+ },
+ {
+  "date": "2026-11-17",
+  "input": {
+   "schema_version": "2.0.0",
+   "date": "2026-11-17",
+   "duration": "1:00",
+   "exercises": [
+    {
+     "exercise_id": "chest_supported_db_row",
+     "display_name": "Chest-Supported DB Row",
+     "sets": [
+      {
+       "set": 1,
+       "weight": "40 lb each",
+       "rir": 2,
+       "reps": 8,
+       "sides": 2
+      },
+      {
+       "set": 2,
+       "weight": "45 lb each",
+       "rir": 1,
+       "reps": 10,
+       "sides": 2
+      }
+     ]
+    },
+    {
+     "exercise_id": "seated_rear_delt_row",
+     "display_name": "Seated Rear-Delt Row",
+     "sets": [
+      {
+       "set": 1,
+       "weight": "20 lb each",
+       "rir": 2,
+       "reps": 12
+      },
+      {
+       "set": 2,
+       "weight": "20 lb each",
+       "rir": 2,
+       "reps": 12
+      }
+     ]
+    },
+    {
+     "exercise_id": "db_shrug",
+     "display_name": "Dumbbell Shrug",
+     "sets": [
+      {
+       "set": 1,
+       "weight": "50 lb each",
+       "rir": 2,
+       "reps": 12
+      },
+      {
+       "set": 2,
+       "weight": "50 lb each",
+       "rir": 1,
+       "reps": 12
+      }
+     ]
+    },
+    {
+     "exercise_id": "ez_bar_curl",
+     "display_name": "EZ-Bar Curl",
+     "sets": [
+      {
+       "set": 1,
+       "weight": "55 lb",
+       "rir": 2,
+       "reps": 10
+      },
+      {
+       "set": 2,
+       "weight": "55 lb",
+       "rir": 1,
+       "reps": 10
+      }
+     ]
+    },
+    {
+     "exercise_id": "farmers_carry",
+     "display_name": "Farmer's Walk",
+     "sets": [
+      {
+       "set": 1,
+       "weight": "40 lb each",
+       "rir": 3,
+       "steps": 40
+      },
+      {
+       "set": 2,
+       "weight": "40 lb each",
+       "rir": 3,
+       "steps": 40
+      },
+      {
+       "set": 3,
+       "weight": "40 lb each",
+       "rir": 2,
+       "steps": 40
+      }
+     ]
+    }
+   ]
+  },
+  "js": {
+   "ranked": [
+    {
+     "id": "trapezius",
+     "label": "Trapezius",
+     "color": "#E60E0E",
+     "score": 7.32426,
+     "sets": 5,
+     "reps": 24,
+     "steps": 120
+    },
+    {
+     "id": "forearms",
+     "label": "Forearms",
+     "color": "#CBE60E",
+     "score": 4.69519,
+     "sets": 3,
+     "reps": 0,
+     "steps": 120
+    },
+    {
+     "id": "posterior_deltoids",
+     "label": "Posterior deltoids",
+     "color": "#0EE644",
+     "score": 2.54143,
+     "sets": 2,
+     "reps": 24,
+     "steps": 0
+    },
+    {
+     "id": "biceps_arm_flexors",
+     "label": "Biceps",
+     "color": "#0E95E6",
+     "score": 2.4,
+     "sets": 2,
+     "reps": 20,
+     "steps": 0
+    },
+    {
+     "id": "lats",
+     "label": "Lats",
+     "color": "#7A0EE6",
+     "score": 2.21989,
+     "sets": 2,
+     "reps": 36,
+     "steps": 0
+    }
+   ],
+   "blocks": [
+    {
+     "number": 1,
+     "label": "Chest-Supported DB Row",
+     "groups": [
+      "lats"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "8 each side",
+       "weight": "40 lb hand"
+      },
+      {
+       "set": 2,
+       "display": "10 each side",
+       "weight": "45 lb hand"
+      }
+     ],
+     "colors": [
+      "#7A0EE6"
+     ]
+    },
+    {
+     "number": 2,
+     "label": "Seated Rear-Delt Row",
+     "groups": [
+      "posterior_deltoids"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "12",
+       "weight": "20 lb hand"
+      },
+      {
+       "set": 2,
+       "display": "12",
+       "weight": "20 lb hand"
+      }
+     ],
+     "colors": [
+      "#0EE644"
+     ]
+    },
+    {
+     "number": 3,
+     "label": "Dumbbell Shrug",
+     "groups": [
+      "trapezius"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "12",
+       "weight": "50 lb hand"
+      },
+      {
+       "set": 2,
+       "display": "12",
+       "weight": "50 lb hand"
+      }
+     ],
+     "colors": [
+      "#E60E0E"
+     ]
+    },
+    {
+     "number": 4,
+     "label": "EZ-Bar Curl",
+     "groups": [
+      "biceps_arm_flexors"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "10",
+       "weight": "55 lb total"
+      },
+      {
+       "set": 2,
+       "display": "10",
+       "weight": "55 lb total"
+      }
+     ],
+     "colors": [
+      "#0E95E6"
+     ]
+    },
+    {
+     "number": 5,
+     "label": "Farmer's Walk",
+     "groups": [
+      "trapezius",
+      "forearms"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "40 steps",
+       "weight": "40 lb hand"
+      },
+      {
+       "set": 2,
+       "display": "40 steps",
+       "weight": "40 lb hand"
+      },
+      {
+       "set": 3,
+       "display": "40 steps",
+       "weight": "40 lb hand"
+      }
+     ],
+     "colors": [
+      "#E60E0E",
+      "#CBE60E"
+     ]
+    }
+   ],
+   "summary": {
+    "exercise_count": 5,
+    "working_sets": 11,
+    "lifting_reps": 104,
+    "steps": 120
+   }
+  },
+  "est": {
+   "notes": [
+    "squat: 150 lb x 10 on 2026-11-16 = 200 lb",
+    "bench: 115 lb x 10 on 2026-11-16 = 153 lb",
+    "deadlift: 185 lb x 5 on 2026-11-16 = 216 lb"
+   ],
+   "squat_lb": 200,
+   "bench_lb": 153,
+   "deadlift_lb": 216
+  }
+ },
+ {
+  "date": "2026-11-20",
+  "input": {
+   "schema_version": "2.0.0",
+   "date": "2026-11-20",
+   "duration": "1:00",
+   "exercises": [
+    {
+     "exercise_id": "back_squat",
+     "display_name": "Barbell Squat",
+     "sets": [
+      {
+       "set": 1,
+       "weight": "155 lb",
+       "rir": 2,
+       "reps": 5
+      },
+      {
+       "set": 2,
+       "weight": "165 lb",
+       "rir": 1,
+       "reps": 5
+      }
+     ]
+    },
+    {
+     "exercise_id": "romanian_deadlift",
+     "display_name": "Romanian Deadlift",
+     "sets": [
+      {
+       "set": 1,
+       "weight": "135 lb",
+       "rir": 3,
+       "reps": 8
+      },
+      {
+       "set": 2,
+       "weight": "145 lb",
+       "rir": 2,
+       "reps": 8
+      }
+     ]
+    },
+    {
+     "exercise_id": "chest_supported_db_row",
+     "display_name": "Chest-Supported DB Row",
+     "sets": [
+      {
+       "set": 1,
+       "weight": "45 lb each",
+       "rir": 2,
+       "reps": 10
+      },
+      {
+       "set": 2,
+       "weight": "50 lb each",
+       "rir": 1,
+       "reps": 9
+      }
+     ]
+    },
+    {
+     "exercise_id": "seated_rear_delt_row",
+     "display_name": "Seated Rear-Delt Row",
+     "sets": [
+      {
+       "set": 1,
+       "weight": "20 lb each",
+       "rir": 2,
+       "reps": 14
+      },
+      {
+       "set": 2,
+       "weight": "20 lb each",
+       "rir": 1,
+       "reps": 12
+      }
+     ]
+    },
+    {
+     "exercise_id": "ez_bar_curl",
+     "display_name": "EZ-Bar Curl",
+     "sets": [
+      {
+       "set": 1,
+       "weight": "55 lb",
+       "rir": 2,
+       "reps": 10
+      },
+      {
+       "set": 2,
+       "weight": "60 lb",
+       "rir": 1,
+       "reps": 8
+      }
+     ]
+    },
+    {
+     "exercise_id": "incline_dumbbell_press",
+     "display_name": "Incline Dumbbell Press",
+     "sets": [
+      {
+       "set": 1,
+       "weight": "40 lb each",
+       "rir": 2,
+       "reps": 8
+      },
+      {
+       "set": 2,
+       "weight": "40 lb each",
+       "rir": 1,
+       "reps": 8
+      }
+     ]
+    },
+    {
+     "exercise_id": "calf_raise",
+     "display_name": "Standing Dumbbell Calf Raise",
+     "sets": [
+      {
+       "set": 1,
+       "weight": "50 lb each",
+       "rir": 2,
+       "reps": 15
+      },
+      {
+       "set": 2,
+       "weight": "55 lb each",
+       "rir": 1,
+       "reps": 12
+      }
+     ]
+    }
+   ]
+  },
+  "js": {
+   "ranked": [
+    {
+     "id": "glutes",
+     "label": "Glutes",
+     "color": "#E60E0E",
+     "score": 3.64241,
+     "sets": 4,
+     "reps": 26,
+     "steps": 0
+    },
+    {
+     "id": "posterior_deltoids",
+     "label": "Posterior deltoids",
+     "color": "#E6870E",
+     "score": 2.73088,
+     "sets": 2,
+     "reps": 26,
+     "steps": 0
+    },
+    {
+     "id": "calves",
+     "label": "Calves",
+     "color": "#CBE60E",
+     "score": 2.71448,
+     "sets": 2,
+     "reps": 27,
+     "steps": 0
+    },
+    {
+     "id": "lats",
+     "label": "Lats",
+     "color": "#51E60E",
+     "score": 2.27837,
+     "sets": 2,
+     "reps": 19,
+     "steps": 0
+    },
+    {
+     "id": "biceps_arm_flexors",
+     "label": "Biceps",
+     "color": "#0EE644",
+     "score": 2.22076,
+     "sets": 2,
+     "reps": 18,
+     "steps": 0
+    },
+    {
+     "id": "anterior_deltoids",
+     "label": "Anterior deltoids",
+     "color": "#0EE6BD",
+     "score": 2.14663,
+     "sets": 2,
+     "reps": 16,
+     "steps": 0
+    },
+    {
+     "id": "chest",
+     "label": "Chest",
+     "color": "#0E95E6",
+     "score": 2.14663,
+     "sets": 2,
+     "reps": 16,
+     "steps": 0
+    },
+    {
+     "id": "hamstrings",
+     "label": "Hamstrings",
+     "color": "#0E1BE6",
+     "score": 1.97021,
+     "sets": 2,
+     "reps": 16,
+     "steps": 0
+    },
+    {
+     "id": "quadriceps",
+     "label": "Quadriceps",
+     "color": "#7A0EE6",
+     "score": 1.6722,
+     "sets": 2,
+     "reps": 10,
+     "steps": 0
+    }
+   ],
+   "blocks": [
+    {
+     "number": 1,
+     "label": "Barbell Squat",
+     "groups": [
+      "glutes",
+      "quadriceps"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "5",
+       "weight": "155 lb total"
+      },
+      {
+       "set": 2,
+       "display": "5",
+       "weight": "165 lb total"
+      }
+     ],
+     "colors": [
+      "#E60E0E",
+      "#7A0EE6"
+     ]
+    },
+    {
+     "number": 2,
+     "label": "Romanian Deadlift",
+     "groups": [
+      "glutes",
+      "hamstrings"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "8",
+       "weight": "135 lb total"
+      },
+      {
+       "set": 2,
+       "display": "8",
+       "weight": "145 lb total"
+      }
+     ],
+     "colors": [
+      "#E60E0E",
+      "#0E1BE6"
+     ]
+    },
+    {
+     "number": 3,
+     "label": "Chest-Supported DB Row",
+     "groups": [
+      "lats"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "10",
+       "weight": "45 lb hand"
+      },
+      {
+       "set": 2,
+       "display": "9",
+       "weight": "50 lb hand"
+      }
+     ],
+     "colors": [
+      "#51E60E"
+     ]
+    },
+    {
+     "number": 4,
+     "label": "Seated Rear-Delt Row",
+     "groups": [
+      "posterior_deltoids"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "14",
+       "weight": "20 lb hand"
+      },
+      {
+       "set": 2,
+       "display": "12",
+       "weight": "20 lb hand"
+      }
+     ],
+     "colors": [
+      "#E6870E"
+     ]
+    },
+    {
+     "number": 5,
+     "label": "EZ-Bar Curl",
+     "groups": [
+      "biceps_arm_flexors"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "10",
+       "weight": "55 lb total"
+      },
+      {
+       "set": 2,
+       "display": "8",
+       "weight": "60 lb total"
+      }
+     ],
+     "colors": [
+      "#0EE644"
+     ]
+    },
+    {
+     "number": 6,
+     "label": "Incline Dumbbell Press",
+     "groups": [
+      "anterior_deltoids",
+      "chest"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "8",
+       "weight": "40 lb hand"
+      },
+      {
+       "set": 2,
+       "display": "8",
+       "weight": "40 lb hand"
+      }
+     ],
+     "colors": [
+      "#0EE6BD",
+      "#0E95E6"
+     ]
+    },
+    {
+     "number": 7,
+     "label": "Standing Dumbbell Calf Raise",
+     "groups": [
+      "calves"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "15",
+       "weight": "50 lb hand"
+      },
+      {
+       "set": 2,
+       "display": "12",
+       "weight": "55 lb hand"
+      }
+     ],
+     "colors": [
+      "#CBE60E"
+     ]
+    }
+   ],
+   "summary": {
+    "exercise_count": 7,
+    "working_sets": 14,
+    "lifting_reps": 132,
+    "steps": 0
+   }
+  },
+  "est": {
+   "notes": [
+    "squat: 150 lb x 10 on 2026-11-16 = 200 lb",
+    "bench: 115 lb x 10 on 2026-11-16 = 153 lb",
+    "deadlift: 185 lb x 5 on 2026-11-16 = 216 lb"
+   ],
+   "squat_lb": 200,
+   "bench_lb": 153,
+   "deadlift_lb": 216
+  }
+ },
+ {
+  "date": "2026-11-22",
+  "input": {
+   "schema_version": "2.0.0",
+   "date": "2026-11-22",
+   "duration": "1:00",
+   "exercises": [
+    {
+     "exercise": "Barbell Bench Press - Medium Grip",
+     "display_name": "Barbell Bench Press - Medium Grip",
+     "primary_groups": [
+      "chest"
+     ],
+     "secondary_groups": [
+      "anterior_deltoids",
+      "triceps"
+     ],
+     "mapping_review": {
+      "reviewed_by": "test",
+      "technique_note": "test"
+     },
+     "sets": [
+      {
+       "set": 1,
+       "weight": "135 lb",
+       "rir": 3,
+       "reps": 8
+      },
+      {
+       "set": 2,
+       "weight": "145 lb",
+       "rir": 2,
+       "reps": 6
+      },
+      {
+       "set": 3,
+       "weight": "145 lb",
+       "rir": 1,
+       "reps": 6
+      }
+     ]
+    },
+    {
+     "exercise": "Barbell Deadlift",
+     "display_name": "Barbell Deadlift",
+     "primary_groups": [
+      "glutes",
+      "hamstrings",
+      "lower_back"
+     ],
+     "secondary_groups": [
+      "quadriceps",
+      "trapezius",
+      "forearms"
+     ],
+     "mapping_review": {
+      "reviewed_by": "test",
+      "technique_note": "test"
+     },
+     "sets": [
+      {
+       "set": 1,
+       "weight": "225 lb",
+       "rir": 3,
+       "reps": 5
+      },
+      {
+       "set": 2,
+       "weight": "245 lb",
+       "rir": 2,
+       "reps": 5
+      }
+     ]
+    },
+    {
+     "exercise": "Seated Dumbbell Press",
+     "display_name": "Seated Dumbbell Press",
+     "primary_groups": [
+      "anterior_deltoids"
+     ],
+     "secondary_groups": [
+      "lateral_deltoids",
+      "triceps"
+     ],
+     "mapping_review": {
+      "reviewed_by": "test",
+      "technique_note": "test"
+     },
+     "sets": [
+      {
+       "set": 1,
+       "weight": "45 lb each",
+       "rir": 2,
+       "reps": 10
+      },
+      {
+       "set": 2,
+       "weight": "50 lb each",
+       "rir": 1,
+       "reps": 8
+      }
+     ]
+    },
+    {
+     "exercise_id": "isolator_leg_extension",
+     "display_name": "Isolator Leg Extension",
+     "sets": [
+      {
+       "set": 1,
+       "weight": "90 lb",
+       "rir": 2,
+       "reps": 14
+      },
+      {
+       "set": 2,
+       "weight": "100 lb",
+       "rir": 1,
+       "reps": 12
+      }
+     ]
+    },
+    {
+     "exercise": "Isolator Triceps Pushdown",
+     "display_name": "Isolator Triceps Pushdown",
+     "primary_groups": [
+      "triceps"
+     ],
+     "secondary_groups": [],
+     "mapping_review": {
+      "reviewed_by": "test",
+      "technique_note": "test"
+     },
+     "sets": [
+      {
+       "set": 1,
+       "weight": "60 lb",
+       "rir": 2,
+       "reps": 14
+      },
+      {
+       "set": 2,
+       "weight": "60 lb",
+       "rir": 1,
+       "reps": 12
+      }
+     ]
+    },
+    {
+     "exercise": "Isolator Preacher Curl",
+     "display_name": "Isolator Preacher Curl",
+     "primary_groups": [
+      "biceps_arm_flexors"
+     ],
+     "secondary_groups": [
+      "forearms"
+     ],
+     "mapping_review": {
+      "reviewed_by": "test",
+      "technique_note": "test"
+     },
+     "sets": [
+      {
+       "set": 1,
+       "weight": "50 lb",
+       "rir": 2,
+       "reps": 12
+      },
+      {
+       "set": 2,
+       "weight": "55 lb",
+       "rir": 1,
+       "reps": 10
+      }
+     ]
+    },
+    {
+     "exercise": "Hammer Curls",
+     "display_name": "Hammer Curls",
+     "primary_groups": [
+      "biceps_arm_flexors"
+     ],
+     "secondary_groups": [
+      "forearms"
+     ],
+     "mapping_review": {
+      "reviewed_by": "test",
+      "technique_note": "test"
+     },
+     "sets": [
+      {
+       "set": 1,
+       "weight": "30 lb each",
+       "rir": 2,
+       "reps": 12
+      },
+      {
+       "set": 2,
+       "weight": "30 lb each",
+       "rir": 1,
+       "reps": 11
+      }
+     ]
+    },
+    {
+     "exercise": "Overhead DB Triceps Extension",
+     "display_name": "Overhead DB Triceps Extension",
+     "primary_groups": [
+      "triceps"
+     ],
+     "secondary_groups": [],
+     "mapping_review": {
+      "reviewed_by": "test",
+      "technique_note": "test"
+     },
+     "sets": [
+      {
+       "set": 1,
+       "weight": "40 lb each",
+       "rir": 2,
+       "reps": 12
+      },
+      {
+       "set": 2,
+       "weight": "40 lb each",
+       "rir": 1,
+       "reps": 12
+      }
+     ]
+    }
+   ]
+  },
+  "js": {
+   "ranked": [
+    {
+     "id": "triceps",
+     "label": "Triceps",
+     "color": "#E60E0E",
+     "score": 7.86135,
+     "sets": 4,
+     "reps": 50,
+     "steps": 0
+    },
+    {
+     "id": "biceps_arm_flexors",
+     "label": "Biceps",
+     "color": "#E6980E",
+     "score": 5.0242,
+     "sets": 4,
+     "reps": 45,
+     "steps": 0
+    },
+    {
+     "id": "anterior_deltoids",
+     "label": "Anterior deltoids",
+     "color": "#A8E60E",
+     "score": 3.60694,
+     "sets": 2,
+     "reps": 18,
+     "steps": 0
+    },
+    {
+     "id": "quadriceps",
+     "label": "Quadriceps",
+     "color": "#1DE60E",
+     "score": 3.43863,
+     "sets": 2,
+     "reps": 26,
+     "steps": 0
+    },
+    {
+     "id": "chest",
+     "label": "Chest",
+     "color": "#0EE689",
+     "score": 2.7917,
+     "sets": 3,
+     "reps": 20,
+     "steps": 0
+    },
+    {
+     "id": "glutes",
+     "label": "Glutes",
+     "color": "#0EB7E6",
+     "score": 1.55275,
+     "sets": 2,
+     "reps": 10,
+     "steps": 0
+    },
+    {
+     "id": "hamstrings",
+     "label": "Hamstrings",
+     "color": "#0E2DE6",
+     "score": 1.55275,
+     "sets": 2,
+     "reps": 10,
+     "steps": 0
+    },
+    {
+     "id": "lower_back",
+     "label": "Lower back",
+     "color": "#7A0EE6",
+     "score": 1.55275,
+     "sets": 2,
+     "reps": 10,
+     "steps": 0
+    }
+   ],
+   "blocks": [
+    {
+     "number": 1,
+     "label": "Barbell Bench Press - Medium Grip",
+     "groups": [
+      "triceps",
+      "anterior_deltoids",
+      "chest"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "8",
+       "weight": "135 lb total"
+      },
+      {
+       "set": 2,
+       "display": "6",
+       "weight": "145 lb total"
+      },
+      {
+       "set": 3,
+       "display": "6",
+       "weight": "145 lb total"
+      }
+     ],
+     "colors": [
+      "#E60E0E",
+      "#A8E60E",
+      "#0EE689"
+     ]
+    },
+    {
+     "number": 2,
+     "label": "Barbell Deadlift",
+     "groups": [
+      "quadriceps",
+      "glutes",
+      "hamstrings",
+      "lower_back"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "5",
+       "weight": "225 lb total"
+      },
+      {
+       "set": 2,
+       "display": "5",
+       "weight": "245 lb total"
+      }
+     ],
+     "colors": [
+      "#1DE60E",
+      "#0EB7E6",
+      "#0E2DE6",
+      "#7A0EE6"
+     ]
+    },
+    {
+     "number": 3,
+     "label": "Seated Dumbbell Press",
+     "groups": [
+      "triceps",
+      "anterior_deltoids"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "10",
+       "weight": "45 lb hand"
+      },
+      {
+       "set": 2,
+       "display": "8",
+       "weight": "50 lb hand"
+      }
+     ],
+     "colors": [
+      "#E60E0E",
+      "#A8E60E"
+     ]
+    },
+    {
+     "number": 4,
+     "label": "Isolator Leg Extension",
+     "groups": [
+      "quadriceps"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "14",
+       "weight": "90 lb"
+      },
+      {
+       "set": 2,
+       "display": "12",
+       "weight": "100 lb"
+      }
+     ],
+     "colors": [
+      "#1DE60E"
+     ]
+    },
+    {
+     "number": 5,
+     "label": "Isolator Triceps Pushdown",
+     "groups": [
+      "triceps"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "14",
+       "weight": "60 lb"
+      },
+      {
+       "set": 2,
+       "display": "12",
+       "weight": "60 lb"
+      }
+     ],
+     "colors": [
+      "#E60E0E"
+     ]
+    },
+    {
+     "number": 6,
+     "label": "Isolator Preacher Curl",
+     "groups": [
+      "biceps_arm_flexors"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "12",
+       "weight": "50 lb"
+      },
+      {
+       "set": 2,
+       "display": "10",
+       "weight": "55 lb"
+      }
+     ],
+     "colors": [
+      "#E6980E"
+     ]
+    },
+    {
+     "number": 7,
+     "label": "Hammer Curls",
+     "groups": [
+      "biceps_arm_flexors"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "12",
+       "weight": "30 lb hand"
+      },
+      {
+       "set": 2,
+       "display": "11",
+       "weight": "30 lb hand"
+      }
+     ],
+     "colors": [
+      "#E6980E"
+     ]
+    },
+    {
+     "number": 8,
+     "label": "Overhead DB Triceps Extension",
+     "groups": [
+      "triceps"
+     ],
+     "sets": [
+      {
+       "set": 1,
+       "display": "12",
+       "weight": "40 lb hand"
+      },
+      {
+       "set": 2,
+       "display": "12",
+       "weight": "40 lb hand"
+      }
+     ],
+     "colors": [
+      "#E60E0E"
+     ]
+    }
+   ],
+   "summary": {
+    "exercise_count": 8,
+    "working_sets": 17,
+    "lifting_reps": 169,
+    "steps": 0
+   }
+  },
+  "est": {
+   "notes": [
+    "squat: 150 lb x 10 on 2026-11-16 = 200 lb",
+    "bench: 145 lb x 6 on 2026-11-22 = 174 lb",
+    "deadlift: 245 lb x 5 on 2026-11-22 = 286 lb"
+   ],
+   "squat_lb": 200,
+   "bench_lb": 174,
+   "deadlift_lb": 286
+  }
+ }
+]

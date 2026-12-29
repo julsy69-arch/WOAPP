@@ -1,0 +1,51 @@
+// Run: node sheet-test.mjs (Node 20+, from the tests folder). Reads the sample sheets in data/sheets.
+import fs from "fs";import path from "path";import {fileURLToPath} from "url";import {createRequire} from "module";
+const require=createRequire(import.meta.url),load=require("./load-app.js");
+const here=path.dirname(fileURLToPath(import.meta.url));
+const html=fs.readFileSync(process.env.APP_FILE||path.join(here,"..",fs.readdirSync(path.join(here,"..")).filter(f=>/^workout-platform-05\d\d\.html$/.test(f)).sort().pop()),"utf8");
+const blocks=[];let pos=0;for(;;){const a=html.indexOf("<script",pos);if(a<0)break;const a2=html.indexOf(">",a)+1,b=html.indexOf("</script>",a2);blocks.push(html.slice(a2,b));pos=b}
+const ui=blocks[1],a=ui.indexOf("// ---- 0.5.19 sheets begin"),b=ui.indexOf("async function pdfReadDraft");
+const T=new Function(ui.slice(a,b)+";return {xlsxToSheets,csvToGrid,sheetsToDraft,readSheetFiles,parseRepsCell,parseSetsCell,parseSchemeCell,parseTimeCell}")();
+const R=[],ok=(n,c,d)=>R.push({name:n,pass:!!c,detail:c?undefined:String(d).slice(0,400)});
+const S=path.join(here,"data","sheets");
+const fileObj=n=>{const buf=fs.readFileSync(path.join(S,n));return {name:n,size:buf.length,arrayBuffer:async()=>buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength),text:async()=>buf.toString("utf8")}};
+const A=load(),WP=A.WP,st=()=>WP.newState(Date.now());
+const rd=async n=>(await T.readSheetFiles([fileObj(n)]));
+let r=await rd("layout_day_column.xlsx");let d=r.drafts[0];
+ok("Day column splits one sheet into two workouts",d&&d.workouts.length===2&&d.workouts[0].label==="Day 1 - Push"&&d.workouts[1].label==="Day 2 - Pull",JSON.stringify(r));
+ok("sets and ranges are read (4 x 6-8; a numeric 12 reps cell)",d.workouts[0].exercises[0].sets.min===4&&d.workouts[0].exercises[0].reps.min===6&&d.workouts[0].exercises[0].reps.max===8&&d.workouts[1].exercises[2].reps.min===12);
+ok("the Notes column is ignored",d.workouts[0].exercises.length===3);
+let rv=WP.importReview(st(),[d]);
+ok("review defaults to Stored workouts for a sheet",rv.dest==="workouts"&&WP.defaultImportDest(rv)==="workouts");
+ok("every row matched an exercise",rv.days.every(x=>x.rows.every(q=>q.exId)),JSON.stringify(rv.days.map(x=>x.rows.map(q=>[q.name,q.exId,q.status]))));
+const s1=st();rv.days.forEach(x=>x.rows.forEach(q=>{q.confirmed=true}));
+const ap=WP.approveImportTo(s1,rv,"workouts",Date.now());
+ok("approving stores two stored workouts named after the file and day",ap.kind==="workouts"&&ap.names.length===2&&WP.storedList(s1).length===2&&/layout day column - Day 1 - Push/.test(ap.names[0]),JSON.stringify(ap));
+ok("stored items carry the sheet sets and reps",WP.storedList(s1)[0].items[0].sets===4&&WP.storedList(s1)[0].items[0].reps===6&&WP.storedList(s1)[0].items[0].maxReps===8);
+r=await rd("layout_sheets.xlsx");d=r.drafts[0];
+ok("each sheet becomes a workout and Sets x Reps cells are read",d.workouts.length===2&&d.workouts[0].label==="Upper"&&d.workouts[0].exercises[0].sets.min===5&&d.workouts[0].exercises[1].reps.max===8&&d.workouts[0].exercises[2].reps.min===8,JSON.stringify(d.workouts));
+r=await rd("layout_titles.xlsx");d=r.drafts[0];
+ok("title rows split blocks and numbering is stripped",d.workouts.length===2&&d.workouts[0].label==="Day 1 - Legs"&&d.workouts[0].exercises[0].name_as_written==="Squat"&&d.workouts[1].exercises.length===2,JSON.stringify(d.workouts.map(w=>[w.label,w.exercises.map(e=>e.name_as_written)])));
+ok("a style word in a title sets the style hint",d.program.style_hint==="hypertrophy",JSON.stringify(d.program));
+ok("an unreadable reps cell (AMRAP) is flagged, not guessed",d.workouts[0].exercises[2].flags.length===1&&d.workouts[0].exercises[2].reps.min===0,JSON.stringify(d.workouts[0].exercises[2]));
+const rv2=WP.importReview(st(),[d]);
+ok("the flagged row blocks approval until fixed",WP.importBlockers(st(),rv2).length>0,JSON.stringify(WP.importBlockers(st(),rv2)));
+r=await rd("no_sets_reps_no_style.xlsx");let rv3=WP.importReview(st(),r.drafts);
+ok("no sets or reps and no style in the sheet: import refused",!!rv3.refused,JSON.stringify(r.drafts[0].program));
+r=await rd("no_sets_reps_one_style.xlsx");rv3=WP.importReview(st(),r.drafts);
+ok("no sets or reps but one style named: filled and marked Check this default",!rv3.refused&&rv3.assoc==="bodybuilding"&&rv3.days[0].rows.every(q=>q.defaulted==="bodybuilding"&&q.sets&&q.reps&&q.status==="confirm"),JSON.stringify(rv3.days[0].rows[0]).slice(0,300));
+r=await rd("no_header.xlsx");d=r.drafts[0];
+ok("a sheet with no header row is read as name, sets, reps and says so",d&&d.workouts[0].exercises.length===4&&d.workouts[0].exercises[0].sets.min===4&&d.doc_flags.some(x=>/no header/i.test(x)),JSON.stringify(r));
+r=await rd("semicolon.csv");d=r.drafts[0];
+ok("CSV with semicolons, quotes and a byte-order mark is read; Workout column splits days",d&&d.workouts.length===2&&d.workouts[0].exercises.length===2&&d.workouts[1].label==="Day B"&&d.workouts[0].exercises[1].reps.min===5,JSON.stringify(r));
+r=await rd("old_format.xls");ok("an old .xls file gets a clear message",r.files[0].error&&/\.xls/.test(r.files[0].error)&&r.drafts.length===0,JSON.stringify(r.files));
+r=await rd("not_a_sheet.xlsx");ok("a file that is not a workbook gets a clear message, no crash",r.files[0].error&&r.drafts.length===0,JSON.stringify(r.files));
+ok("rep cell forms: 8-12, 8 to 12, 12,10,8, 10 reps; a time is not a rep count",T.parseRepsCell("8-12").v.max===12&&T.parseRepsCell("8 to 12").v.min===8&&T.parseRepsCell("12, 10, 8").v.per_set.join()==="12,10,8"&&T.parseRepsCell("10 reps").v.min===10&&T.parseRepsCell("30 sec").bad===true);
+{const P=T.parseTimeCell;ok("time cell forms: 45 sec, 30-60 sec, 1:30, 2 min, 30s, 1-2 min; not times: 12, AMRAP, 4 sec, 99999 sec",P("45 sec").lo===45&&P("30-60 sec").hi===60&&P("1:30").lo===90&&P("2 min").lo===120&&P("30s").lo===30&&P("1-2 min").hi===120&&P("12")===null&&P("AMRAP")===null&&P("4 sec")===null&&P("99999 sec")===null)}
+r=await rd("timer.csv");d=r.drafts[0];const ex=d&&d.workouts[0].exercises;
+ok("a sheet with time cells imports them as timers (45s, 30s of 30-60, 90s, 120s) and keeps rep rows normal",ex&&ex.length===6&&ex[0].timed_sec===45&&ex[1].timed_sec===30&&ex[1].timed_hi===60&&ex[2].timed_sec===90&&ex[4].timed_sec===120&&!ex[3].timed_sec&&ex[3].reps.min===15,JSON.stringify(ex));
+ok("time cells are not flagged; a too-short time (4 sec) still is",ex&&ex.slice(0,5).every(e=>e.flags.length===0)&&ex[5].flags.length>0,JSON.stringify(ex&&ex.map(e=>e.flags)));
+ok("scheme cell forms: 3x5, 4 x 8-10, 3 X 8",T.parseSchemeCell("3x5").reps.min===5&&T.parseSchemeCell("4 x 8-10").reps.max===10&&T.parseSchemeCell("3 X 8").sets.min===3);
+
+const f=R.filter(x=>!x.pass);
+console.log(JSON.stringify({passed:R.length-f.length,total:R.length,failed:f,names:R.map(x=>x.name)},null,1));process.exit(f.length?1:0);

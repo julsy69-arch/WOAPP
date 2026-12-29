@@ -1,0 +1,1444 @@
+[
+ {
+  "source_file": "6weekleanmass.pdf",
+  "schema": "workout-draft/1",
+  "program": {
+   "style_candidates": [
+    "hypertrophy",
+    "strength"
+   ],
+   "level": "Intermediate",
+   "duration": "6 Weeks",
+   "days_per_week": "4",
+   "author": "Josh England"
+  },
+  "workouts": [
+   {
+    "label": "Day 1: Legs",
+    "subtitle": null,
+    "exercises": [
+     {
+      "raw_row": "1. Squat | 4 | 10",
+      "name_as_written": "Squat",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "min": 10,
+       "max": 10
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "2. Machine Hack Squat | 3 | 12",
+      "name_as_written": "Machine Hack Squat",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "min": 12,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "3. Stiff Legged Deadlift | 4 | 10",
+      "name_as_written": "Stiff Legged Deadlift",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "min": 10,
+       "max": 10
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "4. Leg Curl | 3 | 12",
+      "name_as_written": "Leg Curl",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "min": 12,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "5. Dumbbell Lunge | 3 | 8",
+      "name_as_written": "Dumbbell Lunge",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "min": 8,
+       "max": 8
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "6. Leg Press Calf Raises | 3 | 12",
+      "name_as_written": "Leg Press Calf Raises",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "min": 12,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "7. Seated Calf Raises | 3 | 12",
+      "name_as_written": "Seated Calf Raises",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "min": 12,
+       "max": 12
+      },
+      "flags": []
+     }
+    ]
+   },
+   {
+    "label": "Day 2: Chest & Biceps",
+    "subtitle": null,
+    "exercises": [
+     {
+      "raw_row": "1. Bench Press | 4 | 10",
+      "name_as_written": "Bench Press",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "min": 10,
+       "max": 10
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "2. Incline Bench Press | 3 | 12",
+      "name_as_written": "Incline Bench Press",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "min": 12,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "3. Cable Crossover | 3 | 12",
+      "name_as_written": "Cable Crossover",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "min": 12,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "4. Hammer Strength Chest Press | 3 | 8",
+      "name_as_written": "Hammer Strength Chest Press",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "min": 8,
+       "max": 8
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "5. Barbell Bicep Curl | 4 | 10",
+      "name_as_written": "Barbell Bicep Curl",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "min": 10,
+       "max": 10
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "6. Rope Cable Hammer Curl | 3 | 12",
+      "name_as_written": "Rope Cable Hammer Curl",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "min": 12,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "7. Preacher Curl | 3 | 10",
+      "name_as_written": "Preacher Curl",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "min": 10,
+       "max": 10
+      },
+      "flags": []
+     }
+    ]
+   },
+   {
+    "label": "Day 3: Back",
+    "subtitle": null,
+    "exercises": [
+     {
+      "raw_row": "1. Deadlift | 4 | 10",
+      "name_as_written": "Deadlift",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "min": 10,
+       "max": 10
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "2. Barbell Row | 3 | 12",
+      "name_as_written": "Barbell Row",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "min": 12,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "3. Lat Pulldown | 5 | 8",
+      "name_as_written": "Lat Pulldown",
+      "kind": "exercise",
+      "sets": {
+       "min": 5,
+       "max": 5
+      },
+      "reps": {
+       "min": 8,
+       "max": 8
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "4. Cable Row | 3 | 12",
+      "name_as_written": "Cable Row",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "min": 12,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "5. Pull Up | 3 | 10",
+      "name_as_written": "Pull Up",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "min": 10,
+       "max": 10
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "6. Hyperextension | 3 | 12",
+      "name_as_written": "Hyperextension",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "min": 12,
+       "max": 12
+      },
+      "flags": []
+     }
+    ]
+   },
+   {
+    "label": "Day 4: Shoulders & Triceps",
+    "subtitle": null,
+    "exercises": [
+     {
+      "raw_row": "1. Seated Military Press | 4 | 10",
+      "name_as_written": "Seated Military Press",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "min": 10,
+       "max": 10
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "2. Lateral Raise | 3 | 12",
+      "name_as_written": "Lateral Raise",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "min": 12,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "3. Front aRl aRisaeise | 3 | 12",
+      "name_as_written": "Front aRl aRisaeise",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "min": 12,
+       "max": 12
+      },
+      "flags": [
+       "The text in the PDF looks corrupted; check this name."
+      ]
+     },
+     {
+      "raw_row": "4. Reverse Pec Deck | 3 | 12",
+      "name_as_written": "Reverse Pec Deck",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "min": 12,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "5. Barbell Shrugs | 4 | 12",
+      "name_as_written": "Barbell Shrugs",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "min": 12,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "6. Dips | 4 | 10",
+      "name_as_written": "Dips",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "min": 10,
+       "max": 10
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "7. Seated French Press | 3 | 12",
+      "name_as_written": "Seated French Press",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "min": 12,
+       "max": 12
+      },
+      "flags": []
+     }
+    ]
+   }
+  ],
+  "doc_flags": [
+   "Page 1 has doubled letters (fake bold); they were cleaned. Check names with double letters."
+  ]
+ },
+ {
+  "source_file": "8weekmusclebuildingprogramforadults402b.pdf",
+  "schema": "workout-draft/1",
+  "program": {
+   "style_hint": "hypertrophy",
+   "level": "Beginner",
+   "duration": "8 Weeks",
+   "days_per_week": "4",
+   "author": "Roger \u201cRock\u201d Lockridge"
+  },
+  "workouts": [
+   {
+    "label": "Workout 1: Push Day",
+    "subtitle": null,
+    "exercises": [
+     {
+      "raw_row": "Incline Dumbbell Bench Press | 4 | 12, 10, 8, 6",
+      "name_as_written": "Incline Dumbbell Bench Press",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "per_set": [
+        12,
+        10,
+        8,
+        6
+       ],
+       "min": 6,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Incline Dumbbell Flys | 4 | 12, 10, 8, 6",
+      "name_as_written": "Incline Dumbbell Flys",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "per_set": [
+        12,
+        10,
+        8,
+        6
+       ],
+       "min": 6,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Machine Shoulder Press | 4 | 12, 10, 8, 6",
+      "name_as_written": "Machine Shoulder Press",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "per_set": [
+        12,
+        10,
+        8,
+        6
+       ],
+       "min": 6,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Lateral Raise | 4 | 12, 10, 8, 6",
+      "name_as_written": "Lateral Raise",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "per_set": [
+        12,
+        10,
+        8,
+        6
+       ],
+       "min": 6,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Seated Dumbbell Tricep Extension | 4 | 12, 10, 8, 6",
+      "name_as_written": "Seated Dumbbell Tricep Extension",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "per_set": [
+        12,
+        10,
+        8,
+        6
+       ],
+       "min": 6,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Rope Tricep Extension | 4 | 12, 10, 8, 6",
+      "name_as_written": "Rope Tricep Extension",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "per_set": [
+        12,
+        10,
+        8,
+        6
+       ],
+       "min": 6,
+       "max": 12
+      },
+      "flags": []
+     }
+    ]
+   },
+   {
+    "label": "Workout 2: Leg Day",
+    "subtitle": null,
+    "exercises": [
+     {
+      "raw_row": "Barbell Squat | 4 | 20, 15, 10, 10",
+      "name_as_written": "Barbell Squat",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "per_set": [
+        20,
+        15,
+        10,
+        10
+       ],
+       "min": 10,
+       "max": 20
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Leg Press | 4 | 20, 15, 10, 10",
+      "name_as_written": "Leg Press",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "per_set": [
+        20,
+        15,
+        10,
+        10
+       ],
+       "min": 10,
+       "max": 20
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Leg Extension | 4 | 20, 15, 10, 10",
+      "name_as_written": "Leg Extension",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "per_set": [
+        20,
+        15,
+        10,
+        10
+       ],
+       "min": 10,
+       "max": 20
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Romanian Deadlift | 4 | 20, 15, 10, 10",
+      "name_as_written": "Romanian Deadlift",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "per_set": [
+        20,
+        15,
+        10,
+        10
+       ],
+       "min": 10,
+       "max": 20
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Lying Leg Curl | 4 | 20, 15, 10, 10",
+      "name_as_written": "Lying Leg Curl",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "per_set": [
+        20,
+        15,
+        10,
+        10
+       ],
+       "min": 10,
+       "max": 20
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Standing Calf Raise | 4 | 20, 20, 20, 20",
+      "name_as_written": "Standing Calf Raise",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "per_set": [
+        20,
+        20,
+        20,
+        20
+       ],
+       "min": 20,
+       "max": 20
+      },
+      "flags": []
+     }
+    ]
+   },
+   {
+    "label": "Workout 3: Pull Day",
+    "subtitle": null,
+    "exercises": [
+     {
+      "raw_row": "Deadlift | 4 | 12, 10, 8, 6",
+      "name_as_written": "Deadlift",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "per_set": [
+        12,
+        10,
+        8,
+        6
+       ],
+       "min": 6,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "One Arm Dumbbell Row | 4 | 12, 10, 8, 6",
+      "name_as_written": "One Arm Dumbbell Row",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "per_set": [
+        12,
+        10,
+        8,
+        6
+       ],
+       "min": 6,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Wide Grip Lat Pulldown | 4 | 12, 10, 8, 6",
+      "name_as_written": "Wide Grip Lat Pulldown",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "per_set": [
+        12,
+        10,
+        8,
+        6
+       ],
+       "min": 6,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Bent Over Dumbbell Reverse Fly | 4 | 12, 10, 8, 6",
+      "name_as_written": "Bent Over Dumbbell Reverse Fly",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "per_set": [
+        12,
+        10,
+        8,
+        6
+       ],
+       "min": 6,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Dumbbell Shrug | 4 | 12, 10, 8, 6",
+      "name_as_written": "Dumbbell Shrug",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "per_set": [
+        12,
+        10,
+        8,
+        6
+       ],
+       "min": 6,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Preacher Curl | 4 | 12, 10, 8, 6",
+      "name_as_written": "Preacher Curl",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "per_set": [
+        12,
+        10,
+        8,
+        6
+       ],
+       "min": 6,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Cable Curl | 4 | 12, 10, 8, 6",
+      "name_as_written": "Cable Curl",
+      "kind": "exercise",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "per_set": [
+        12,
+        10,
+        8,
+        6
+       ],
+       "min": 6,
+       "max": 12
+      },
+      "flags": []
+     }
+    ]
+   },
+   {
+    "label": "Workout 4: Full Body Day",
+    "subtitle": null,
+    "exercises": [
+     {
+      "raw_row": "Box Squat | 3 | 15, 15, 15",
+      "name_as_written": "Box Squat",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "per_set": [
+        15,
+        15,
+        15
+       ],
+       "min": 15,
+       "max": 15
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Single Leg Curl | 3 | 15, 15, 15",
+      "name_as_written": "Single Leg Curl",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "per_set": [
+        15,
+        15,
+        15
+       ],
+       "min": 15,
+       "max": 15
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Seated Calf Raise | 3 | 15, 15, 15",
+      "name_as_written": "Seated Calf Raise",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "per_set": [
+        15,
+        15,
+        15
+       ],
+       "min": 15,
+       "max": 15
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Dumbbell Bench Press | 3 | 10, 10, 10",
+      "name_as_written": "Dumbbell Bench Press",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "per_set": [
+        10,
+        10,
+        10
+       ],
+       "min": 10,
+       "max": 10
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Front Raise | 3 | 10, 10, 10",
+      "name_as_written": "Front Raise",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "per_set": [
+        10,
+        10,
+        10
+       ],
+       "min": 10,
+       "max": 10
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Reverse Grip Cable Tricep Extension | 3 | 10, 10, 10",
+      "name_as_written": "Reverse Grip Cable Tricep Extension",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "per_set": [
+        10,
+        10,
+        10
+       ],
+       "min": 10,
+       "max": 10
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Seated Row | 3 | 10, 10, 10",
+      "name_as_written": "Seated Row",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "per_set": [
+        10,
+        10,
+        10
+       ],
+       "min": 10,
+       "max": 10
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Face Pull | 3 | 10, 10, 10",
+      "name_as_written": "Face Pull",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "per_set": [
+        10,
+        10,
+        10
+       ],
+       "min": 10,
+       "max": 10
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Hammer Curl | 3 | 10, 10, 10",
+      "name_as_written": "Hammer Curl",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "per_set": [
+        10,
+        10,
+        10
+       ],
+       "min": 10,
+       "max": 10
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Oblique Crunch | 3 | 10, 10, 10",
+      "name_as_written": "Oblique Crunch",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "per_set": [
+        10,
+        10,
+        10
+       ],
+       "min": 10,
+       "max": 10
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Lying Leg Raise | 3 | 10, 10, 10",
+      "name_as_written": "Lying Leg Raise",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 3
+      },
+      "reps": {
+       "per_set": [
+        10,
+        10,
+        10
+       ],
+       "min": 10,
+       "max": 10
+      },
+      "flags": []
+     }
+    ]
+   }
+  ],
+  "doc_flags": []
+ },
+ {
+  "source_file": "powerhypertrophy_0.pdf",
+  "schema": "workout-draft/1",
+  "program": {
+   "style_candidates": [
+    "hypertrophy",
+    "bodybuilding",
+    "powerlifting"
+   ],
+   "level": "Intermediate",
+   "duration": "12 Weeks",
+   "days_per_week": "4",
+   "author": "Brandon Campbell"
+  },
+  "workouts": [
+   {
+    "label": "Day 1",
+    "subtitle": "Upper Power",
+    "exercises": [
+     {
+      "raw_row": "Barbell Bench Press | 3 - 4 | 3 - 5",
+      "name_as_written": "Barbell Bench Press",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 4
+      },
+      "reps": {
+       "min": 3,
+       "max": 5
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Incline Dumbbell Bench Press | 3 - 4 | 6 - 10",
+      "name_as_written": "Incline Dumbbell Bench Press",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 4
+      },
+      "reps": {
+       "min": 6,
+       "max": 10
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Bent Over Row | 3 - 4 | 3 - 5",
+      "name_as_written": "Bent Over Row",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 4
+      },
+      "reps": {
+       "min": 3,
+       "max": 5
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Lat Pull Down | 3 - 4 | 6 - 10",
+      "name_as_written": "Lat Pull Down",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 4
+      },
+      "reps": {
+       "min": 6,
+       "max": 10
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Overhead Press | 2 - 3 | 5 - 8",
+      "name_as_written": "Overhead Press",
+      "kind": "exercise",
+      "sets": {
+       "min": 2,
+       "max": 3
+      },
+      "reps": {
+       "min": 5,
+       "max": 8
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Barbell Curl | 2 - 3 | 6 - 10",
+      "name_as_written": "Barbell Curl",
+      "kind": "exercise",
+      "sets": {
+       "min": 2,
+       "max": 3
+      },
+      "reps": {
+       "min": 6,
+       "max": 10
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Skullcrusher | 2 - 3 | 6 - 10",
+      "name_as_written": "Skullcrusher",
+      "kind": "exercise",
+      "sets": {
+       "min": 2,
+       "max": 3
+      },
+      "reps": {
+       "min": 6,
+       "max": 10
+      },
+      "flags": []
+     }
+    ]
+   },
+   {
+    "label": "Day 2",
+    "subtitle": "Lower Power",
+    "exercises": [
+     {
+      "raw_row": "Squat | 3 - 4 | 3 - 5",
+      "name_as_written": "Squat",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 4
+      },
+      "reps": {
+       "min": 3,
+       "max": 5
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Deadlift | 3 - 4 | 3 - 5",
+      "name_as_written": "Deadlift",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 4
+      },
+      "reps": {
+       "min": 3,
+       "max": 5
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Leg Press | 3 - 5 | 10 - 15",
+      "name_as_written": "Leg Press",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 5
+      },
+      "reps": {
+       "min": 10,
+       "max": 15
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Leg Curl | 3 - 4 | 6 - 10",
+      "name_as_written": "Leg Curl",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 4
+      },
+      "reps": {
+       "min": 6,
+       "max": 10
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Calf Exercise (choose any exercise) | 4 | 6 - 10",
+      "name_as_written": "Calf Exercise (choose any exercise)",
+      "kind": "placeholder",
+      "sets": {
+       "min": 4,
+       "max": 4
+      },
+      "reps": {
+       "min": 6,
+       "max": 10
+      },
+      "flags": []
+     }
+    ]
+   },
+   {
+    "label": "Day 4",
+    "subtitle": "Upper Hypertrophy",
+    "exercises": [
+     {
+      "raw_row": "Incline Barbell Bench Press | 3 - 4 | 8 - 12",
+      "name_as_written": "Incline Barbell Bench Press",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 4
+      },
+      "reps": {
+       "min": 8,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Flat Bench Dumbbell Fly | 3 - 4 | 8 - 12",
+      "name_as_written": "Flat Bench Dumbbell Fly",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 4
+      },
+      "reps": {
+       "min": 8,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Seated Cable Row | 3 - 4 | 8 - 12",
+      "name_as_written": "Seated Cable Row",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 4
+      },
+      "reps": {
+       "min": 8,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "One Arm Dumbbell Row | 3 - 4 | 8 - 12",
+      "name_as_written": "One Arm Dumbbell Row",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 4
+      },
+      "reps": {
+       "min": 8,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Dumbbell Lateral Raise | 3 - 4 | 8 - 12",
+      "name_as_written": "Dumbbell Lateral Raise",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 4
+      },
+      "reps": {
+       "min": 8,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Seated Incline Dumbbell Curl | 3 - 4 | 8 - 12",
+      "name_as_written": "Seated Incline Dumbbell Curl",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 4
+      },
+      "reps": {
+       "min": 8,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Cable Tricep Extension | 3 - 4 | 8 - 12",
+      "name_as_written": "Cable Tricep Extension",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 4
+      },
+      "reps": {
+       "min": 8,
+       "max": 12
+      },
+      "flags": []
+     }
+    ]
+   },
+   {
+    "label": "Day 5",
+    "subtitle": "Lower Hypertrophy",
+    "exercises": [
+     {
+      "raw_row": "Front Squat | 3 - 4 | 8 - 12",
+      "name_as_written": "Front Squat",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 4
+      },
+      "reps": {
+       "min": 8,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Barbell Lunge | 3 - 4 | 8 - 12",
+      "name_as_written": "Barbell Lunge",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 4
+      },
+      "reps": {
+       "min": 8,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Leg Extension | 3 - 4 | 10 - 15",
+      "name_as_written": "Leg Extension",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 4
+      },
+      "reps": {
+       "min": 10,
+       "max": 15
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Leg Curl | 3 - 4 | 10 - 15",
+      "name_as_written": "Leg Curl",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 4
+      },
+      "reps": {
+       "min": 10,
+       "max": 15
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Seated Calf Raise | 3 - 4 | 8 - 12",
+      "name_as_written": "Seated Calf Raise",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 4
+      },
+      "reps": {
+       "min": 8,
+       "max": 12
+      },
+      "flags": []
+     },
+     {
+      "raw_row": "Calf Press | 3 - 4 | 8 - 12",
+      "name_as_written": "Calf Press",
+      "kind": "exercise",
+      "sets": {
+       "min": 3,
+       "max": 4
+      },
+      "reps": {
+       "min": 8,
+       "max": 12
+      },
+      "flags": []
+     }
+    ]
+   }
+  ],
+  "doc_flags": []
+ }
+]

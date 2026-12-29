@@ -1,8 +1,17 @@
 # Workout Platform
 
-Version: 0.5.58 (tester build, no personal data)
+Version: 0.5.59 (tester build, no personal data)
 
-## New in 0.5.58
+## New in 0.5.59
+- Settings > Sign in and sync (new card under Backup, restore, import and export): sign in with Google and the same history, plans and settings follow you to every device you sign in on. Needs the Firebase web settings filled in (see below); the Android wrapper already has them through its native plugins.
+- Synced: all settings, plans, stored plans, gear, schedule, body weight and steps, and each finished workout. Newest change wins for each item (one setting group, one plan list, one workout). Deleting a workout leaves a small deleted marker so the other device deletes it too.
+- Not synced: a workout in progress (it syncs when you finish it), Health Connect itself (each phone keeps its own), the app's one-time migration markers.
+- The first time a device signs in, a safety copy of its data is kept in this browser. If the cloud already has data, settings and plans come from the cloud and workouts from both sides are combined.
+- The data is stored in your Firebase project and is readable by you (not end-to-end encrypted). The app still starts and works offline; the Firebase code is loaded only after you sign in once.
+- Firebase web setup (once): Firebase console > Project settings > Your apps > Add app > Web. The config for pin-and-plate-lift is already in WEB_CONFIG near the top of the sync section at the end of the app script. Then Authentication > Settings > Authorized domains: add the address the web app is opened from. Google sign-in does not work from a file opened straight from disk; it needs an https address or localhost. Firestore Rules: use firestore.rules from the wrapper zip.
+- A hook for the wrapper (window.PPApp.syncGet and syncApply) lets the sync read and apply data.
+
+## Earlier: 0.5.58
 - History > Body weight and steps > Daily list: range buttons 7 days, 14 days and 30 days (30 days to start), and an Open the full list button that shows every day on its own card (with its own back button and the same Edit mode). The old Show 30 more button is gone.
 - Import history from Excel now lives in Settings > Backup, restore, import and export (next to Export to Excel). The History menu no longer has its own import card. Imported workouts are ordinary saved workouts, so they are inside every backup file and come back with a restore.
 - One file box for sheets: the Google Sheets link box is removed. The Excel or CSV file box (and the history import box) now allow Google Sheets in Google Drive, and a picked file with no extension is recognised as Excel or CSV by its contents. Whether Android's Drive picker hands over a Google Sheet this way has to be tried on the phone.

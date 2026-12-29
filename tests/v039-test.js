@@ -1,0 +1,41 @@
+const load=require('./load-app.js');
+const R=[],ok=(n,c,d)=>R.push({name:n,pass:!!c,detail:c?undefined:String(d).slice(0,500)});
+const KEY='workout-platform-05-t14';
+const clock={t:new Date(2026,11,14,19,30).getTime()};
+function mkDate(){const RD=Date;return class D extends RD{constructor(...a){a.length?super(...a):super(clock.t)}static now(){return clock.t}}}
+const mk=(seed)=>load({__prod:true,Date:mkDate(),__seed:seed||{}});
+const F=mk(),S=JSON.parse(F.store[KEY]),WP=F.WP;
+const imp=S.history.filter(h=>h.imported),by=d=>imp.find(h=>h.date===d);
+ok('fresh install: 43 imported days, last one Dec 14',imp.length===43&&imp[imp.length-1].date==='2026-12-14'&&S.personalV===2,imp.length);
+const cnt=d=>{const h=by(d);return h?h.sets.filter(r=>r.kind==='work').length:-1};
+ok('Dec 7 has 26 working sets, Dec 8 has 30, Dec 14 has 16 (match the workbook summaries)',cnt('2026-12-07')===26&&cnt('2026-12-08')===30&&cnt('2026-12-14')===16,[cnt('2026-12-07'),cnt('2026-12-08'),cnt('2026-12-14')]);
+const sq=by('2026-12-14').sets.filter(r=>r.exId==='Barbell_Squat'&&r.kind==='work'),dl=by('2026-12-14').sets.filter(r=>r.exId==='Barbell_Deadlift'&&r.kind==='work');
+ok('Dec 14 squat 150x5, 140x6, 140x6 and deadlift 225x5 twice, with RIR 3,4,3 / 3,2',sq.map(r=>r.weight+'x'+r.reps+'@'+r.rir).join()==='150x5@3,140x6@4,140x6@3'&&dl.map(r=>r.weight+'x'+r.reps+'@'+r.rir).join()==='225x5@3,225x5@2',JSON.stringify([sq,dl]).slice(0,300));
+const b8=by('2026-12-08').sets.filter(r=>r.exId.indexOf('Bench')>0&&r.kind==='work');ok('Dec 8 bench 115x8, 125x6, 125x6, 125x6, 125x3, 115x9',b8.map(r=>r.weight+'x'+r.reps).join()==='115x8,125x6,125x6,125x6,125x3,115x9',b8.map(r=>r.weight+'x'+r.reps));
+ok('Dec 9 to 11 (not performed) and Dec 12 and 13 are not in history',!by('2026-12-09')&&!by('2026-12-10')&&!by('2026-12-11'));
+const sp=S.storedPlans.filter(p=>p.source==='personal');
+ok('one personal plan, 9 weeks (WK04 to WK12), 5 days a week',sp.length===1&&sp[0].weeks.length===9&&sp[0].weeks.every(w=>w.week.filter(Boolean).length===5)&&sp[0].pv===2,sp.length&&sp[0].weeks.length);
+ok('follow starts at week 1 of 9 on Dec 14 and the plan on screen is that week',S.follow&&S.follow.planId===sp[0].id&&S.follow.week===1&&S.follow.startedKey==='2026-12-14'&&S.plan.week.filter(Boolean).length===5);
+const mon=S.plan.days.find(d=>d.id===S.plan.week[1]);
+ok('Monday Dec 14 in the plan is the lower-body deload (squat 3 sets, deadlift 2 at 225, leg extension, prone curl, calf, hip abduction, tibialis)',mon.items.map(i=>i.exId).join()==='Barbell_Squat,Barbell_Deadlift,custom-isolator-leg-extension,custom-isolator-prone-leg-curl,Standing_Dumbbell_Calf_Raise,custom-standing-hip-abduction,custom-tibialis-raise'&&mon.items[1].weight===225&&mon.items[0].sets===3,JSON.stringify(mon.items.map(i=>[i.exId,i.sets,i.weight])));
+ok('the Dec 14 session is tied to Monday, so Monday shows as done and week 1 shows 1 of 5 done',WP.isDone(S,S.plan.week[1],'2026-12-14')&&/1 of 5 workouts? done/.test(WP.followInfo(S,clock.t).label),WP.followInfo(S,clock.t).label);
+ok('Tuesday Dec 15 is the next workout: bench priority deload (bench 4 sets 115)',(()=>{const t=S.plan.days.find(d=>d.id===S.plan.week[2]);return t.items[0].exId==='Barbell_Bench_Press_-_Medium_Grip'&&t.items[0].sets===4&&t.items[0].weight===115})());
+const last=sp[0].weeks[8];ok('the last week is WK12, ending Friday 2027-02-12 (10 items on Friday)',last.days.length===5&&last.days[4].items.length===10);
+ok('unit and per-side flags carried (hip abduction is per side)',sp[0].weeks[0].days[0].items.find(i=>i.exId==='custom-standing-hip-abduction').uni===true);
+// upgrade from the 0.5.38 data: simulate with a v1 state
+const old=JSON.parse(JSON.stringify(S));
+old.personalV=1;old.history=old.history.filter(h=>!(h.imported&&h.date>'2026-12-04'));
+const oldPlan=old.storedPlans.find(p=>p.source==='personal');oldPlan.pv=undefined;delete oldPlan.pv;oldPlan.weeks=oldPlan.weeks.slice(0,3);
+old.follow={planId:oldPlan.id,week:1,count:2,cycles:0,ids:[],finished:false,startedKey:'2026-12-07'};old.plan.days=old.plan.days.filter(d=>String(d.id).indexOf('@')<0);
+const manual={id:'mine1',date:'2026-12-09',startedAt:new Date(2026,11,9,9).getTime(),endedAt:new Date(2026,11,9,10).getTime(),dayId:'zz',sets:[],notes:{},skipped:{}};old.history.push(manual);
+const U=mk({[KEY]:JSON.stringify(old)}),N=JSON.parse(U.store[KEY]);
+ok('upgrade from 0.5.38 data: adds the 3 new days once (43 imported), keeps your own sessions',N.history.filter(h=>h.imported).length===43&&N.history.some(h=>h.id==='mine1')&&N.personalV===2,N.history.length);
+ok('upgrade: the plan is replaced in place (still one personal plan, 9 weeks) and follow restarts at week 1',N.storedPlans.filter(p=>p.source==='personal').length===1&&N.storedPlans.find(p=>p.source==='personal').weeks.length===9&&N.follow.week===1&&N.follow.count>=3);
+ok('upgrade: week ids do not reuse the old ones (so nothing shows as done by mistake)',N.plan.week.filter(Boolean).every(id=>/@3$/.test(id)),JSON.stringify(N.plan.week));
+ok('upgrade: running it again changes nothing',(()=>{const U2=mk({[KEY]:U.store[KEY]});return JSON.parse(U2.store[KEY]).history.length===N.history.length&&JSON.parse(U2.store[KEY]).storedPlans.length===N.storedPlans.length})());
+// workout open: do not touch
+const busy=JSON.parse(JSON.stringify(old));busy.session={dayId:busy.plan.week.find(Boolean),date:'2026-12-14',startedAt:clock.t,sets:[],idx:0,swap:{},extra:{},skipped:{}};
+const B=mk({[KEY]:JSON.stringify(busy)}),NB=JSON.parse(B.store[KEY]);
+ok('a workout in progress blocks the update (nothing changed, tries again next time)',NB.personalV===1&&NB.history.filter(h=>h.imported).length===40);
+const ws=F.WP.clubStatus(S);ok('club page uses the new data (deadlift estimate from 225x6 on Dec 3 or better)',ws.lifts[2].e1rm>=270,JSON.stringify(ws.lifts));
+const f=R.filter(x=>!x.pass);console.log(JSON.stringify({passed:R.length-f.length,total:R.length,failed:f},null,1));

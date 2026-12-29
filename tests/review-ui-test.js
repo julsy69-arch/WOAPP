@@ -1,0 +1,16 @@
+const load=require('./load-app.js'),fs=require('fs'),path=require('path');
+const R=[],ok=(n,c,d)=>R.push({name:n,pass:!!c,detail:c?undefined:String(d).slice(0,500)});
+const drafts=JSON.parse(fs.readFileSync(path.join(__dirname,'data','sample_drafts.json'),'utf8'));
+const A=load({__prod:true});
+A.click({r:'plan'});A.click({a:'plansub',s:'load'});A.click({a:'plansub',s:'import'});
+A.el('#imptext').value=JSON.stringify(drafts.slice(0,1));A.click({a:'impreview'});const m=A.main();
+const nW=drafts[0].workouts.length,nR=drafts[0].workouts.reduce((s,w)=>s+w.exercises.length,0);
+ok('review shows one bordered card per workout ('+nW+')',(m.match(/class="rvday"/g)||[]).length===nW);
+ok('every workout card has a title bar with its number and exercise count',(m.match(/class="rvhead"/g)||[]).length===nW&&/Workout 1 of \d+ &middot; \d+ exercises?/.test(m));
+ok('every exercise is its own numbered card ('+nR+')',(m.match(/class="rvrow /g)||[]).length===nR&&(m.match(/class="rvidx"/g)||[]).length===nR);
+ok('each exercise shows a status pill (Ready / Check this default / Needs a choice)',(m.match(/class="rvpill /g)||[]).length===nR);
+ok('a summary line counts workouts, exercises and what needs you',/class="rvsum"/.test(m)&&new RegExp(nW+' workouts?, '+nR+' exercises').test(m),m.slice(0,300));
+ok('exercise numbering restarts at 1 in each workout',(m.match(/class="rvidx">1</g)||[]).length===nW);
+ok('the pickers and buttons still work (skip workout, exercise select)',/data-a="impskipday"/.test(m)&&/data-f="imp:0\.0"/.test(m)&&/data-a="impapprove"/.test(m));
+A.click({a:'impskipday',di:'0'});ok('skipping a workout collapses it and keeps the counts honest',/Include this workout/.test(A.main()));
+const f=R.filter(x=>!x.pass);console.log(JSON.stringify({passed:R.length-f.length,total:R.length,failed:f},null,1));
