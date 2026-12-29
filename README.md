@@ -1,8 +1,20 @@
 # Workout Platform
 
-Version: 0.5.55 (tester build, no personal data)
+Version: 0.5.56 (tester build, no personal data)
 
-## New in 0.5.55
+## New in 0.5.56
+- History > Workouts by date > Edit this workout: fix a past workout when you made a mistake logging. Open the day on the calendar, tap Edit this workout, then:
+  - change the weight and reps of any set, or the seconds of a timed set;
+  - Add a set (it starts as a copy of the last set of that exercise) or Delete this set;
+  - Replace exercise: search for another exercise and the sets, weights and reps stay, only the exercise changes (an exercise already in that workout is refused);
+  - Delete exercise removes it and all its sets from that workout;
+  - change the Date box to move the workout to another day. The start and end times keep their time of day. Future dates are refused.
+- Nothing is saved until you tap Save changes and confirm. Deleting a set or an exercise asks first, and Cancel throws all changes away. Answering No at any question changes nothing.
+- If the new date already has a workout, the app tells you and asks first. Nothing there is overwritten or moved; both workouts stay on that day.
+- Estimated 1RMs, history by exercise, reports and the next-time weight suggestion are recalculated from the corrected sets. No Edited mark is shown.
+- A workout always keeps at least one set, so it cannot be saved empty.
+
+## Earlier: 0.5.55
 - History > Body weight and steps > Edit: the window that opens when you tap a day now has a Date box. Change the date to move that entry to another day, which also lets you fill in earlier days that were not recorded. The old date is cleared. If the new date already has an entry, the app asks before replacing it. Future dates are refused.
 - Steps and the step target saved with an entry move with it.
 

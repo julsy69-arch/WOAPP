@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.55</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.56</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
 .card,.plain{background:#fff;border-radius:14px;padding:14px;margin:12px 0}.warn{background:#fff1c9}label{display:block;margin:10px 0}input,select{font:inherit;width:100%;padding:12px;box-sizing:border-box;margin-top:4px}
 input[type=checkbox]{width:auto}button{font:inherit;padding:12px 16px;margin:6px 4px 6px 0;border-radius:10px;border:1px solid #17304b;background:#fff}button:disabled{opacity:.45}button.big{width:100%;background:#17304b;color:#fff;padding:16px}button.sel{background:#17304b;color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccd}nav button{flex:1;margin:0;border:0;border-radius:0;padding:18px 2px}nav .on{background:#17304b;color:#fff}
@@ -94,7 +94,7 @@ fieldset{border-color:var(--line2)}
 <nav><button data-r="now">Now</button><button data-r="plan">Plan</button><button data-r="history">History</button><button data-r="settings">Settings</button></nav>
 <script>
 (function(g){'use strict';
-const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.55';
+const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.56';
 const TEST_BUILD=false;
 const REST={
  heavy_squat:{label:'Heavy squat',min:180,max:300,def:240},
@@ -1612,6 +1612,97 @@ function addBody(st,o,now){
  b.log.sort((x,y)=>x.d<y.d?-1:(x.d>y.d?1:0));
  refreshBodyWeek(st,d,now);return ne;
 }
+// ---- 0.5.56: edit a saved workout (web app only) ----
+function sessionById(st,id){const s=(st.history||[]).find(x=>x&&x.id===id);if(!s)throw Error('That workout was not found');return s}
+const editKey=r=>r.alt||r.exId;
+const editSetKey=r=>r.alt?r.altId:(r.lk||r.exId);
+function editStart(st,sid){
+ const s=sessionById(st,sid),sets=JSON.parse(JSON.stringify(s.sets||[]));
+ sets.forEach((r,i)=>{const o=s.sets[i];r.wIn=r.timed?'':showWeight(st,o);r.w0=r.wIn;r.rIn=r.timed?'':String(r.reps);r.sIn=r.timed?String(r.secs):''});
+ const d=s.date||dateKey(s.startedAt);
+ return {sid:sid,date:d,origDate:d,sets:sets,notes:JSON.parse(JSON.stringify(s.notes||{})),skipped:JSON.parse(JSON.stringify(s.skipped||{}))};
+}
+function editGroups(d){
+ const out=[],idx={};
+ d.sets.forEach((r,i)=>{const k=editKey(r);if(!(k in idx)){idx[k]=out.length;out.push({key:k,exId:r.alt?null:r.exId,name:r.alt||(exById(r.exId)||{name:r.exId}).name,idxs:[],timed:!!r.timed})}out[idx[k]].idxs.push(i)});
+ return out;
+}
+function editIdx(d,gkey){const l=[];d.sets.forEach((r,i)=>{if(editKey(r)===gkey)l.push(i)});if(!l.length)throw Error('That exercise is not in this workout');return l}
+function editAddSet(st,d,gkey){
+ const idxs=editIdx(d,gkey);let src=null;
+ for(let j=idxs.length-1;j>=0;j--){if(d.sets[idxs[j]].kind==='work'){src=d.sets[idxs[j]];break}}
+ if(!src)src=d.sets[idxs[idxs.length-1]];
+ const rec=JSON.parse(JSON.stringify(src));rec.kind='work';delete rec.failure;
+ const lastT=Math.max.apply(null,idxs.map(i=>d.sets[i].t||0));rec.t=lastT+1000;
+ if(idxs.some(i=>d.sets[i].side))rec.side=src.side==='L'?'R':'L';
+ d.sets.splice(idxs[idxs.length-1]+1,0,rec);return rec;
+}
+function editDelSet(d,i){
+ if(!Number.isInteger(i)||i<0||i>=d.sets.length)throw Error('That set was not found');
+ d.sets.splice(i,1);
+}
+function editDelExercise(d,gkey){
+ const idxs=editIdx(d,gkey),ex=d.sets[idxs[0]];
+ d.sets=d.sets.filter(r=>editKey(r)!==gkey);
+ if(!ex.alt){delete d.notes[ex.exId];delete d.skipped[ex.exId]}
+}
+function editReplace(st,d,gkey,newId){
+ const idxs=editIdx(d,gkey),ne=exById(newId);if(!ne)throw Error('That exercise was not found');
+ const first=d.sets[idxs[0]];
+ if(!first.alt&&first.exId===newId)return;
+ if(d.sets.some(r=>!r.alt&&r.exId===newId))throw Error(ne.name+' is already in this workout. Edit or delete it there.');
+ const old=first.alt?null:first.exId;
+ idxs.forEach(i=>{const r=d.sets[i];r.exId=newId;delete r.alt;delete r.altId;r.lk=lastKey(st,newId);if(isDumbbell(newId))r.ea=true;else delete r.ea});
+ if(old){if(d.notes[old]!==undefined){d.notes[newId]=d.notes[old];delete d.notes[old]}if(d.skipped[old]!==undefined){d.skipped[newId]=d.skipped[old];delete d.skipped[old]}}
+}
+function editDateClash(st,sid,date){return (st.history||[]).filter(x=>x&&x.id!==sid&&(x.date||dateKey(x.startedAt))===date).length}
+function editCheck(st,d,now){
+ const s=sessionById(st,d.sid);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(d.date))||isNaN(parseKey(d.date).getTime()))throw Error('Pick a valid date');
+ if(d.date>dateKey(now===undefined?Date.now():now))throw Error('The date cannot be in the future');
+ if(!d.sets.length)throw Error('A workout needs at least one set. Put a set back, or cancel the changes.');
+ d.sets.forEach(r=>{
+  const lbl=((exById(r.exId)||{}).name||r.alt||r.exId)+' set '+r.setNo;
+  if(r.timed){const v=Number(r.sIn);if(r.sIn===''||!Number.isInteger(v)||v<1||v>86400)throw Error(lbl+': seconds must be a whole number from 1 to 86400')}
+  else{const w=Number(r.wIn),n=Number(r.rIn);
+   if(r.wIn===''||!Number.isFinite(w)||w<0)throw Error(lbl+': weight must be 0 or more');
+   if(r.rIn===''||!Number.isInteger(n)||n<0||n>1000)throw Error(lbl+': reps must be a whole number from 0 to 1000')}
+ });
+ return s;
+}
+function refreshLast(st,keys,sid){
+ for(const key of keys){
+  if(!key)continue;
+  let best=null;
+  for(const s of st.history){if(!s||!Array.isArray(s.sets))continue;if(s.sets.some(r=>r.kind==='work'&&r.weight>0&&editSetKey(r)===key)&&(!best||s.startedAt>best.startedAt))best=s}
+  const cur=st.last[key];
+  if(!best){if(cur&&cur.date===sid)delete st.last[key];continue}
+  if(!(best.id===sid||(cur&&cur.date===sid)))continue;
+  let r=null;for(const x of best.sets)if(x.kind==='work'&&x.weight>0&&editSetKey(x)===key)r=x;
+  const rec={weight:r.weight,reps:r.reps,date:best.id};
+  if(Number.isFinite(r.rir))rec.rir=r.rir;
+  if(!r.alt){try{const item=dayOf(st).items.find(i=>i.exId===r.exId);
+   if(item){const o=ruleStep(r,item,cfgFor(st,r.exId));if(o.weight>0)rec.next=o.weight;if(st.settings.autoInc===false&&o.weight>r.weight)rec.next=r.weight;if(seqActive(st,item)){const sq=seqRecord(st,item,best.sets);if(sq)rec.seq=sq}}}catch(e){}}
+  st.last[key]=rec;
+ }
+}
+function editCommit(st,d,now){
+ const s=editCheck(st,d,now),keys=new Set((s.sets||[]).map(editSetKey));
+ const sets=d.sets.map(r=>{const c=Object.assign({},r);
+  if(c.timed){c.secs=Number(c.sIn)}
+  else{c.reps=Number(c.rIn);if(c.wIn!==c.w0)c.weight=r10(convertW(Number(c.wIn),primary(st),recUnit(st,c)))}
+  delete c.wIn;delete c.w0;delete c.rIn;delete c.sIn;return c});
+ const cnt={};
+ sets.forEach(c=>{const k=editKey(c),side=!!c.side,g=(cnt[k]=cnt[k]||{w:0,u:0});
+  if(c.kind==='warmup'){c.setNo=++g.u}else{c.setNo=side?Math.floor(g.w/2)+1:g.w+1;g.w++}});
+ const old=s.date||dateKey(s.startedAt),days=Math.round((parseKey(d.date).getTime()-parseKey(old).getTime())/86400000);
+ const shift=ms=>{if(!days||!Number.isFinite(ms))return ms;const x=new Date(ms);x.setDate(x.getDate()+days);return x.getTime()};
+ if(days){sets.forEach(c=>{if(c.t)c.t=shift(c.t)});s.startedAt=shift(s.startedAt);if(s.endedAt)s.endedAt=shift(s.endedAt);if(s.lastSetT)s.lastSetT=shift(s.lastSetT);if(Array.isArray(s.resets))s.resets=s.resets.map(shift)}
+ s.sets=sets;s.notes=d.notes;s.skipped=d.skipped;s.date=d.date;
+ sets.forEach(c=>keys.add(editSetKey(c)));
+ refreshLast(st,keys,s.id);
+ return {moved:days!==0,date:d.date};
+}
 function moveBody(st,from,to,o,now){
  const b=bodyOf(st),old=b.log.find(x=>x.d===from);if(!old)throw Error('No entry on that date');
  const t=dateKey(now===undefined?Date.now():now);
@@ -2702,7 +2793,7 @@ function backupDue(st,now){
 
   function editedStock(st){return Object.keys(st.exEdit||{}).filter(id=>EXMAP.get(id)&&!EXMAP.get(id).user)}
 
-  return {aliasesOf,addAlias,unlinkAlias,aliasSetCount,applyExEdits,exerciseForm,saveExercise,deleteUserExercise,restoreMuscles,restoreAllMuscles,editedStock,reportExcluded:reportExcluded,userMuscles:userMuscles,parseHistorySheets,applyHistoryImport,parseMasterSheets,masterPlanWeeks,applyMasterPlan,backupDue,exFromName,refreshLast,discardSession,dropStaleEmpty,addPersonal,PERSONAL,purgeTestData,applyRampOverrides,setStyleRamp,resetStyleRamp,MOB_LIB,mobById,mobSpec,mobStart,mobGo,mobTick,mobCancel,mobSideWord,mobilityPlan,mapCoverage,GUIDE,guideUrl,xlsxBuild,exportSheets,crc32,THEME_BG,THEME_BTN,THEME_BG_KEYS,THEME_BTN_KEYS,THEME_LABEL,THEME_SWATCH,themeVars,themeColors,themeVarsFor,themeCssFor,setThemeColors,resetTheme,contrastRatio,mixHex,archivePreview,archiveExercise,archiveList,archiveInfo,archiveRows,deleteArchives,archivedSetsFor,allSetsFor,archiveGone,skipPreview,skipRemaining,skipExercise,sideRestSecs,incChoices,minIncOf,setLocMinInc,locMinInc,autoSkipEarlier,bodyOf,fridayOf,addBody,moveBody,delBody,syncBody,bodyDaily,bodyWeeks,durText,addPreloaded,PRELOAD,timeSplit,isUni,approveImportTo,defaultImportDest,multiWeek,storedList:list,saveStored,storeDay,renameStored,deleteStored,placeStored,addTestStored,pdfProbe,planList:plans,planKind,weekSummary,savePlan,addWeek,copyLastWeek,removeLastWeek,replaceWeek,renamePlan,deletePlan,applyPlanWeek,startFollow,stopFollow,followInfo,syncFollow,advanceFollow,createWorkout,renameWorkout,saveNewWorkout,deleteWorkout,otherWorkouts,makeProgram,MAX_PROGRAM_WEEKS};
+  return {aliasesOf,addAlias,unlinkAlias,aliasSetCount,applyExEdits,exerciseForm,saveExercise,deleteUserExercise,restoreMuscles,restoreAllMuscles,editedStock,reportExcluded:reportExcluded,userMuscles:userMuscles,parseHistorySheets,applyHistoryImport,parseMasterSheets,masterPlanWeeks,applyMasterPlan,backupDue,exFromName,refreshLast,discardSession,dropStaleEmpty,addPersonal,PERSONAL,purgeTestData,applyRampOverrides,setStyleRamp,resetStyleRamp,MOB_LIB,mobById,mobSpec,mobStart,mobGo,mobTick,mobCancel,mobSideWord,mobilityPlan,mapCoverage,GUIDE,guideUrl,xlsxBuild,exportSheets,crc32,THEME_BG,THEME_BTN,THEME_BG_KEYS,THEME_BTN_KEYS,THEME_LABEL,THEME_SWATCH,themeVars,themeColors,themeVarsFor,themeCssFor,setThemeColors,resetTheme,contrastRatio,mixHex,archivePreview,archiveExercise,archiveList,archiveInfo,archiveRows,deleteArchives,archivedSetsFor,allSetsFor,archiveGone,skipPreview,skipRemaining,skipExercise,sideRestSecs,incChoices,minIncOf,setLocMinInc,locMinInc,autoSkipEarlier,bodyOf,fridayOf,addBody,moveBody,delBody,sessionById,editStart,editGroups,editAddSet,editDelSet,editDelExercise,editReplace,editDateClash,editCheck,editCommit,syncBody,bodyDaily,bodyWeeks,durText,addPreloaded,PRELOAD,timeSplit,isUni,approveImportTo,defaultImportDest,multiWeek,storedList:list,saveStored,storeDay,renameStored,deleteStored,placeStored,addTestStored,pdfProbe,planList:plans,planKind,weekSummary,savePlan,addWeek,copyLastWeek,removeLastWeek,replaceWeek,renamePlan,deletePlan,applyPlanWeek,startFollow,stopFollow,followInfo,syncFollow,advanceFollow,createWorkout,renameWorkout,saveNewWorkout,deleteWorkout,otherWorkouts,makeProgram,MAX_PROGRAM_WEEKS};
 })();
 
 
@@ -3120,7 +3211,7 @@ const WPG_EMBED={figure:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABgAAAAQAC
 (function(){'use strict';
 const KEY='workout-platform-05-t14';
 let altOpen={},altRel={},impReview=null,impText='';
-let st,route='now',msg='',storageOk=true,restore=null,rirSel=null,editing={},dayPick=null,pending=null,holdT=null,holdI=null,suppressClick=false,addPick={},addQ={},planPos=null,applied=0,equipDraft={},editGearId=null,startWarn=null,exq={},eqq='',eqk='',addOpen=false,eqSec=null,eqLoc=null,repOpen={},hview='menu',cndSel=null,cndDate=null,hImp=null,mImp=null,calM={},exUnl=null,hdateD=null,repDate=null,weekBrowse=null,exEd=null,impCtx=null,catBrand='Life Fitness',catSel='',allexOpen=false,allexQ='',hdate=null,hex=null,hnote={},rsel=null,rshow=false,styleSel=null,pendingConfirm=null,heldConfirm=null,scrollTop=false,planSub=null,setSub=null,repSub=null,pdfInfo=null,xlsInfo=null,startPick=null,infoKey=null,askC=null,forceKey=null,curA=null,curEl=null,archQ='',archEx=null,archId=null,archSel=false,archPick={};
+let st,route='now',msg='',storageOk=true,restore=null,rirSel=null,editing={},dayPick=null,pending=null,holdT=null,holdI=null,suppressClick=false,addPick={},addQ={},planPos=null,applied=0,equipDraft={},editGearId=null,startWarn=null,exq={},eqq='',eqk='',addOpen=false,eqSec=null,eqLoc=null,repOpen={},hview='menu',hedit=null,cndSel=null,cndDate=null,hImp=null,mImp=null,calM={},exUnl=null,hdateD=null,repDate=null,weekBrowse=null,exEd=null,impCtx=null,catBrand='Life Fitness',catSel='',allexOpen=false,allexQ='',hdate=null,hex=null,hnote={},rsel=null,rshow=false,styleSel=null,pendingConfirm=null,heldConfirm=null,scrollTop=false,planSub=null,setSub=null,repSub=null,pdfInfo=null,xlsInfo=null,startPick=null,infoKey=null,askC=null,forceKey=null,curA=null,curEl=null,archQ='',archEx=null,archId=null,archSel=false,archPick={};
 const $=s=>document.querySelector(s);
 let genSvg=null,genBusy=false,genFor=null;
 const WPE=(typeof WPG_EMBED!=='undefined')?WPG_EMBED:null;let GA=null;
@@ -3488,7 +3579,7 @@ function warmCard(){
 <h4>Warm-up ramp for ${esc(WP.STYLES[k].label)} ${infoBtn('ramp')}</h4>${rows}<button class="big" data-a="rampsave">Save warm-up ramp</button><button class="big" data-a="rampreset">Reset to the default for this style</button></div>`;
 }
 function say(t){}
-function confirm2(key,text){if(!/^(resetday|resetsaved|resetramp|skipex|endnone|bwdel|bwmove|delgym|bdel|stdel|spdel|delitem|sprem|setkind|clearplan|archive|archdel|skipsets|mstapply)/.test(key))return true;if(forceKey===key){forceKey=null;return true}askC={key:key,text:String(text).replace(/\s*Choose \w+ again.*$/,''),a:curA,el:curEl,backup:/^archive/.test(key)};return false}
+function confirm2(key,text){if(!/^(resetday|resetsaved|resetramp|skipex|endnone|bwdel|bwmove|hesave|hedelset|hedelex|delgym|bdel|stdel|spdel|delitem|sprem|setkind|clearplan|archive|archdel|skipsets|mstapply)/.test(key))return true;if(forceKey===key){forceKey=null;return true}askC={key:key,text:String(text).replace(/\s*Choose \w+ again.*$/,''),a:curA,el:curEl,backup:/^archive/.test(key)};return false}
 function applyTheme(){
  let s=document.getElementById('themevars');if(!s){s=document.createElement('style');s.id='themevars';document.head.appendChild(s)}
  const k=WP.themeOf(st),css=WP.themeCssFor(st);if(s.textContent!==css)s.textContent=css;
@@ -4265,8 +4356,25 @@ function calendarHtml(key,sel,marks,skips,defDate,moves){
  for(let d=1;d<=dim;d++){const k=c.y+'-'+('0'+(c.m+1)).slice(-2)+'-'+('0'+d).slice(-2);
   h+=`<button data-a="calpick" data-k="${key}" data-d="${k}" class="${marks.has(k)?'w':''}${skips&&skips.has(k)?' sk':''}${moves&&moves.has(k)?' mv':''}${k===sel?' sel':''}${k===tk?' td':''}">${d}${moves&&moves.has(k)?'<span class="mvar" aria-label="moved forward">&rarr;</span>':''}</button>`}
  return h+`</div><p class="small calleg"><span class="lg w"></span> workout &nbsp; ${skips?'<span class="lg sk"></span> skipped &nbsp; ':''}${moves&&moves.size?'<span class="lg mv"></span> &rarr; moved forward &nbsp; ':''}other days: no workout</p>`}
+function editView(w){
+ const e=hedit,d=e.d,u=st.settings.unit,G=WP.editGroups(d);
+ let h=`<div class="card"><h3>Edit workout</h3><p class="small">Change the date, weights and reps, add or delete sets, replace an exercise, or delete one. Nothing is saved until you tap Save changes and confirm.</p><label>Date<input type="date" id="hedate" value="${esc(d.date)}" max="${esc(today())}"></label></div>`;
+ G.forEach(g=>{
+  h+=`<div class="card"><div class="x1">${esc(g.name)}</div>`;
+  g.idxs.forEach(i=>{const r=d.sets[i],lbl=(r.kind==='warmup'?'Warm-up ':'Set ')+r.setNo+(r.side?' '+r.side:'');
+   h+=`<div class="xc"><b>${esc(lbl)}</b>`+(r.timed?`<label>Seconds<input id="hes${i}" type="number" inputmode="numeric" value="${esc(r.sIn)}"></label>`:`<label>Weight (${esc(u)}${r.ea?' ea':''})<input id="hew${i}" type="number" inputmode="decimal" step="any" value="${esc(r.wIn)}"></label><label>Reps<input id="her${i}" type="number" inputmode="numeric" value="${esc(r.rIn)}"></label>`)+`<button data-a="hesetdel" data-i="${i}">Delete this set</button></div>`});
+  h+=`<button data-a="heset" data-k="${esc(g.key)}">Add a set</button><button data-a="herep" data-k="${esc(g.key)}">Replace exercise</button><button data-a="hexdel" data-k="${esc(g.key)}">Delete exercise</button>`;
+  if(e.rep===g.key)h+=exSearch('hrep','hreppick',undefined,undefined,'Replace with (the sets and reps stay)')+'<button data-a="hrepcancel">Cancel replace</button>';
+  h+='</div>'});
+ return h+`<div class="card"><button class="big" data-a="hesave">Save changes</button><button class="big" data-a="hecancel">Cancel, change nothing</button></div>`}
+function heSync(){
+ if(!hedit)return;const d=hedit.d,v=id=>{const x=$(id);return x&&typeof x.value==='string'?x.value:null};
+ d.sets.forEach((r,i)=>{if(r.timed){const a=v('#hes'+i);if(a!==null)r.sIn=a}else{const a=v('#hew'+i),b=v('#her'+i);if(a!==null)r.wIn=a;if(b!==null)r.rIn=b}});
+ const dt=v('#hedate');if(dt)d.date=dt;
+}
 function histDetail(w){
- let h=`<div class="card"><h3>${esc(WP.dateLabel(w.date))}${w.duration?'<span class="small"> &middot; '+esc(w.duration)+'</span>':''}</h3><p class="small">${new Date(w.startedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}${w.endedAt?' to '+new Date(w.endedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''}</p>${w.resets.map(t=>`<p class="small resetnote">Workout reset on ${esc(new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</p>`).join('')}${mobLines(w.mob)}</div>`;
+ if(hedit&&hedit.sid===w.id)return editView(w);
+ let h=`<div class="card"><h3>${esc(WP.dateLabel(w.date))}${w.duration?'<span class="small"> &middot; '+esc(w.duration)+'</span>':''}</h3><p class="small">${new Date(w.startedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}${w.endedAt?' to '+new Date(w.endedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''}</p>${w.resets.map(t=>`<p class="small resetnote">Workout reset on ${esc(new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</p>`).join('')}${mobLines(w.mob)}<button data-a="hedit" data-id="${esc(w.id)}">Edit this workout</button></div>`;
  w.exercises.forEach((e,i)=>{const k=w.id+':'+i;h+=`<div class="card"><div class="x1">${esc(e.name)}</div>${e.archived?archivedNote(e):`<ul>${e.sets.map(s=>`<li>${setLine(s)}</li>`).join('')}</ul>`}${e.skipped?`<p class="small">${e.skipped} planned set${e.skipped===1?'':'s'} skipped</p>`:''}${e.note?`<button data-a="hnote" data-k="${esc(k)}">${hnote[k]?'Hide notes':'Notes'}</button>${hnote[k]?`<div class="edit notepanel">${esc(e.note)}</div>`:''}`:''}</div>`});
  return h}
 function cndCards(w){
@@ -4406,7 +4514,8 @@ function viewHistory(){
 <p class="small">Estimated 1RM, not tested: weight x (1 + reps / 30), working sets only. Reps in reserve are not used. For dumbbell exercises it is per hand.</p></div>`;
   return h;
  }
- const list=WP.historyByDate(st),cur=hdateD||list[0].date,mv=new Map((st.moves||[]).filter(m=>m&&m.from&&m.to&&m.from!==m.to).map(m=>[m.from,m.to]));
+ const list=WP.historyByDate(st);if(hedit&&!list.some(w=>w.id===hedit.sid))hedit=null;
+ const cur=hdateD||list[0].date,mv=new Map((st.moves||[]).filter(m=>m&&m.from&&m.to&&m.from!==m.to).map(m=>[m.from,m.to]));
  h+=`<div class="card"><h3>Pick a date</h3>${calendarHtml('hist',cur,new Set(list.map(w=>w.date)),new Set(st.skips.map(k=>k.date).filter(d=>!list.some(w=>w.date===d)&&!mv.has(d))),cur,mv)}</div>`;
  const ws=list.filter(w=>w.date===cur).sort((x,y)=>x.startedAt-y.startedAt);
  if(!ws.length){const sk=st.skips.filter(k=>k.date===cur);return h+`<div class="card"><p>No workout is saved on ${esc(WP.dateLabel(cur))}.</p>${mv.has(cur)?`<p class="small">&rarr; Moved forward: this workout was done on ${esc(WP.dateLabel(mv.get(cur)))}.</p>`:(sk.length?`<p class="small">Skipped or dropped: ${sk.map(k=>esc(k.reason)).join(', ')}</p>`:'')}</div>`}
@@ -4927,12 +5036,24 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
   else if(a==='mstapply'){if(confirm2('mstapply','This replaces My 12-week plan (Combined Master) and follows it from today. Your logged workouts are not changed.')){const r=WP.applyMasterPlan(st,mImp.parsed,mImp.maps,Date.now());msg='Plan updated: '+r.days+' workout days over '+r.weeks+' weeks, '+WP.dateLabel(r.first)+' to '+WP.dateLabel(r.last)+'. You now follow it from today.'+(r.created?' '+r.created+' new exercise'+(r.created===1?'':'s')+' added; set equipment and muscles in Settings > Exercises.':'')+(r.linked?' '+r.linked+' name'+(r.linked===1?'':'s')+' remembered.':'');mImp=null;planSub=null}}
   else if(a==='backupignore'){const off=$('#bkoff')&&$('#bkoff').checked;if(off){st.settings.backupRemind=false;msg='Backup reminders are off. Turn them back on in Settings > Backup, restore and export.'}else{st.settings.backupSnooze=Date.now()+(Number(st.settings.backupDays)||7)*86400000;msg='Ignored until the next reminder period.'}}
   else if(a==='backuplater'){st.settings.backupSnooze=Date.now()+86400000;msg='OK. I will remind you tomorrow.'}
-  else if(a==='hview'){hview=el.dataset.v;cndSel=null;if(el.dataset.v==='cond')cndDate=null;hdate=null;hdateD=null;repDate=null;hex=null;archEx=null;archId=null;archSel=false;archPick={};repSub=null;scrollTop=true}
+  else if(a==='hview'){hedit=null;hview=el.dataset.v;cndSel=null;if(el.dataset.v==='cond')cndDate=null;hdate=null;hdateD=null;repDate=null;hex=null;archEx=null;archId=null;archSel=false;archPick={};repSub=null;scrollTop=true}
   else if(a==='repsub'){repSub=el.dataset.s||null;scrollTop=true}
   else if(a==='setsub'){setSub=el.dataset.s||null;scrollTop=true}
   else if(a==='wkprev'||a==='wknext'){const f=WP.followInfo(st,Date.now());if(f){const cur=weekBrowse===null?f.week:weekBrowse;weekBrowse=Math.max(1,Math.min(f.of,cur+(a==='wknext'?1:-1)))}}
   else if(a==='plansub'){weekBrowse=null;planSub=el.dataset.s||null;planPos=null;editing={};scrollTop=true}
- else if(a==='hpickdate'){hdate=el.dataset.id||null}
+ else if(a==='hedit'){hedit={sid:el.dataset.id,d:WP.editStart(st,el.dataset.id),rep:null};exq.hrep='';scrollTop=true}
+  else if(a==='hecancel'){hedit=null;msg='No changes were made.';scrollTop=true}
+  else if(a==='heset'){heSync();WP.editAddSet(st,hedit.d,el.dataset.k)}
+  else if(a==='hesetdel'){heSync();if(confirm2('hedelset'+el.dataset.i,'Delete this set from the workout? It is only removed when you save the changes.'))WP.editDelSet(hedit.d,Number(el.dataset.i))}
+  else if(a==='hexdel'){heSync();const g=WP.editGroups(hedit.d).find(x=>x.key===el.dataset.k);if(g&&confirm2('hedelex'+el.dataset.k,'Delete '+g.name+' and all of its sets from this workout? It is only removed when you save the changes.'))WP.editDelExercise(hedit.d,el.dataset.k)}
+  else if(a==='herep'){heSync();hedit.rep=hedit.rep===el.dataset.k?null:el.dataset.k;exq.hrep=''}
+  else if(a==='hrepcancel'){hedit.rep=null}
+  else if(a==='hreppick'){heSync();WP.editReplace(st,hedit.d,hedit.rep,el.dataset.id);hedit.rep=null;exq.hrep=''}
+  else if(a==='hesave'){heSync();const d=hedit.d;WP.editCheck(st,d,Date.now());
+   const clash=d.date!==d.origDate?WP.editDateClash(st,d.sid,d.date):0;
+   const q='Save these changes to the workout from '+WP.dateLabel(d.origDate)+'?'+(d.date!==d.origDate?' It moves to '+WP.dateLabel(d.date)+'.':'')+(clash?' '+WP.dateLabel(d.date)+' already has '+(clash===1?'a saved workout':clash+' saved workouts')+'. Nothing there is overwritten or moved; both stay on that day.':'')+' Totals, estimated 1RMs and reports are recalculated.';
+   if(confirm2('hesave'+d.date,q)){const r=WP.editCommit(st,d,Date.now());hedit=null;hdateD=r.date;msg=(r.moved?'Saved and moved to '+WP.dateLabel(r.date)+'.':'Saved changes.');scrollTop=true}}
+  else if(a==='hpickdate'){hdate=el.dataset.id||null}
  else if(a==='hpickex'){hex=el.dataset.id||null;exq.hist=''}
  else if(a==='hnote'){const k=el.dataset.k;if(hnote[k])delete hnote[k];else hnote[k]=1}
  else if(a==='rpick'){rsel=el.dataset.id||null;rshow=false;genSvg=null;genFor=null}
@@ -5048,6 +5169,7 @@ function liveSearch(e){const t=e.target,f=t.dataset&&t.dataset.f;if(!f)return;
  if(f==='allexq'){allexQ=t.value;const b=document.getElementById('allexlist');if(b)b.innerHTML=allExList();return}
  if(f==='eqsearch'&&t.value!==eqq){eqq=t.value;eqRefresh()}}
 ['input','keyup','search','compositionend','paste'].forEach(n=>document.addEventListener(n,n==='paste'?e=>setTimeout(()=>liveSearch(e),0):liveSearch));
+['input','change'].forEach(n=>document.addEventListener(n,e=>{const t=e.target,id=t&&t.id;if(hedit&&id&&/^(hew|her|hes|hedate)/.test(id))heSync()}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()>pickerUntil)render();applyStayAwake()});document.addEventListener('cancel',()=>{pickerUntil=0},true);
 let wakeS=null;
 function applyStayAwake(){
