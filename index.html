@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.61</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.62</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
 .card,.plain{background:#fff;border-radius:14px;padding:14px;margin:12px 0}.warn{background:#fff1c9}label{display:block;margin:10px 0}input,select{font:inherit;width:100%;padding:12px;box-sizing:border-box;margin-top:4px}
 input[type=checkbox]{width:auto}button{font:inherit;padding:12px 16px;margin:6px 4px 6px 0;border-radius:10px;border:1px solid #17304b;background:#fff}button:disabled{opacity:.45}button.big{width:100%;background:#17304b;color:#fff;padding:16px}button.sel{background:#17304b;color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccd}nav button{flex:1;margin:0;border:0;border-radius:0;padding:18px 2px}nav .on{background:#17304b;color:#fff}
@@ -94,7 +94,7 @@ fieldset{border-color:var(--line2)}
 <nav><button data-r="now">Now</button><button data-r="plan">Plan</button><button data-r="history">History</button><button data-r="settings">Settings</button></nav>
 <script>
 (function(g){'use strict';
-const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.61';
+const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.62';
 const TEST_BUILD=false;
 const REST={
  heavy_squat:{label:'Heavy squat',min:180,max:300,def:240},
@@ -2585,7 +2585,7 @@ function restOfText(s){
  const a=+m[1],b=m[2]?+m[2]:a,k=m[3]==='min'?60:1;
  if(s.indexOf(';')>=0&&!m[2])return a*k;return b*k;
 }
-function parseMasterSheets(sheets){
+function parseMasterSheetsStrict(sheets){
  const weeks=[],unm={};let used=0;
  (sheets||[]).forEach(sh=>{
   if(!/^WK\d+/i.test(sh.name||''))return;
@@ -2611,6 +2611,58 @@ function parseMasterSheets(sheets){
  });
  return {weeks,unmatched:Object.keys(unm).map(k=>unm[k]),sheetsUsed:used};
 }
+// ---- 0.5.62: a master workbook in another layout (any tab names, Date + Exercise + Sets + reps columns, min/max rep columns, session header rows) is read too ----
+function masterRole(t){
+ t=String(t==null?'':t).toLowerCase().replace(/\u00d7/g,'x').replace(/[\u2013\u2014]/g,'-').replace(/[()\[\]:*#.]/g,' ').replace(/\s+/g,' ').trim();if(!t||t.length>60)return null;
+ if(/^(date|session date|workout date)$/.test(t))return 'date';
+ if(/^(day|weekday|day name|workout day|training day)$/.test(t))return 'day';
+ if(/^(exercises?|movements?|lifts?|exercise name|movement name|name|exercises? ?[\/&] ?\w+|exercise or \w+)$/.test(t))return 'ex';
+ if(/\b(min|minimum|low|lower)\b/.test(t)&&/\breps?\b/.test(t)||/^reps? ?(min|low)$/.test(t))return 'rmin';
+ if(/\b(max|maximum|high|upper)\b/.test(t)&&/\breps?\b/.test(t)||/^reps? ?(max|high)$/.test(t))return 'rmax';
+ if(/^((no|number) of sets|of sets|sets?|set count|rounds?|working sets?|target sets?|sets? ?[\/&] ?rounds?)$/.test(t))return 'sets';
+ if(/^(target reps?|reps?|rep range|repetitions|target|planned reps?|reps? ?[\/&] ?(time|secs?|seconds))$/.test(t))return 'reps';
+ if(/^((planned|start|starting|target|working|initial) )*(load|weight)( (lb|lbs|kg))?$/.test(t))return 'load';
+ if(/^(unit|units|unit ?[\/&] ?side)$/.test(t))return 'unit';
+ if(/^(segment|category|type|block|section|phase)$/.test(t))return 'seg';
+ if(/^rest( guide| time| period)?$/.test(t))return 'rest';
+ if(/^(notes?|comments?|cues?|coach(ing)? ?(notes?|cues?)?|planned effort.*|instructions?)$/.test(t))return 'note';
+ return null;
+}
+function parseMasterSheetsFlex(sheets){
+ const weeks=[],unm={};let used=0;
+ (sheets||[]).forEach(sh=>{
+  const g=sh.grid||[];let h=null;
+  for(let i=0;i<Math.min(g.length,15)&&!h;i++){
+   const o={};(g[i]||[]).forEach((c,ci)=>{const k=masterRole(c);if(k&&o[k]==null)o[k]=ci});
+   if(o.date!=null&&o.ex!=null&&o.sets!=null&&(o.reps!=null||(o.rmin!=null&&o.rmax!=null)))h={row:i,o:o};
+  }
+  if(!h)return;used++;const o=h.o,by={},order=[],hdrNames={};
+  for(let i=h.row+1;i<g.length;i++){
+   const r=g[i]||[],c=k=>k!=null?r[k]:null,date=wbDate(String(c(o.date)==null?'':c(o.date)).replace(/^\u0001date:/,''));if(!date)continue;
+   const name=String(c(o.ex)==null?'':c(o.ex)).trim();if(!name)continue;
+   const segv=String(c(o.seg)||'').trim(),setsV=String(c(o.sets)==null?'':c(o.sets)).trim().replace(/[\u2013\u2014]/g,'-');
+   const repV=o.reps!=null?String(c(o.reps)==null?'':c(o.reps)):'',lo=o.rmin!=null?String(c(o.rmin)||''):'',hi=o.rmax!=null?String(c(o.rmax)||''):'';
+   if(!setsV&&!repV&&!lo&&!hi){if(/header|session|workout|day\b/i.test(segv)||(name===name.toUpperCase()&&/[A-Z]{3}/.test(name)))hdrNames[date]=name.toLowerCase().replace(/(^|[\s\u2014\u2013\-\/(+&])([a-z])/g,(m,a,b)=>a+b.toUpperCase());continue}
+   if(/^(warm.?ups?|cool.?downs?|cooldown|stretch(es|ing)?)$/i.test(segv))continue;
+   const sets=parseInt(setsV,10);if(!(sets>=1))continue;
+   let min,max;
+   if(o.reps!=null&&repV){const rp=/^\s*(\d+)(?:\s*[\u2013-]\s*(\d+))?/.exec(repV.replace(/\u2013/g,'-'));if(!rp)continue;min=+rp[1];max=+(rp[2]||rp[1])}
+   else{const a=/(\d+)/.exec(lo||hi),b=/(\d+)/.exec(hi||lo);if(!a||!b)continue;min=Math.min(+a[1],+b[1]);max=Math.max(+a[1],+b[1])}
+   const m=exFromName(name);if(m.skip)continue;
+   if(!by[date]){by[date]={date,wd:new Date(date+'T12:00:00Z').getUTCDay(),name:'',items:[]};order.push(date)}
+   const unit=String(c(o.unit)||'').trim(),ld=String(c(o.load)==null?'':c(o.load)).trim();
+   const w=(ld===''||/bodyweight|assess|bare/i.test(ld)||/kg/i.test(unit+' '+ld)||/^\D/.test(ld)&&!/lb/i.test(ld))?null:wbNum(ld);
+   const note=String(c(o.note)||'').trim().slice(0,700);
+   const it={exId:m.id||null,alias:!!m.alias,name,sets,min,max,weight:w>0?w:null,rest:restOfText(o.rest!=null?c(o.rest):''),warm:(segv.toLowerCase()==='power'||(by[date].items.length===0&&w))?1:0,note,load:ld.slice(0,80),uni:/\/side|per side|each side|\/leg|each leg/i.test(unit+' '+name+' '+repV)};
+   if(!m.id)(unm[name.toLowerCase()]=unm[name.toLowerCase()]||{key:name.toLowerCase(),name,options:m.options||[],n:0}).n++;
+   by[date].items.push(it);
+  }
+  order.forEach(k=>{by[k].name=hdrNames[k]||String(((g.slice(h.row+1).find(r=>wbDate(String(r&&r[o.date]||'').replace(/^\u0001date:/,''))===k)||[])[o.day]||'')).trim()||k});
+  if(order.length)weeks.push({sheet:sh.name,days:order.sort().map(k=>by[k])});
+ });
+ return {weeks,unmatched:Object.keys(unm).map(k=>unm[k]),sheetsUsed:used};
+}
+function parseMasterSheets(sheets){const p=parseMasterSheetsStrict(sheets);return p.weeks.length?p:parseMasterSheetsFlex(sheets)}
 function masterPlanWeeks(st,parsed,maps,now){
  const today=dateKey(now),done=new Set(st.history.map(s=>s.date||dateKey(s.startedAt))),out=[];let skippedPast=0,skippedDone=0;
  (parsed.weeks||[]).forEach(w=>{
@@ -4150,35 +4202,91 @@ function parseSchemeCell(s){
  const m=/^(\d+)\s*x\s*(\d+)(?:\s*-\s*(\d+))?(?:\s*reps?)?$/.exec(s);
  if(!m)return null;return {sets:{min:+m[1],max:+m[1]},reps:{min:+m[2],max:m[3]?+m[3]:+m[2]}};
 }
+// ---- 0.5.62: the sheet reader works out the layout by itself (heading synonyms, separate min/max rep columns, session-title rows, columns found from the data when there are no usable headings) ----
+function hdrRole(t){
+ t=String(t==null?'':t).toLowerCase().replace(/\u00d7/g,'x').replace(/[\u2013\u2014]/g,'-').replace(/[()\[\]:*#.]/g,' ').replace(/\s+/g,' ').trim();if(!t||t.length>40)return null;
+ if(/^(scheme|sets ?x ?reps|sets ?[\/&+] ?reps|sets and reps|prescription|sets x rep range)$/.test(t))return 'scheme';
+ if(/\b(min|minimum|low|lower|from)\b/.test(t)&&/\b(reps?|repetitions)\b/.test(t)||/^(low|lower|from) ?(reps?)?$/.test(t)||/^reps? ?(min|low)$/.test(t))return 'rmin';
+ if(/\b(max|maximum|high|upper|to)\b/.test(t)&&/\b(reps?|repetitions)\b/.test(t)||/^(high|upper) ?(reps?)?$/.test(t)||/^reps? ?(max|high)$/.test(t))return 'rmax';
+ if(/^(exercises?|movements?|lifts?|exercise name|movement name|name|activity|activities|drills?|exercises? ?[\/&] ?\w+|exercise or \w+|exercise and \w+)$/.test(t))return 'ex';
+ if(/^((no|number|num) of sets|of sets|sets?|set count|rounds?|working sets?|target sets?|planned sets?|sets? ?[\/&] ?rounds?|rounds? ?[\/&] ?sets?)$/.test(t))return 'sets';
+ if(/^(reps?|rep range|reps ?\/ ?set|repetitions|target reps?|planned reps?|rep target|rep goal|reps? ?[\/&] ?(time|secs?|seconds|duration|distance)|reps? or time|reps? ?\/ ?secs?)$/.test(t))return 'reps';
+ if(/^(day|workout|session|day name|workout name|training day|day of week|workout day)$/.test(t))return 'day';
+ if(/^(date|session date|workout date)$/.test(t))return 'date';
+ if(/^(segment|category|type|block|section|phase|exercise type|movement type)$/.test(t))return 'seg';
+ if(/^((planned|start|starting|target|working|prescribed) )*(load|weight|lbs?|kg)( (lb|lbs|kg))?$/.test(t))return 'load';
+ if(/^(unit|units|unit ?[\/&] ?side)$/.test(t))return 'unit';
+ return null;
+}
+function sheetHdrOf(r){
+ const o={};r.forEach((c,i)=>{const k=hdrRole(c);if(k&&o[k]==null)o[k]=i});
+ const repsOk=o.reps!=null||(o.rmin!=null&&o.rmax!=null)||o.rmin!=null||o.rmax!=null;
+ return (o.ex!=null&&(o.sets!=null||repsOk||o.scheme!=null))?o:null;
+}
+function sheetInferHdr(rows){
+ const isTxt=c=>/[A-Za-z]{3}/.test(c)&&!/^\d/.test(c),isSet=c=>/^(\d{1,2})(\.0+)?$/.test(c)&&+c>=1&&+c<=12,isRep=c=>/^\d{1,3}(\.0+)?$/.test(c)||/^\d{1,3}\s*(?:-|\u2013|to)\s*\d{1,3}$/.test(c)||/^\d+\s*(sec|secs|s|min|mins)$/i.test(c);
+ for(let i=0;i<rows.length-2;i++){
+  const hr=rows[i];if(hr.filter(c=>c!=='').length<2)continue;
+  const numeric=hr.filter(c=>isSet(c)||isRep(c)).length>=2,start=numeric?i:i+1,data=[];
+  if(numeric&&i>0&&rows[i-1].some(c=>c!==''))continue;
+  for(let k=start;k<rows.length&&data.length<14;k++){if(rows[k].some(c=>c!==''))data.push(rows[k])}
+  if(data.length<3)continue;
+  const n=Math.max(...data.map(r=>r.length),hr.length),st=[];
+  for(let c=0;c<n;c++){let t=0,s=0,p=0,f=0;data.forEach(r=>{const v=(r[c]||'');if(v!==''){f++;if(isTxt(v))t++;if(isSet(v))s++;if(isRep(v))p++}});st.push({t:t,s:s,p:p,f:f})}
+  const need=Math.ceil(data.length*0.6);
+  let ex=-1;for(let c=0;c<n;c++){if(st[c].t>=need&&st[c].t>=st[c].f*0.8){ex=c;break}}
+  if(ex<0)continue;
+  let se=-1;for(let c=ex+1;c<n;c++){if(st[c].s>=need){se=c;break}}
+  if(se<0)continue;
+  let rp=-1;for(let c=se+1;c<n;c++){if(st[c].p>=need){rp=c;break}}
+  if(rp<0)continue;
+  return {row:numeric?-1:i,o:{ex:ex,sets:se,reps:rp},cols:[ex,se,rp]};
+ }
+ return null;
+}
+function prettyTitle(s){s=String(s||'').trim();if(s&&s===s.toUpperCase()&&/[A-Z]{3}/.test(s))s=s.toLowerCase().replace(/(^|[\s\u2014\u2013\-\/(+&])([a-z])/g,(m,a,b)=>a+b.toUpperCase());return s.replace(/\s+/g,' ')}
 function sheetToWorkouts(grid,sheetName,flags){
- const rows=grid.map(r=>(r||[]).map(c=>String(c==null?'':c).trim()));
- const H={ex:/^(exercises?|movements?|lifts?|exercise name|name)$/,sets:/^(sets?|# of sets|no\.? of sets)$/,reps:/^(reps?|rep range|reps\/set|repetitions)$/,scheme:/^(scheme|sets ?x ?reps|sets\/reps|sets & reps|sets and reps)$/,day:/^(day|workout|session|day name|workout name)$/};
- const hdrOf=r=>{const o={};r.forEach((c,i)=>{const t=c.toLowerCase();for(const k of Object.keys(H))if(o[k]==null&&H[k].test(t))o[k]=i});return (o.ex!=null&&(o.sets!=null||o.reps!=null||o.scheme!=null))?o:null};
- const workouts=[];let cur=null,hdr=null,title=null,blocks=0;
+ const rows=grid.map(r=>(r||[]).map(c=>String(c==null?'':c).trim()).map(c=>/^[-\u2013\u2014]+$/.test(c)?'':c));
+ const inferred=rows.some(r=>sheetHdrOf(r))?null:sheetInferHdr(rows);
+ const workouts=[];let cur=null,hdr=null,title=null,blocks=0,grp=null,skippedWarm=0;
  const open=label=>{cur={label:label,subtitle:null,exercises:[]};workouts.push(cur)};
- rows.forEach(r=>{
+ if(inferred&&inferred.row<0){hdr=inferred.o;blocks=1;flags.push('Sheet "'+sheetName+'" has no header row. The columns were worked out from the data: exercise names in column '+(inferred.cols[0]+1)+', sets in column '+(inferred.cols[1]+1)+', reps in column '+(inferred.cols[2]+1)+'.')}
+ rows.forEach((r,ri)=>{
   const filled=r.filter(c=>c!=='');if(!filled.length)return;
-  const h=hdrOf(r);
-  if(h){hdr=h;blocks++;cur=null;return}
+  const h=inferred&&ri===inferred.row?inferred.o:sheetHdrOf(r);
+  if(h){hdr=h;blocks++;cur=null;grp=null;if(inferred&&ri===inferred.row)flags.push('Sheet "'+sheetName+'" has no usable column headings. The columns were worked out from the data: exercise names in column '+(inferred.cols[0]+1)+', sets in column '+(inferred.cols[1]+1)+', reps in column '+(inferred.cols[2]+1)+'.');return}
   if(!hdr){if(filled.length===1)title=filled[0];return}
-  if(filled.length===1&&(/^(day|workout|week|session)\b/i.test(filled[0])||/:\s*$/.test(filled[0])||/^[A-Z][A-Z\s&\/-]{3,}$/.test(filled[0]))){title=filled[0].replace(/:\s*$/,'');cur=null;return}
-  let name=(r[hdr.ex]||'').replace(/^\s*(?:[A-Za-z]?\d{1,2}[.)]|[A-Za-z]\d?[.)])\s*/,'').trim();
+  if(filled.length===1&&(/^(day|workout|week|session)\b/i.test(filled[0])||/:\s*$/.test(filled[0])||/^[A-Z][A-Z\s&\/-]{3,}$/.test(filled[0]))){title=filled[0].replace(/:\s*$/,'');cur=null;grp=null;return}
+  const g=k=>k!=null?(r[k]||''):'';
+  let name=g(hdr.ex).replace(/^\s*(?:[A-Za-z]?\d{1,2}[.)]|[A-Za-z]\d?[.)])\s*/,'').trim();
   if(!name)return;
-  const dayv=hdr.day!=null?r[hdr.day]:'';
-  const setsC=hdr.sets!=null?r[hdr.sets]:'',repsC=hdr.reps!=null?r[hdr.reps]:'',schC=hdr.scheme!=null?r[hdr.scheme]:'';
-  if(/^(notes?|total|rest( day)?|warm.?ups?|cool.?down|cardio)\b/i.test(name)&&!setsC&&!repsC&&!schC)return;
-  const lab=dayv||title||(blocks>1?sheetName+' '+blocks:sheetName);
-  if(!cur||cur.label!==lab){cur=workouts.find(w=>w.label===lab&&w._blk===blocks)||null;if(!cur){open(lab);cur._blk=blocks}}
+  const dayv=g(hdr.day),datev=g(hdr.date).replace(/^\u0001date:/,''),segv=g(hdr.seg);
+  const setsC=g(hdr.sets),repsC=g(hdr.reps),schC=g(hdr.scheme),rminC=g(hdr.rmin),rmaxC=g(hdr.rmax),loadC=g(hdr.load),unitC=g(hdr.unit);
+  const noNums=!setsC&&!repsC&&!schC&&!rminC&&!rmaxC;
+  const key=datev||dayv;
+  if(noNums&&(/header|session|workout|day\b/i.test(segv)||(name===name.toUpperCase()&&/[A-Z]{3}/.test(name)&&(hdr.seg!=null||hdr.date!=null||hdr.day!=null)))){grp={key:key,title:prettyTitle(name)};cur=null;return}
+  if(hdr.seg!=null&&/^(warm.?ups?|cool.?downs?|cooldown|stretch(es|ing)?)$/i.test(segv.trim())){skippedWarm++;return}
+  if(/^(notes?|total|rest( day)?|warm.?ups?|cool.?down|cardio)\b/i.test(name)&&noNums)return;
+  const lab=(grp&&grp.key===key?grp.title:null)||dayv||datev||title||(blocks>1?sheetName+' '+blocks:sheetName);
+  if(!cur||cur.label!==lab){cur=workouts.find(w=>w.label===lab&&w._blk===blocks&&w._key===key)||null;if(!cur){open(lab);cur._blk=blocks;cur._key=key}}
   const fl=[];let sets=null,reps=null,tms=null;
   const sc=parseSchemeCell(schC)||parseSchemeCell(repsC)||parseSchemeCell(setsC);
   if(sc){sets=sc.sets;reps=sc.reps}
   else{
    if(schC)fl.push('The sets and reps cell "'+schC+'" could not be read.');
-   const a=parseSetsCell(setsC),b=parseRepsCell(repsC);tms=b.v?null:parseTimeCell(repsC);
+   const a=parseSetsCell(setsC);
+   let b;
+   if(hdr.reps==null&&(hdr.rmin!=null||hdr.rmax!=null)){
+    const lo=parseRepsCell(rminC||rmaxC),hi=parseRepsCell(rmaxC||rminC);
+    if(lo.v&&hi.v)b={v:{min:Math.min(lo.v.min,hi.v.min),max:Math.max(lo.v.max,hi.v.max)}};
+    else{const t1=parseTimeCell(rminC),t2=parseTimeCell(rmaxC||rminC);if(t1&&t2){b={};tms={lo:t1.lo,hi:t2.hi}}else b=(lo.absent&&hi.absent)?{absent:true}:{bad:true}}
+   }else{b=parseRepsCell(repsC);tms=b.v?null:parseTimeCell(repsC)}
    if(a.v)sets=a.v;else if(a.bad){sets={min:0,max:0};fl.push('The sets cell "'+setsC+'" could not be read.')}
-   if(b.v)reps=b.v;else if(tms){reps=null}else if(b.bad){reps={min:0,max:0};fl.push('The reps cell "'+repsC+'" could not be read (AMRAP and text are not supported).')}
+   if(b.v)reps=b.v;else if(tms){reps=null}else if(b.bad){reps={min:0,max:0};fl.push('The reps cell "'+(repsC||(rminC+' to '+rmaxC))+'" could not be read (AMRAP and text are not supported).')}
   }
-  cur.exercises.push({raw_row:filled.join(' | '),name_as_written:name,kind:/\s&\s|\s\+\s/.test(name)?'combo':(/\//.test(name)?'choice':'exercise'),sets:sets,reps:reps,flags:fl,...(tms?{timed_sec:tms.lo,timed_hi:tms.hi}:{})});
+  const ex={raw_row:filled.join(' | '),name_as_written:name,kind:/\s&\s|\s\+\s/.test(name)?'combo':(/\//.test(name)?'choice':'exercise'),sets:sets,reps:reps,flags:fl,...(tms?{timed_sec:tms.lo,timed_hi:tms.hi}:{})};
+  if(hdr.load!=null&&/^\d+(\.\d+)?$/.test(loadC)&&Number(loadC)>0&&!/kg/i.test(unitC))ex.weight=Number(loadC);
+  cur.exercises.push(ex);
  });
  if(!workouts.length&&!hdr){
   const w={label:sheetName,subtitle:null,exercises:[]};
@@ -4193,7 +4301,9 @@ function sheetToWorkouts(grid,sheetName,flags){
   });
   if(w.exercises.length>=3){workouts.push(w);flags.push('Sheet "'+sheetName+'" has no header row. Rows were read as name, sets, reps.')}
  }
- workouts.forEach(w=>{delete w._blk});
+ const wm=/^(?:wk|week|w)[\s_-]*0?(\d{1,2})\b/i.exec(String(sheetName||'').trim());
+ workouts.forEach(w=>{delete w._blk;delete w._key;if(wm&&workouts.length)w.week=+wm[1]});
+ if(skippedWarm)flags.push('Sheet "'+sheetName+'": '+skippedWarm+' warm-up and cool-down row'+(skippedWarm===1?'':'s')+' were left out.');
  return workouts.filter(w=>w.exercises.length);
 }
 
