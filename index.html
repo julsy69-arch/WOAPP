@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.60</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.61</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
 .card,.plain{background:#fff;border-radius:14px;padding:14px;margin:12px 0}.warn{background:#fff1c9}label{display:block;margin:10px 0}input,select{font:inherit;width:100%;padding:12px;box-sizing:border-box;margin-top:4px}
 input[type=checkbox]{width:auto}button{font:inherit;padding:12px 16px;margin:6px 4px 6px 0;border-radius:10px;border:1px solid #17304b;background:#fff}button:disabled{opacity:.45}button.big{width:100%;background:#17304b;color:#fff;padding:16px}button.sel{background:#17304b;color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccd}nav button{flex:1;margin:0;border:0;border-radius:0;padding:18px 2px}nav .on{background:#17304b;color:#fff}
@@ -94,7 +94,7 @@ fieldset{border-color:var(--line2)}
 <nav><button data-r="now">Now</button><button data-r="plan">Plan</button><button data-r="history">History</button><button data-r="settings">Settings</button></nav>
 <script>
 (function(g){'use strict';
-const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.60';
+const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.61';
 const TEST_BUILD=false;
 const REST={
  heavy_squat:{label:'Heavy squat',min:180,max:300,def:240},
@@ -3393,6 +3393,56 @@ window.PPApp={
   if(n){save();render()}return n},
  sessions:()=>(st.history||[]).map(s=>({id:s.id,date:s.date||'',startedAt:s.startedAt,endedAt:s.endedAt||null,title:s.title||''}))
 };
+// ---- 0.5.61: read a Google Sheet (read-only) straight into the sheet readers ----
+const GS_SCOPE='https://www.googleapis.com/auth/spreadsheets.readonly',GS_CLIENT='674007232289-th8hd5vmvrkq3i7h5d4kltgq0a19rlid.apps.googleusercontent.com';
+const GS_IDS={xls:'xlsfile',hist:'histfile',mst:'mstfile'},GS_FIELDS='properties.title,sheets(properties(title,sheetType,hidden),data(startRow,startColumn,rowData(values(effectiveValue,effectiveFormat.numberFormat.type))))';
+const gsState={};let gsTok=null;
+const gsEsc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function gsBox(k){let v='';try{v=localStorage.getItem('pp-gs-link-'+k)||''}catch(e){}
+ return `<div class="gsbox"><label>Or read a Google Sheet (paste its link)<input type="text" id="gslink-${k}" value="${gsEsc(v)}" placeholder="https://docs.google.com/spreadsheets/d/..." autocomplete="off"></label><button class="big" data-gs="${k}">Read from Google Sheets</button><p class="small" id="gsmsg-${k}">${gsEsc(gsState[k]||'The first time, Google asks you to allow read-only access to your Google Sheets. The app only reads the sheet you name, when you tap the button.')}</p></div>`}
+function gsSay(k,t){gsState[k]=t;const el=document.getElementById('gsmsg-'+k);if(el)el.textContent=t}
+function gsSheetId(s){s=String(s||'').trim();const m=/\/spreadsheets\/d\/([a-zA-Z0-9_-]{20,})/.exec(s);if(m)return m[1];return /^[a-zA-Z0-9_-]{20,}$/.test(s)?s:null}
+function gsCached(){if(gsTok&&gsTok.exp>Date.now()+60000)return gsTok.t;try{const s=JSON.parse(sessionStorage.getItem('pp-gs-tok')||'null');if(s&&s.exp>Date.now()+60000){gsTok=s;return s.t}}catch(e){}return null}
+function gsSave(t,sec){gsTok={t:t,exp:Date.now()+sec*1000};try{sessionStorage.setItem('pp-gs-tok',JSON.stringify(gsTok))}catch(e){}}
+function gsForget(){gsTok=null;try{sessionStorage.removeItem('pp-gs-tok')}catch(e){}}
+function gsLoadGis(){return new Promise((res,rej)=>{if(window.google&&window.google.accounts&&window.google.accounts.oauth2)return res();
+ const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error('Could not load Google sign-in. Check your connection.'));document.head.appendChild(s)})}
+function gsToken(){
+ const c=gsCached();if(c)return Promise.resolve(c);
+ const N=window.PPSyncNative;
+ if(N&&typeof N.sheetsToken==='function')return N.sheetsToken(GS_SCOPE).then(r=>{gsSave(r.accessToken,r.expiresIn||3300);return r.accessToken});
+ return gsLoadGis().then(()=>new Promise((res,rej)=>{
+  const hint=(window.PPSync&&window.PPSync.email&&window.PPSync.email())||undefined;
+  const tc=window.google.accounts.oauth2.initTokenClient({client_id:GS_CLIENT,scope:GS_SCOPE,prompt:'',hint:hint,
+   callback:r=>{if(r&&r.access_token){gsSave(r.access_token,Number(r.expires_in)||3300);res(r.access_token)}else rej(new Error((r&&(r.error_description||r.error))||'Google did not give access.'))},
+   error_callback:er=>rej(new Error(er&&er.type==='popup_closed'?'The Google window was closed before access was given.':(er&&er.message)||'Google sign-in failed.'))});
+  tc.requestAccessToken()}));
+}
+async function gsFetch(id){
+ const go=async tok=>fetch('https://sheets.googleapis.com/v4/spreadsheets/'+id+'?includeGridData=true&fields='+encodeURIComponent(GS_FIELDS),{headers:{Authorization:'Bearer '+tok}});
+ let r=await go(await gsToken());
+ if(r.status===401){gsForget();r=await go(await gsToken())}
+ if(!r.ok){let m='';try{m=((await r.json()).error||{}).message||''}catch(e){}
+  if(r.status===404)throw Error('Google could not find that sheet, or this Google account cannot open it.');
+  if(r.status===403&&/has not been used|disabled|not enabled/i.test(m))throw Error('The Google Sheets API is not turned on for this Google Cloud project. Turn it on in APIs and Services > Library, then try again.');
+  if(r.status===403)throw Error('This Google account is not allowed to read that sheet.');
+  if(r.status===400&&/not supported/i.test(m))throw Error('That file is an Excel file stored in Drive, not a Google Sheet. Open it in Google Sheets and choose File > Save as Google Sheets, then use the new link.');
+  throw Error('Google answered '+r.status+(m?': '+m:'')+'.')}
+ const t=await r.text();if(t.length>8e6)throw Error('This sheet is larger than 8 MB, which is too big for a workout sheet.');
+ return JSON.parse(t);
+}
+function gsPseudoFile(j){const title=String((j.properties&&j.properties.title)||'Google Sheet').replace(/\.(xlsx?|csv|gsheet|gdoc|gslides)$/i,'')+' (Google Sheet)';
+ sheetsFromApi(j,true);return {name:title,__sheets:d=>sheetsFromApi(j,d),text:async()=>'',arrayBuffer:async()=>new ArrayBuffer(0)}}
+function gsDeliver(k,f){const t=document.createElement('div');t.id=GS_IDS[k];t.files=[f];document.body.appendChild(t);try{t.dispatchEvent(new Event('change',{bubbles:true}))}finally{t.remove()}}
+function gsRun(k){
+ const inp=document.getElementById('gslink-'+k),id=gsSheetId(inp&&inp.value);
+ if(!id){gsSay(k,'Paste the link of the Google Sheet (it contains /spreadsheets/d/...).');return Promise.resolve()}
+ try{localStorage.setItem('pp-gs-link-'+k,inp.value.trim())}catch(e){}
+ gsSay(k,'Reading the sheet...');
+ return gsFetch(id).then(j=>{const f=gsPseudoFile(j);gsSay(k,'Read "'+f.name+'".');gsDeliver(k,f)}).catch(e=>gsSay(k,'Could not read the sheet: '+((e&&e.message)||e)));
+}
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button[data-gs]');if(b)gsRun(b.dataset.gs)});
+window.PPSheets={sheetId:gsSheetId,fromApi:sheetsFromApi,pseudoFile:gsPseudoFile};
 function cloudOn(){try{return !!(window.PPSync&&window.PPSync.signedIn&&window.PPSync.signedIn())}catch(e){return false}}
 function eraseLocal(){
  [KEY,KEY+'-lastgood',KEY+'-prerestore',KEY+'-unreadable-1',KEY+'-unreadable-2',KEY+'-restoremsg',KEY+'-presync',PDFLOG].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
@@ -4211,7 +4261,8 @@ async function readSheetFiles(files){
    const lower=String(f.name||'').toLowerCase();let sheets;
    if(/\.(gsheet|gdoc|gslides)$/.test(lower)){info.error='This is a Google Drive shortcut, not the sheet itself. Open the sheet in Google Sheets, choose File > Download > Microsoft Excel (.xlsx), then choose the downloaded file.';continue}
    if(/\.xls$/.test(lower)){info.error='Old .xls files cannot be read. In Excel use Save As and choose Excel Workbook (.xlsx) or CSV.';continue}
-   if(/\.(csv|tsv|txt)$/.test(lower)){sheets=[{name:String(f.name).replace(/\.\w+$/,''),grid:csvToGrid(await f.text())}]}
+   if(f.__sheets){sheets=f.__sheets(true);sheets.forEach(s=>{s.grid=s.grid.map(r=>(r||[]).map(c=>(typeof c==='string'&&c.charCodeAt(0)===1)?(dateRangeText(c)||c.replace(/^\u0001date:/,'')):c))})}
+   else if(/\.(csv|tsv|txt)$/.test(lower)){sheets=[{name:String(f.name).replace(/\.\w+$/,''),grid:csvToGrid(await f.text())}]}
    else{const buf=await f.arrayBuffer(),zb=new Uint8Array(buf);if(!/\.xlsx$/.test(lower)&&!(zb[0]===0x50&&zb[1]===0x4B)){sheets=[{name:String(f.name||'Sheet').replace(/\.\w+$/,''),grid:csvToGrid(await f.text())}]}else{sheets=await xlsxToSheets(buf,{dates:true})}sheets.forEach(s=>{s.grid=s.grid.map(r=>(r||[]).map(c=>(typeof c==='string'&&c.charCodeAt(0)===1)?(dateRangeText(c)||c.replace(/^\u0001date:/,'')):c))})}
    const d=sheetsToDraft(sheets,f.name);
    if(!d.workouts.length){info.error='No workout table was found. The sheet needs a header row with Exercise and Sets and/or Reps columns (or one row per exercise: name, sets, reps).';continue}
@@ -4223,11 +4274,42 @@ async function readSheetFiles(files){
  return out;
 }
 async function readWorkbookSheets(f){
+ if(f.__sheets)return f.__sheets(false);
  const lower=String(f.name||'').toLowerCase();
  if(/\.(gsheet|gdoc|gslides)$/.test(lower))throw Error('This is a Google Drive shortcut, not the sheet itself. Open the sheet in Google Sheets, choose File > Download > Microsoft Excel (.xlsx), then choose the downloaded file.');
  if(/\.xls$/.test(lower))throw Error('Old .xls files cannot be read. In Excel use Save As and choose Excel Workbook (.xlsx) or CSV.');
  if(/\.(csv|tsv|txt)$/.test(lower))return [{name:String(f.name).replace(/\.\w+$/,''),grid:csvToGrid(await f.text())}];
  {const buf=await f.arrayBuffer(),zb=new Uint8Array(buf);if(!/\.xlsx$/.test(lower)&&!(zb[0]===0x50&&zb[1]===0x4B))return [{name:String(f.name||'Sheet').replace(/\.\w+$/,''),grid:csvToGrid(await f.text())}];return await xlsxToSheets(buf)}
+}
+// ---- 0.5.61: a Google Sheets API answer turned into the same sheets the .xlsx reader gives (dates:true marks date cells like the .xlsx path) ----
+function sheetsFromApi(j,dates){
+ const out=[];
+ (j&&j.sheets||[]).forEach(sh=>{
+  const p=sh.properties||{};if(p.hidden||(p.sheetType&&p.sheetType!=='GRID'))return;
+  const grid=[];
+  (sh.data||[]).forEach(d=>{
+   const r0=d.startRow||0,c0=d.startColumn||0;
+   (d.rowData||[]).forEach((rd,ri)=>{
+    const R=r0+ri;if(R>=SHEET_MAX_ROWS)return;
+    const row=grid[R]||(grid[R]=[]);
+    (rd&&rd.values||[]).forEach((c,ci)=>{
+     const C=c0+ci;if(C>=200)return;
+     let val='';const ev=c&&c.effectiveValue;
+     if(ev){
+      if(ev.numberValue!==undefined){const nf=c.effectiveFormat&&c.effectiveFormat.numberFormat&&c.effectiveFormat.numberFormat.type;
+       val=(dates&&(nf==='DATE'||nf==='DATE_TIME'))?'\u0001date:'+ev.numberValue:String(ev.numberValue)}
+      else if(ev.stringValue!==undefined)val=ev.stringValue;
+      else if(ev.boolValue!==undefined)val=ev.boolValue?'TRUE':'FALSE';
+     }
+     while(row.length<C)row.push('');row[C]=val;
+    });
+   });
+  });
+  for(let i=0;i<grid.length;i++)if(!grid[i])grid[i]=[];
+  out.push({name:String(p.title==null?'Sheet '+(out.length+1):p.title),grid:grid});
+ });
+ if(!out.length)throw Error('No readable sheets were found in this Google Sheet.');
+ return out;
 }
 // ---- 0.5.19 sheets end ----
 const PDF_STYLE_WORDS=[['hypertrophy',/hypertrophy|muscle[- ]building|muscle gain|build muscle/i],['bodybuilding',/bodybuilding/i],['powerbuilding',/powerbuilding/i],['powerlifting',/powerlifting/i],['strength',/\bstrength\b/i],['endurance',/\bendurance\b/i],['weightloss',/weight loss|fat loss|lose weight/i]];
@@ -4313,7 +4395,7 @@ async function readPdfFiles(files){
  return out;
 }
 function xlsBlock(){
- let h=`<div class="card"><h3>Read an Excel or CSV sheet</h3><p class="small">Choose one or more .xlsx or .csv files. The app reads them on your device (nothing is uploaded) and fills the draft box above. Each sheet needs a header row with Exercise and Sets and/or Reps columns, or one row per exercise (name, sets, reps). A Day or Workout column, or a title row such as "Day 1 - Push", splits a sheet into several workouts. Old .xls files must be saved as .xlsx or CSV first. After you review the rows, the default destination is Stored workouts.</p><label>Excel or CSV files<input type="file" id="xlsfile" accept=".xlsx,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/vnd.google-apps.spreadsheet" multiple></label>`;
+ let h=`<div class="card"><h3>Read an Excel or CSV sheet</h3><p class="small">Choose one or more .xlsx or .csv files. The app reads them on your device (nothing is uploaded) and fills the draft box above. Each sheet needs a header row with Exercise and Sets and/or Reps columns, or one row per exercise (name, sets, reps). A Day or Workout column, or a title row such as "Day 1 - Push", splits a sheet into several workouts. Old .xls files must be saved as .xlsx or CSV first. After you review the rows, the default destination is Stored workouts.</p><label>Excel or CSV files<input type="file" id="xlsfile" accept=".xlsx,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/vnd.google-apps.spreadsheet" multiple></label>${gsBox('xls')}`;
  if(xlsInfo){
   if(xlsInfo.busy)h+='<p><b>Reading...</b></p>';
   else if(xlsInfo.error)h+=`<p class="warnnote">${esc(xlsInfo.error)}</p>`;
@@ -4434,7 +4516,7 @@ function viewCondensed(){
  day.forEach(w=>{h+=cndCards(w)});
  return h}
 function viewHistImport(){
- let h=histBar('Import history')+`<div class="card"><h2>Import history from Excel</h2><p class="small">Choose your Workout History workbook, or a history export made by this app. Days that are already in the app are skipped, so nothing is duplicated. Nothing changes until you tap Import.</p><label>Excel or CSV file<input type="file" id="histfile" accept=".xlsx,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/vnd.google-apps.spreadsheet"></label></div>`;
+ let h=histBar('Import history')+`<div class="card"><h2>Import history from Excel</h2><p class="small">Choose your Workout History workbook, or a history export made by this app. Days that are already in the app are skipped, so nothing is duplicated. Nothing changes until you tap Import.</p><label>Excel or CSV file<input type="file" id="histfile" accept=".xlsx,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/vnd.google-apps.spreadsheet"></label>${gsBox('hist')}</div>`;
  if(!hImp)return h;
  if(hImp.busy)return h+'<div class="card"><b>Reading...</b></div>';
  if(hImp.error)return h+`<div class="card"><p class="warnnote">${esc(hImp.error)}</p></div>`;
@@ -4456,7 +4538,7 @@ function viewHistImport(){
  h+=`<button class="big" data-a="himpgo" ${chosen.length&&!pend?'':'disabled'}>Import ${chosen.length} day${chosen.length===1?'':'s'}</button>${pend?'<p class="small">Choose an exercise for each name above first.</p>':''}`;
  return h}
 function viewMasterImport(){
- let h=`<div class="card"><h2>Update plan from your master workbook</h2><p class="small">Choose the Combined Workout Master (Excel). The app rebuilds <b>My 12-week plan (Combined Master)</b> from today to the last week in the file and follows it from today. Days before today, and days that already have a saved workout, are left out. Your logged workouts are not changed.</p><label>Excel file<input type="file" id="mstfile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.google-apps.spreadsheet"></label></div>`;
+ let h=`<div class="card"><h2>Update plan from your master workbook</h2><p class="small">Choose the Combined Workout Master (Excel). The app rebuilds <b>My 12-week plan (Combined Master)</b> from today to the last week in the file and follows it from today. Days before today, and days that already have a saved workout, are left out. Your logged workouts are not changed.</p><label>Excel file<input type="file" id="mstfile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.google-apps.spreadsheet"></label>${gsBox('mst')}</div>`;
  if(!mImp)return h;
  if(mImp.busy)return h+'<div class="card"><b>Reading...</b></div>';
  if(mImp.error)return h+`<div class="card"><p class="warnnote">${esc(mImp.error)}</p></div>`;
@@ -5522,7 +5604,7 @@ window.addEventListener('DOMContentLoaded',()=>{load();render();setInterval(tick
   });
   if(typeof MutationObserver==='function')new MutationObserver(injectCard).observe(document.body,{childList:true,subtree:true});
   injectCard();
-  window.PPSync={eraseCloud:eraseCloud,signedIn:function(){return !!user},run:run,signIn:signIn,signOut:signOut,state:function(){return {user:user,meta:meta,remote:remote}}};
+  window.PPSync={email:function(){return user&&user.email||''},eraseCloud:eraseCloud,signedIn:function(){return !!user},run:run,signIn:signIn,signOut:signOut,state:function(){return {user:user,meta:meta,remote:remote}}};
  }catch(e){try{console.warn('sync: not active',e)}catch(_){}}
 })();
 
