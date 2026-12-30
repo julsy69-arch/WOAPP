@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.62</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.63</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
 .card,.plain{background:#fff;border-radius:14px;padding:14px;margin:12px 0}.warn{background:#fff1c9}label{display:block;margin:10px 0}input,select{font:inherit;width:100%;padding:12px;box-sizing:border-box;margin-top:4px}
 input[type=checkbox]{width:auto}button{font:inherit;padding:12px 16px;margin:6px 4px 6px 0;border-radius:10px;border:1px solid #17304b;background:#fff}button:disabled{opacity:.45}button.big{width:100%;background:#17304b;color:#fff;padding:16px}button.sel{background:#17304b;color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccd}nav button{flex:1;margin:0;border:0;border-radius:0;padding:18px 2px}nav .on{background:#17304b;color:#fff}
@@ -94,7 +94,7 @@ fieldset{border-color:var(--line2)}
 <nav><button data-r="now">Now</button><button data-r="plan">Plan</button><button data-r="history">History</button><button data-r="settings">Settings</button></nav>
 <script>
 (function(g){'use strict';
-const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.62';
+const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.63';
 const TEST_BUILD=false;
 const REST={
  heavy_squat:{label:'Heavy squat',min:180,max:300,def:240},
@@ -730,10 +730,12 @@ function seqWeights(st,it,N,mode){
  const exId=it.exId,u=unitOf(st,exId),L=lastOf(st,exId),q=L&&L.seq;
  const pl=it.weight>0?it.weight:0;
  if(q&&q.mode===mode&&q.n===N&&Array.isArray(q.sets)&&q.sets.length===N&&q.planned===pl&&q.sets.every(s=>s&&s.next>0)){
-  return {ws:seqFix(st,exId,q.sets.map(s=>s.next),mode),hist:true,top:null};
+  const dlf=deloadF(st);
+  return {ws:seqFix(st,exId,q.sets.map(s=>dlf?snapLoad(st,exId,s.next*dlf,u).weight:s.next),mode),hist:true,top:null};
  }
  let top=pl>0?pl:(L&&L.next>0?L.next:(L&&L.weight>0?L.weight:0));
  if(!(top>0))return null;
+ {const dlf=deloadF(st);if(dlf)top=top*dlf}
  const pct=setPctOf(st)/100,a=seqAnchor(mode,N),ws=new Array(N);
  ws[a]=snapLoad(st,exId,top,u).weight;
  const dir=mode==='pyramid'?-1:1;
@@ -863,14 +865,17 @@ function ensure(st,now){
 function newState(now){const st=ensure({app:APP,schema:SCHEMA,settings:{unit:'lb',warmup:true,plate125:false,warmupRest:60,theme:DEFAULT_THEME},gear:gearDefaults(),plan:TEST_BUILD?testPlan():emptyPlan(),session:null,history:[],last:{},recent:[]},now);
  if(TEST_BUILD)loadMyGear(st);
  return st}
-function startSession(st,dayId,now,locId){
+function startSession(st,dayId,now,locId,opts){
  const day=st.plan.days.find(d=>d.id===dayId);if(!day)throw Error('Unknown day');
  if(!day.items.length)throw Error('This day has no exercises yet');
  const lid=locById(st,locId||st.gear.active)?(locId||st.gear.active):fallbackLoc(st);
  st.gear.active=lid;
  st.session={id:'s'+now,dayId,date:dateKey(now),startedAt:now,locId:lid,idx:0,sets:[],warmupDone:{},warmupSkipped:{},extra:{},swap:{},noSwap:{},ackIdx:-1,restEnd:null,restPlanned:0,restKind:null,restExId:null,restUndo:null};
+ {const f=opts&&Number(opts.deload);if(f>=0.1&&f<1)st.session.deload=Math.round(f*1000)/1000}
  return st.session;
 }
+function deloadF(st){const f=st&&st.session&&st.session.deload;return f>0&&f<1?f:null}
+function deloadTxt(st){const f=deloadF(st);return f?Math.round(f*100)+'%':''}
 function dayOf(st){return st.plan.days.find(x=>x.id===st.session.dayId)||{id:st.session.dayId,name:'Workout',items:[]}}
 function dayLabel(st,id){const i=st.plan.week.indexOf(id);if(i>=0)return DAYNAMES[i];const d=st.plan.days.find(x=>x.id===id);return d&&d.name?d.name:'Workout'}
 function currentItem(st){const s=st.session;if(!s)return null;return dayOf(st).items[s.idx]||null}
@@ -920,8 +925,8 @@ function pendingWarmup(st,cfg){
  const s=st.session;if(s.warmupSkipped[it.exId])return [];
  if(workSetsFor(st,it.exId).length)return [];
  const done=s.warmupDone[it.exId]||0,c=Object.assign(cfgFor(st,it.exId),cfg||{});
- if(Array.isArray(it.ramp)&&it.ramp.length)return it.ramp.map(r=>({weight:r.weight,reps:r.reps,restSec:c.warmupRestSec})).slice(done);
- let lo2=lastOf(st,it.exId);if(st.settings.autoInc===false&&lo2&&lo2.next>lo2.weight)lo2=Object.assign({},lo2,{next:lo2.weight});let w=nextWeight(it,[],lo2);if(seqActive(st,it)){const SW=seqWeights(st,it,it.sets,setModeOf(st,it));if(SW&&SW.ws[0]>0)w=SW.ws[0]}if(!w)return [];
+ if(Array.isArray(it.ramp)&&it.ramp.length){const f=deloadF(st);return it.ramp.map(r=>({weight:f?(c.snapList?c.snapList(r.weight*f):roundTo(r.weight*f,c.inc||5)):r.weight,reps:r.reps,restSec:c.warmupRestSec})).slice(done)}
+ let lo2=lastOf(st,it.exId);if(st.settings.autoInc===false&&lo2&&lo2.next>lo2.weight)lo2=Object.assign({},lo2,{next:lo2.weight});let w=nextWeight(it,[],lo2);let dlSc=true;if(seqActive(st,it)){const SW=seqWeights(st,it,it.sets,setModeOf(st,it));if(SW&&SW.ws[0]>0){w=SW.ws[0];dlSc=false}}if(dlSc){const f=deloadF(st);if(f&&w>0)w=w*f}if(!w)return [];
  return warmupRamp(w,c,st.plan.style).slice(done);
 }
 function guide(st,cfg){
@@ -956,6 +961,8 @@ function guide(st,cfg){
   else if(it.weight>0){weight=it.weight;why='Planned weight'}
   else if(lastW&&lastW.weight>0){weight=lastW.weight;why='From your last workout'}
   else why=''
+ }else if(deloadF(st)){
+  weight=sets[n-1].weight;why='De-Load '+deloadTxt(st)+': the weight stays the same for every set today.'
  }else{
   const p=planNext(it,sets,cfg);weight=p.weight;why=p.why;if(st.settings.autoInc===false&&p.weight>sets[n-1].weight){weight=sets[n-1].weight;why='Same weight as your last set (automatic weight increase is off)'}if(uni&&wn%2===1){weight=sets[n-1].weight;why='Same as the '+sideWordOf(it,wn-1)+' side'}
   if(!(weight>0)&&weight!==0){weight=sets[n-1].weight;why='Fallback: same as previous set'}
@@ -965,6 +972,8 @@ function guide(st,cfg){
     sub:'Set '+setNo+' of '+of,text:'Next weight ('+fmtW(weight)+' '+unit+') is below the '+fmtW(cfg.bar)+' '+unit+' bar. Switch to an alternative that can go lower?',why:p.why};
   }
  }
+ {const dlf=deloadF(st);
+  if(dlf&&!seq&&n===0&&weight>0&&(!sw||(sw.id&&st.last[sw.id]&&st.last[sw.id].weight===weight))){const w0=weight;weight=weight*dlf;if(!(sp&&sp.mode==='stack'))weight=cfg.snapList(weight);why=(why?why+'. ':'')+'De-Load '+deloadTxt(st)+' of '+fmtW(w0)+'.'}}
  if(n===0&&!sw&&weight>0&&!(sp&&sp.mode==='stack')){const snapped=cfg.snapList(weight);if(Math.abs(snapped-weight)>1e-9){why=(why?why+'. ':'')+'Saved '+fmtW(weight)+', loads as '+fmtW(snapped);weight=snapped}}
  if(sp&&sp.mode==='stack'&&(weight==null||weight===''))why=(why?why+' ':'')+'This stack runs '+sp.min+' to '+sp.max+' in steps of '+sp.inc+'.';
  if(sp&&sp.mode==='stack'&&weight!=null&&weight!==''&&!onStack(weight,sp)){weight=snapStack(weight,sp);why=(why?why+' ':'')+'Moved to the nearest pin on the stack ('+weight+').'}
@@ -1057,7 +1066,7 @@ function endSession(st,now){
  s.endedAt=now;restorePlanAfterSession(st);
  const lastByKey={},prev={};
  for(const r of s.sets)if(r.kind==='work'&&r.weight>0){const key=r.alt?r.altId:(r.lk||r.exId);if(key)lastByKey[key]=r}
- for(const key of Object.keys(lastByKey)){
+ for(const key of (s.deload?[]:Object.keys(lastByKey))){
   const r=lastByKey[key],rec={weight:r.weight,reps:r.reps,date:s.id};
   if(Number.isFinite(r.rir))rec.rir=r.rir;
   if(!r.alt){
@@ -1379,7 +1388,7 @@ function historyByDate(st){
    ex[idx[key]].sets.push({kind:r.kind,setNo:r.setNo,side:r.side||'',weight:showWeight(st,r),reps:r.reps,rir:rirShown(st,r),assumed:r.rirSource==='assumed',ea:recEa(r),failure:!!r.failure});
   }
   (s.archived||[]).forEach(a=>ex.push({exId:a.exId,name:a.name,sets:[],note:'',archived:true,archiveId:a.archiveId,deleted:archiveGone(st,a.archiveId)}));
-  out.push({id:s.id,date:s.date||dateKey(s.startedAt),startedAt:s.startedAt,endedAt:s.endedAt||null,duration:durText(s),dayId:s.dayId,exercises:ex,resets:(s.resets||[]).slice(),mob:s.mob||null});
+  out.push({id:s.id,date:s.date||dateKey(s.startedAt),startedAt:s.startedAt,endedAt:s.endedAt||null,duration:durText(s),dayId:s.dayId,exercises:ex,resets:(s.resets||[]).slice(),mob:s.mob||null,deload:s.deload||null});
  }
  return out.sort((a,b)=>b.startedAt-a.startedAt);
 }
@@ -1672,7 +1681,7 @@ function refreshLast(st,keys,sid){
  for(const key of keys){
   if(!key)continue;
   let best=null;
-  for(const s of st.history){if(!s||!Array.isArray(s.sets))continue;if(s.sets.some(r=>r.kind==='work'&&r.weight>0&&editSetKey(r)===key)&&(!best||s.startedAt>best.startedAt))best=s}
+  for(const s of st.history){if(!s||!Array.isArray(s.sets)||s.deload)continue;if(s.sets.some(r=>r.kind==='work'&&r.weight>0&&editSetKey(r)===key)&&(!best||s.startedAt>best.startedAt))best=s}
   const cur=st.last[key];
   if(!best){if(cur&&cur.date===sid)delete st.last[key];continue}
   if(!(best.id===sid||(cur&&cur.date===sid)))continue;
@@ -2844,7 +2853,7 @@ function backupDue(st,now){
 
   function editedStock(st){return Object.keys(st.exEdit||{}).filter(id=>EXMAP.get(id)&&!EXMAP.get(id).user)}
 
-  return {aliasesOf,addAlias,unlinkAlias,aliasSetCount,applyExEdits,exerciseForm,saveExercise,deleteUserExercise,restoreMuscles,restoreAllMuscles,editedStock,reportExcluded:reportExcluded,userMuscles:userMuscles,parseHistorySheets,applyHistoryImport,parseMasterSheets,masterPlanWeeks,applyMasterPlan,backupDue,exFromName,refreshLast,discardSession,dropStaleEmpty,addPersonal,PERSONAL,purgeTestData,applyRampOverrides,setStyleRamp,resetStyleRamp,MOB_LIB,mobById,mobSpec,mobStart,mobGo,mobTick,mobCancel,mobSideWord,mobilityPlan,mapCoverage,GUIDE,guideUrl,xlsxBuild,exportSheets,crc32,THEME_BG,THEME_BTN,THEME_BG_KEYS,THEME_BTN_KEYS,THEME_LABEL,THEME_SWATCH,themeVars,themeColors,themeVarsFor,themeCssFor,setThemeColors,resetTheme,contrastRatio,mixHex,archivePreview,archiveExercise,archiveList,archiveInfo,archiveRows,deleteArchives,archivedSetsFor,allSetsFor,archiveGone,skipPreview,skipRemaining,skipExercise,sideRestSecs,incChoices,minIncOf,setLocMinInc,locMinInc,autoSkipEarlier,bodyOf,fridayOf,addBody,moveBody,delBody,lifetimeTotals,sessionById,editStart,editGroups,editAddSet,editDelSet,editDelExercise,editReplace,editDateClash,editCheck,editCommit,syncBody,bodyDaily,bodyWeeks,durText,addPreloaded,PRELOAD,timeSplit,isUni,approveImportTo,defaultImportDest,multiWeek,storedList:list,saveStored,storeDay,renameStored,deleteStored,placeStored,addTestStored,pdfProbe,planList:plans,planKind,weekSummary,savePlan,addWeek,copyLastWeek,removeLastWeek,replaceWeek,renamePlan,deletePlan,applyPlanWeek,startFollow,stopFollow,followInfo,syncFollow,advanceFollow,createWorkout,renameWorkout,saveNewWorkout,deleteWorkout,otherWorkouts,makeProgram,MAX_PROGRAM_WEEKS};
+  return {aliasesOf,addAlias,unlinkAlias,aliasSetCount,applyExEdits,exerciseForm,saveExercise,deleteUserExercise,deloadF,deloadTxt,restoreMuscles,restoreAllMuscles,editedStock,reportExcluded:reportExcluded,userMuscles:userMuscles,parseHistorySheets,applyHistoryImport,parseMasterSheets,masterPlanWeeks,applyMasterPlan,backupDue,exFromName,refreshLast,discardSession,dropStaleEmpty,addPersonal,PERSONAL,purgeTestData,applyRampOverrides,setStyleRamp,resetStyleRamp,MOB_LIB,mobById,mobSpec,mobStart,mobGo,mobTick,mobCancel,mobSideWord,mobilityPlan,mapCoverage,GUIDE,guideUrl,xlsxBuild,exportSheets,crc32,THEME_BG,THEME_BTN,THEME_BG_KEYS,THEME_BTN_KEYS,THEME_LABEL,THEME_SWATCH,themeVars,themeColors,themeVarsFor,themeCssFor,setThemeColors,resetTheme,contrastRatio,mixHex,archivePreview,archiveExercise,archiveList,archiveInfo,archiveRows,deleteArchives,archivedSetsFor,allSetsFor,archiveGone,skipPreview,skipRemaining,skipExercise,sideRestSecs,incChoices,minIncOf,setLocMinInc,locMinInc,autoSkipEarlier,bodyOf,fridayOf,addBody,moveBody,delBody,lifetimeTotals,sessionById,editStart,editGroups,editAddSet,editDelSet,editDelExercise,editReplace,editDateClash,editCheck,editCommit,syncBody,bodyDaily,bodyWeeks,durText,addPreloaded,PRELOAD,timeSplit,isUni,approveImportTo,defaultImportDest,multiWeek,storedList:list,saveStored,storeDay,renameStored,deleteStored,placeStored,addTestStored,pdfProbe,planList:plans,planKind,weekSummary,savePlan,addWeek,copyLastWeek,removeLastWeek,replaceWeek,renamePlan,deletePlan,applyPlanWeek,startFollow,stopFollow,followInfo,syncFollow,advanceFollow,createWorkout,renameWorkout,saveNewWorkout,deleteWorkout,otherWorkouts,makeProgram,MAX_PROGRAM_WEEKS};
 })();
 
 
@@ -3784,9 +3793,13 @@ function exResultsHtml(key,action,di,ii){
 function exSearch(key,action,di,ii,label){
  return `<label>${esc(label)}<input data-f="exq:${esc(key)}" type="text" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type to search, for example incline dumbbell" value="${esc(exq[key]||'')}"></label><div class="pickres" id="exres-${esc(key)}" data-action="${action}" data-di="${di===undefined?'':di}" data-ii="${ii===undefined?'':ii}">${exResultsHtml(key,action,di,ii)}</div>`}
 function optsFor(list,sel){return list.map(([v,l])=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(l)}</option>`).join('')}
+let deloadOn=false,deloadPct=60;
+function deloadOpts(){return deloadOn?{deload:deloadPct/100}:null}
+function deloadBox(){
+ return `<div class="dlbox"><label><input data-f="dlon" type="checkbox" ${deloadOn?'checked':''}> De-Load</label>${deloadOn?`<label>Percent of normal weight<input data-f="dlpct" type="number" inputmode="numeric" min="10" max="100" step="1" value="${deloadPct}"></label><p class="small">Every planned weight for this workout, warm-ups included, is set to ${deloadPct}% of normal. Sets and reps stay the same, and the weight stays the same for every set. This workout does not change the weights the app plans next time.</p>`:''}</div>`}
 function beginStart(dayId){
  const miss=WP.equipmentCheck(st,dayId,st.gear.active);
- if(!miss.length||WP.missingGearMode(st)==='off'){WP.startSession(st,dayId,Date.now(),st.gear.active);rirSel=null;startPick=null;return}
+ if(!miss.length||WP.missingGearMode(st)==='off'){WP.startSession(st,dayId,Date.now(),st.gear.active,deloadOpts());deloadOn=false;rirSel=null;startPick=null;return}
  if(WP.missingGearMode(st)==='auto'){
   const r=WP.autoReplacements(st,miss);
   if(!r.left.length){doStart(dayId,r.picks,true);return}
@@ -3794,7 +3807,7 @@ function beginStart(dayId){
  startPick={dayId:dayId,locId:st.gear.active,items:miss,picks:{},auto:{}};
 }
 function doStart(dayId,picks,auto){
- WP.startSession(st,dayId,Date.now(),st.gear.active);rirSel=null;
+ WP.startSession(st,dayId,Date.now(),st.gear.active,deloadOpts());deloadOn=false;rirSel=null;
  const made=WP.applyStartReplacements(st,picks);startPick=null;
  if(made.length)msg=(auto?'Replaced automatically: ':'Replaced for this workout: ')+made.map(x=>{const a=(WP.exById(x.from)||{}).name||x.from;return x.skip?a+' (skipped)':a+' -> '+((WP.exById(x.to)||{}).name||x.to)}).join('; ')+'. Your saved plan is not changed.';
 }
@@ -3828,12 +3841,12 @@ function viewNow(){
   const locSel=`<label>Location<select data-f="startloc">${optsFor(st.gear.locations.map(l=>[l.id,l.name]),st.gear.active)}</select></label>`;
   if(id){
    const done=WP.isDone(st,id,t);
-   h+=`<div class="card"><p class="small">Today</p><h2>${esc(dayName(id))}</h2>${done?'<p>Already done this week.</p>':`${locSel}<button class="big" data-a="start" data-id="${esc(id)}">Start ${esc(dayName(id))}</button>`}</div>`;
+   h+=`<div class="card"><p class="small">Today</p><h2>${esc(dayName(id))}</h2>${done?'<p>Already done this week.</p>':`${locSel}${deloadBox()}<button class="big" data-a="start" data-id="${esc(id)}">Start ${esc(dayName(id))}</button>`}</div>`;
   }else h+='<div class="card"><h2>Rest day</h2></div>';
   const others=days.filter(d=>d.id!==id&&d.items.length);
-  if(others.length)h+=`<div class="card"><p class="small">Start a different workout${id?'':' (pick the location first)'}</p>${id?'':locSel}${others.map(d=>`<button data-a="start" data-id="${esc(d.id)}">${esc(dayName(d.id))}</button>`).join('')}</div>`;
+  if(others.length)h+=`<div class="card"><p class="small">Start a different workout${id?'':' (pick the location first)'}</p>${id?'':locSel}${id&&!WP.isDone(st,id,t)?'':deloadBox()}${others.map(d=>`<button data-a="start" data-id="${esc(d.id)}">${esc(dayName(d.id))}</button>`).join('')}</div>`;
   return h}
-  return workoutView()}
+  return (WP.deloadF(st)?`<div class="card"><b>De-Load ${WP.deloadTxt(st)}</b> <span class="small">Today's weights are ${WP.deloadTxt(st)} of normal. The weights the app plans for next time are not changed.</span></div>`:'')+workoutView()}
 function reopenCard(){
  const s=WP.todaysSaved(st,Date.now());if(!s||st.session)return '';
  const n=s.sets.filter(r=>r.kind==='work').length;
@@ -4596,7 +4609,7 @@ function heSync(){
 }
 function histDetail(w){
  if(hedit&&hedit.sid===w.id)return editView(w);
- let h=`<div class="card"><h3>${esc(WP.dateLabel(w.date))}${w.duration?'<span class="small"> &middot; '+esc(w.duration)+'</span>':''}</h3><p class="small">${new Date(w.startedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}${w.endedAt?' to '+new Date(w.endedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''}</p>${w.resets.map(t=>`<p class="small resetnote">Workout reset on ${esc(new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</p>`).join('')}${mobLines(w.mob)}<button data-a="hedit" data-id="${esc(w.id)}">Edit this workout</button></div>`;
+ let h=`<div class="card"><h3>${esc(WP.dateLabel(w.date))}${w.deload?'<span class="small"> &middot; De-Load '+Math.round(w.deload*100)+'%</span>':''}${w.duration?'<span class="small"> &middot; '+esc(w.duration)+'</span>':''}</h3><p class="small">${new Date(w.startedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}${w.endedAt?' to '+new Date(w.endedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''}</p>${w.resets.map(t=>`<p class="small resetnote">Workout reset on ${esc(new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</p>`).join('')}${mobLines(w.mob)}<button data-a="hedit" data-id="${esc(w.id)}">Edit this workout</button></div>`;
  w.exercises.forEach((e,i)=>{const k=w.id+':'+i;h+=`<div class="card"><div class="x1">${esc(e.name)}</div>${e.archived?archivedNote(e):`<ul>${e.sets.map(s=>`<li>${setLine(s)}</li>`).join('')}</ul>`}${e.skipped?`<p class="small">${e.skipped} planned set${e.skipped===1?'':'s'} skipped</p>`:''}${e.note?`<button data-a="hnote" data-k="${esc(k)}">${hnote[k]?'Hide notes':'Notes'}</button>${hnote[k]?`<div class="edit notepanel">${esc(e.note)}</div>`:''}`:''}</div>`});
  return h}
 function cndCards(w){
@@ -5380,6 +5393,8 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.type==='file')pi
  const f=t.dataset&&t.dataset.f;if(!f)return;
  if(route==='now'&&f==='note'){const it=WP.currentItem(st);if(it){try{WP.setNote(st,it.exId,t.value);save()}catch(err){msg=err.message;render()}}return}
  if(route==='now'&&f==='startloc'){act('setloc',{dataset:{value:t.value}});return}
+ if(route==='now'&&f==='dlon'){deloadOn=!!t.checked;render();return}
+ if(route==='now'&&f==='dlpct'){const n=Number(t.value);if(Number.isInteger(n)&&n>=10&&n<=100)deloadPct=n;else msg='De-Load percent must be a whole number from 10 to 100.';render();return}
  if(route==='equip'){
   if(f==='eqsearch'||f==='newcom'||f==='gymname'||f==='tname'||f==='tdays'||f==='ttemp')return;
   if(f==='gtype'||f==='gunit'||f==='gkind')act('equiprefresh',t);
