@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.67</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.68</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
 .card,.plain{background:#fff;border-radius:14px;padding:14px;margin:12px 0}.warn{background:#fff1c9}label{display:block;margin:10px 0}input,select{font:inherit;width:100%;padding:12px;box-sizing:border-box;margin-top:4px}
 input[type=checkbox]{width:auto}button{font:inherit;padding:12px 16px;margin:6px 4px 6px 0;border-radius:10px;border:1px solid #17304b;background:#fff}button:disabled{opacity:.45}button.big{width:100%;background:#17304b;color:#fff;padding:16px}button.sel{background:#17304b;color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccd}nav button{flex:1;margin:0;border:0;border-radius:0;padding:18px 2px}nav .on{background:#17304b;color:#fff}
@@ -9,7 +9,7 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-t
 .stepper{display:flex;gap:6px;align-items:flex-end}.stepper label{flex:1;margin:0}.stepper input{text-align:center;margin-top:0}.stepper button{flex:0 0 64px;margin:0;padding:12px 0;font-size:28px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .navrow{display:flex;gap:8px}.navrow button{flex:1;margin:6px 0}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wd{font-size:12px;border:1px solid #ccd;border-radius:8px;padding:4px;overflow:hidden}.wd b{display:block}.wd.today{background:#17304b;color:#fff}.dayhead{margin:0 0 4px 0}.pick{display:block;width:100%;text-align:left;margin:4px 0}.pickres{max-height:340px;overflow:auto}.notepanel{white-space:pre-wrap}.stickybar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:8px 0;background:linear-gradient(180deg,var(--bg) 80%,var(--fade))}.stickybar button{margin:0}label.dim{opacity:.6}
-:root{--bg:#0a0a0b;--s1:#151516;--s2:#1e1d1b;--line:#2d2a26;--line2:#3b362e;--gold:#e0b45c;--text:#f1e9d8;--muted:#a79d89;--coral:#ff8f7a;--field:#0e0e0f;--edit:#101011;--rest:#241d10;--msg:#1e1910;--warnbg:#2a2112;--errbg:#3a1a15;--errtext:#ffd3c9;--banner:#171512;--btn1:#efc977;--btn2:#d4a248;--btntext:#17120a;--navbg:rgba(10,10,11,.96);--sel:rgba(224,180,92,.16);--placeholder:#7f776a;--shadow:rgba(0,0,0,.4);--fade:rgba(10,10,11,0)}
+:root{--bg:#0a0a0b;--s1:#151516;--s2:#1e1d1b;--line:#2d2a26;--line2:#3b362e;--gold:#e0b45c;--text:#f1e9d8;--muted:#a79d89;--coral:#ff5a4f;--field:#0e0e0f;--edit:#101011;--rest:#241d10;--msg:#1e1910;--warnbg:#2a2112;--errbg:#3a1a15;--errtext:#f6f2ea;--banner:#171512;--btn1:#efc977;--btn2:#d4a248;--btntext:#17120a;--navbg:rgba(10,10,11,.96);--sel:rgba(224,180,92,.16);--placeholder:#7f776a;--shadow:rgba(0,0,0,.4);--fade:rgba(10,10,11,0)}
 body{background:var(--bg);color:var(--text)}
 .banner{background:linear-gradient(180deg,var(--banner),var(--bg));color:var(--gold);border-bottom:1px solid var(--line);letter-spacing:.03em}
 h1,h2,h3,.exname,.cue{font-family:Georgia,'Times New Roman',serif;color:var(--text)}
@@ -57,13 +57,13 @@ fieldset{border-color:var(--line2)}
 .rvbody{padding:8px 8px 10px}
 .rvday .rvskip{margin:6px 8px 0}
 .rvrow{margin:10px 0;padding:10px 10px 10px 12px;border:1px solid var(--line2);border-left:6px solid var(--muted);border-radius:10px;background:var(--s1)}
-.rvrow.s-ready{border-left-color:#4caf7a}.rvrow.s-confirm{border-left-color:#e0b45c}.rvrow.s-need{border-left-color:#ff8f7a}.rvrow.s-skip{opacity:.6;border-left-color:var(--line2)}
+.rvrow.s-ready{border-left-color:#4caf7a}.rvrow.s-confirm{border-left-color:#e0b45c}.rvrow.s-need{border-left-color:var(--coral)}.rvrow.s-skip{opacity:.6;border-left-color:var(--line2)}
 .rvtop{display:flex;gap:10px;align-items:center}
 .rvidx{flex:0 0 28px;height:28px;border-radius:50%;background:var(--gold);color:var(--btntext);font-weight:700;display:flex;align-items:center;justify-content:center}
 .rvname{font-weight:700;font-size:17px}
 .rvscheme{margin:6px 0 2px 38px;color:var(--muted)}
 .rvpill{display:inline-block;margin:6px 0 2px;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;color:#10130f}
-.rvpill.s-ready{background:#4caf7a}.rvpill.s-confirm{background:#e0b45c}.rvpill.s-need{background:#ff8f7a}.rvpill.s-skip{background:var(--line2);color:var(--text)}
+.rvpill.s-ready{background:#4caf7a}.rvpill.s-confirm{background:#e0b45c}.rvpill.s-need{background:var(--coral)}.rvpill.s-skip{background:var(--line2);color:var(--text)}
 .timersec{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;margin:10px 0;background:var(--s1)}
 .cnd{border:1px solid var(--line2);border-radius:14px;margin:14px 0;background:var(--s1);overflow:hidden}
 .cndh{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--s2);border-bottom:1px solid var(--line2)}
@@ -145,13 +145,15 @@ html[data-dash="1"] #main{max-width:none;padding:8px 14px}
 .dcells input{background:var(--field);border:1px solid var(--muted) !important}
 .xcard{position:relative}.xgrip{position:absolute;right:8px;top:6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:4px 8px;border:1px solid var(--line2);border-radius:8px;color:var(--muted);font-size:16px;line-height:1;letter-spacing:-2px}
 .xcard.dragging{opacity:.45}.xcard.dover{outline:2px dashed var(--gold)}
+
+.dnrow{display:flex;gap:3px;align-items:stretch;margin:0 0 6px}.dnrow .dname{flex:1 1 auto;width:auto;margin:0;text-align:left}.darr{margin:0;padding:0 8px;font-size:15px;min-width:0;line-height:1}.darr:disabled{opacity:.35}
 </style></head><body>
 <div id="err"></div>
 <div id="main"></div>
 <nav><button data-r="now">Now</button><button data-r="plan">Plan</button><button data-r="history">History</button><button data-r="settings">Settings</button></nav>
 <script>
 (function(g){'use strict';
-const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.67';
+const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.68';
 const TEST_BUILD=false;
 const REST={
  heavy_squat:{label:'Heavy squat',min:180,max:300,def:240},
@@ -225,7 +227,7 @@ const STYLES={
  bodybuilding:{label:'Bodybuilding',ramp:[{pct:.5,reps:8},{pct:.7,reps:5},{pct:.8,reps:3}],presets:PRESET_HYP},
  endurance:{label:'Endurance',ramp:[{pct:.5,reps:8}],presets:PRESET_END},
  rules:{label:'Your current rules',ramp:[{pct:.5,reps:5},{pct:.7,reps:3},{pct:.85,reps:2}],presets:PRESET_RULES}};
-const THEMES={gold:{label:'Gold Standard',vars:{bg:'#0a0a0b',s1:'#151516',s2:'#1e1d1b',line:'#2d2a26',line2:'#3b362e',gold:'#e0b45c',text:'#f1e9d8',muted:'#a79d89',coral:'#ff8f7a',field:'#0e0e0f',edit:'#101011',rest:'#241d10',msg:'#1e1910',warnbg:'#2a2112',errbg:'#3a1a15',errtext:'#ffd3c9',banner:'#171512',btn1:'#efc977',btn2:'#d4a248',btntext:'#17120a',navbg:'rgba(10,10,11,.96)',sel:'rgba(224,180,92,.16)',placeholder:'#7f776a',shadow:'rgba(0,0,0,.4)',fade:'rgba(10,10,11,0)',btnedge:'transparent',glhi:.2,glbot:.06,glline:.45}}};
+const THEMES={gold:{label:'Gold Standard',vars:{bg:'#0a0a0b',s1:'#151516',s2:'#1e1d1b',line:'#2d2a26',line2:'#3b362e',gold:'#e0b45c',text:'#f1e9d8',muted:'#a79d89',coral:'#ff5a4f',field:'#0e0e0f',edit:'#101011',rest:'#241d10',msg:'#1e1910',warnbg:'#2a2112',errbg:'#3a1a15',errtext:'#f6f2ea',banner:'#171512',btn1:'#efc977',btn2:'#d4a248',btntext:'#17120a',navbg:'rgba(10,10,11,.96)',sel:'rgba(224,180,92,.16)',placeholder:'#7f776a',shadow:'rgba(0,0,0,.4)',fade:'rgba(10,10,11,0)',btnedge:'transparent',glhi:.2,glbot:.06,glline:.45}}};
 const DEFAULT_THEME='gold';
 const themeOf=st=>THEMES[st&&st.settings&&st.settings.theme]?st.settings.theme:DEFAULT_THEME;
 function setTheme(st,key){if(!THEMES[key])throw Error('Unknown theme');st.settings.theme=key;return THEMES[key]}
@@ -844,6 +846,34 @@ function customFromList(st,di,ii,list){
  if(it.csProg==='top'&&Array.isArray(it.cs)&&it.cs.length){const topW=it.cs[it.cs.length-1].weight;rows.forEach((r,i)=>{if(i<rows.length-1&&!r.manual)delete r.weight});if(topW>0)rows[rows.length-1].weight=topW}
  return setCustom(st,di,ii,{rows:rows,range:rows.some(r=>r.max),prog:it.csProg||'off',step:it.step});
 }
+function presetParse(text){
+ const list=String(text||'').split(/\s*[\/,]\s*/).filter(x=>x!=='');
+ if(!list.length)throw Error('Enter the reps for each set, like 10/8/6/4 or 10-12/8-10.');
+ if(list.length>20)throw Error('A preset can have up to 20 sets.');
+ return list.map(s=>{const m=/^(\d+)(?:\s*(?:-|\u2013|to)\s*(\d+))?$/.exec(s.trim());if(!m)throw Error('Reps look like 10/8/6, or ranges like 10-12/8-10.');
+  const r=+m[1];if(r<1||r>1000)throw Error('Reps must be from 1 to 1000.');const o={reps:r};
+  if(m[2]){if(+m[2]<r)throw Error('In a range the max must be at or above the min.');if(+m[2]>r)o.max=+m[2]}return o});
+}
+function presetText(rows){return rows.map(r=>r.max>r.reps?r.reps+'-'+r.max:String(r.reps)).join('/')}
+function presetRows(p){return presetParse(p.reps)}
+function presetList(st){return (Array.isArray(st.csPresets)?st.csPresets:[]).filter(p=>p&&p.id&&p.name).slice().sort((a,b)=>String(a.name).toLowerCase()<String(b.name).toLowerCase()?-1:1)}
+function presetSave(st,o){
+ const name=String(o.name||'').trim();if(!name)throw Error('Give the preset a name.');if(name.length>40)throw Error('Use 40 characters or fewer for the name.');
+ const rows=presetParse(o.reps),prog=o.prog||'off';if(!Object.prototype.hasOwnProperty.call(CS_PROGS,prog))throw Error('Unknown weight rule.');
+ let step=0;if(o.step!==undefined&&String(o.step).trim()!==''){step=Number(o.step);if(!(step>0)||step>1000)throw Error('The step must be a number above 0.')}
+ if(!Array.isArray(st.csPresets))st.csPresets=[];
+ const now=Date.now(),rec={name:name,reps:presetText(rows),prog:prog,step:step,updated:now};
+ if(o.id){const p=st.csPresets.find(x=>x.id===o.id);if(!p)throw Error('That preset no longer exists.');Object.assign(p,rec);return p}
+ rec.id='cp'+now.toString(36)+Math.random().toString(36).slice(2,6);st.csPresets.push(rec);return rec;
+}
+function presetDelete(st,id){if(!Array.isArray(st.csPresets))return false;const n=st.csPresets.length;st.csPresets=st.csPresets.filter(p=>p.id!==id);return st.csPresets.length<n}
+function presetDup(st,id){const p=(st.csPresets||[]).find(x=>x.id===id);if(!p)throw Error('That preset no longer exists.');return presetSave(st,{name:(p.name+' copy').slice(0,40),reps:p.reps,prog:p.prog,step:p.step||''})}
+function histTopWeights(st,exId,n){
+ const u=unitOf(st,exId),out=[],seen=new Set(),ss=(st.history||[]).slice().sort((a,b)=>(b.startedAt||0)-(a.startedAt||0));
+ for(const s of ss){let best=0;for(const r of (s.sets||[])){if(r.kind!=='work'||r.alt||r.exId!==exId||!(r.weight>0))continue;const w=convertW(r.weight,recUnit(st,r),u);if(w>best)best=w}
+  if(best>0){const k=Math.round(best*100)/100;if(!seen.has(k)){seen.add(k);out.push(k);if(out.length>=(n||4))break}}}
+ return out;
+}
 function customResize(st,di,ii,n){
  const it=csItem(st,di,ii);n=Number(n);if(!Number.isInteger(n)||n<1||n>20)throw Error('Sets must be 1 to 20');
  const rows=(it.cs||customInitRows(it)).map(r=>Object.assign({},r));
@@ -971,6 +1001,7 @@ function ensure(st,now){
  if(!Array.isArray(p.week)||p.week.length!==7)p.week=[null,null,null,null,null,null,null];
  p.days.forEach(d=>{if(!Array.isArray(d.items))d.items=[]});
  p.days=p.days.filter(d=>d.items.length||String(d.name||'').trim()||p.week.indexOf(d.id)>=0||(st.session&&st.session.dayId===d.id));
+ if(!Array.isArray(st.csPresets))st.csPresets=[];
  if(!st.userEx||typeof st.userEx!=='object'||Array.isArray(st.userEx))st.userEx={};
  if(!st.exEdit||typeof st.exEdit!=='object'||Array.isArray(st.exEdit))st.exEdit={};
  delete st.maps;
@@ -2600,11 +2631,12 @@ function exportSheets(st,now){
  return [{name:'History',rows:hist},{name:'Sessions',rows:sess},{name:'Exercises',rows:exr},{name:'Plan',rows:plans},{name:'Archives',rows:arc}];
 }
 // ---- themes: pick a background color and a button color (glass-look buttons) ----
-const THEME_BG_KEYS=['red','blue','white','gray','black'],THEME_BTN_KEYS=['red','gold','blue','white','gray','black'];
-const THEME_LABEL={red:'Red',gold:'Gold',blue:'Blue',white:'White',gray:'Gray',black:'Black'};
-const THEME_SWATCH={red:'#D32F2F',gold:'#E0B45C',blue:'#1E6FE0',white:'#FFFFFF',gray:'#9AA2AD',black:'#000000'};
-const THEME_BG={"red":{"dark":1,"v":{"bg":"#1C0609","s1":"#2E0C12","s2":"#3E1219","line":"#5E232B","line2":"#A04A54","text":"#FFFFFF","muted":"#FFD3D6","coral":"#FF9A8A","field":"#120406","edit":"#16050A","rest":"#44141C","msg":"#3A1119","warnbg":"#4A2412","errbg":"#5C1A1E","errtext":"#FFDADB","banner":"#240A0E","navbg":"rgba(28,6,9,.96)","placeholder":"#C79AA0","shadow":"rgba(0,0,0,.45)","fade":"rgba(28,6,9,0)"}},"blue":{"dark":1,"v":{"bg":"#06142B","s1":"#0D2547","s2":"#143565","line":"#274C80","line2":"#6A9BE0","text":"#FFFFFF","muted":"#C9DCFF","coral":"#FF9A8A","field":"#041022","edit":"#05122A","rest":"#123663","msg":"#102C56","warnbg":"#4A3B12","errbg":"#5A1D26","errtext":"#FFDADC","banner":"#0A1C3A","navbg":"rgba(6,20,43,.96)","placeholder":"#93AED6","shadow":"rgba(0,0,0,.45)","fade":"rgba(6,20,43,0)"}},"white":{"dark":0,"v":{"bg":"#FFFFFF","s1":"#F1F4F8","s2":"#E2E8F0","line":"#C5CDD8","line2":"#66727F","text":"#0A1220","muted":"#3B4757","coral":"#B3261E","field":"#FFFFFF","edit":"#F7F9FB","rest":"#E4ECF7","msg":"#E8EEF7","warnbg":"#FFF1D6","errbg":"#FFE0DD","errtext":"#7A0F0F","banner":"#F1F4F8","navbg":"rgba(255,255,255,.96)","placeholder":"#5F6B7A","shadow":"rgba(20,30,50,.18)","fade":"rgba(255,255,255,0)"}},"gray":{"dark":0,"v":{"bg":"#D3D8DF","s1":"#E8EBEF","s2":"#C3C9D2","line":"#AEB6C1","line2":"#566273","text":"#0A1220","muted":"#2E3947","coral":"#A3231B","field":"#F4F6F8","edit":"#EEF1F4","rest":"#D9E0EA","msg":"#DEE4EC","warnbg":"#F5E6C4","errbg":"#F6D3CF","errtext":"#6E0E0E","banner":"#E8EBEF","navbg":"rgba(211,216,223,.96)","placeholder":"#566273","shadow":"rgba(20,30,50,.22)","fade":"rgba(211,216,223,0)"}},"black":{"dark":1,"v":{"bg":"#000000","s1":"#0E0E10","s2":"#1A1A1D","line":"#2E2E33","line2":"#6A6A73","text":"#FFFFFF","muted":"#D0D0D6","coral":"#FF9A8A","field":"#000000","edit":"#050506","rest":"#17171A","msg":"#17171A","warnbg":"#2A2112","errbg":"#3A1A15","errtext":"#FFD3C9","banner":"#0A0A0B","navbg":"rgba(0,0,0,.96)","placeholder":"#8A8A93","shadow":"rgba(0,0,0,.6)","fade":"rgba(0,0,0,0)"}}};
-const THEME_BTN={"red":{"d":{"f1":"#FF9396","f2":"#FF7378","tx":"#1C0609","ink":"#FF8A8F"},"l":{"f1":"#A51818","f2":"#7F1212","tx":"#FFFFFF","ink":"#A51818"}},"gold":{"d":{"f1":"#EFC977","f2":"#D4A248","tx":"#17120A","ink":"#EFC977"},"l":{"f1":"#F2C94C","f2":"#D9A514","tx":"#1A1200","ink":"#6B4F00"}},"blue":{"d":{"f1":"#6DB8FF","f2":"#5AA9F7","tx":"#04121F","ink":"#8CC4FF"},"l":{"f1":"#0A4FB0","f2":"#083E8C","tx":"#FFFFFF","ink":"#0A4FB0"}},"white":{"d":{"f1":"#FFFFFF","f2":"#E3E7EC","tx":"#0A1220","ink":"#FFFFFF"},"l":{"f1":"#FFFFFF","f2":"#EEF1F5","tx":"#0A1220","ink":"#0A1220"}},"gray":{"d":{"f1":"#C4CAD3","f2":"#A9B0BB","tx":"#0A1220","ink":"#C9CED6"},"l":{"f1":"#4A5361","f2":"#383F4B","tx":"#FFFFFF","ink":"#2F3744"}},"black":{"d":{"f1":"#14161A","f2":"#000000","tx":"#FFFFFF","ink":"#FFFFFF"},"l":{"f1":"#2A2D33","f2":"#000000","tx":"#FFFFFF","ink":"#000000"}}};
+const THEME_BG_KEYS=['red','blue','white','gray','black'],THEME_BTN_KEYS=['red','gold','orange','blue','white','gray','black'],THEME_ACC_KEYS=['orange','teal','green','purple'];
+const THEME_LABEL={orange:'Orange',teal:'Teal',green:'Green',purple:'Purple',none:'None',red:'Red',gold:'Gold',blue:'Blue',white:'White',gray:'Gray',black:'Black'};
+const THEME_SWATCH={orange:'#F28C28',teal:'#2BB5A5',green:'#3FB950',purple:'#9B6BE8',none:'transparent',red:'#D32F2F',gold:'#E0B45C',blue:'#1E6FE0',white:'#FFFFFF',gray:'#9AA2AD',black:'#000000'};
+const THEME_BG={"red":{"dark":1,"v":{"bg":"#1C0609","s1":"#2E0C12","s2":"#3E1219","line":"#5E232B","line2":"#A04A54","text":"#FFFFFF","muted":"#FFD3D6","coral":"#FF5A4F","field":"#120406","edit":"#16050A","rest":"#44141C","msg":"#3A1119","warnbg":"#4A2412","errbg":"#5C1A1E","errtext":"#F6F2EA","banner":"#240A0E","navbg":"rgba(28,6,9,.96)","placeholder":"#C79AA0","shadow":"rgba(0,0,0,.45)","fade":"rgba(28,6,9,0)"}},"blue":{"dark":1,"v":{"bg":"#06142B","s1":"#0D2547","s2":"#143565","line":"#274C80","line2":"#6A9BE0","text":"#FFFFFF","muted":"#C9DCFF","coral":"#FF5A4F","field":"#041022","edit":"#05122A","rest":"#123663","msg":"#102C56","warnbg":"#4A3B12","errbg":"#5A1D26","errtext":"#F6F2EA","banner":"#0A1C3A","navbg":"rgba(6,20,43,.96)","placeholder":"#93AED6","shadow":"rgba(0,0,0,.45)","fade":"rgba(6,20,43,0)"}},"white":{"dark":0,"v":{"bg":"#FFFFFF","s1":"#F1F4F8","s2":"#E2E8F0","line":"#C5CDD8","line2":"#66727F","text":"#0A1220","muted":"#3B4757","coral":"#B3261E","field":"#FFFFFF","edit":"#F7F9FB","rest":"#E4ECF7","msg":"#E8EEF7","warnbg":"#FFF1D6","errbg":"#FFE0DD","errtext":"#7A0F0F","banner":"#F1F4F8","navbg":"rgba(255,255,255,.96)","placeholder":"#5F6B7A","shadow":"rgba(20,30,50,.18)","fade":"rgba(255,255,255,0)"}},"gray":{"dark":0,"v":{"bg":"#D3D8DF","s1":"#E8EBEF","s2":"#C3C9D2","line":"#AEB6C1","line2":"#566273","text":"#0A1220","muted":"#2E3947","coral":"#A3231B","field":"#F4F6F8","edit":"#EEF1F4","rest":"#D9E0EA","msg":"#DEE4EC","warnbg":"#F5E6C4","errbg":"#F6D3CF","errtext":"#6E0E0E","banner":"#E8EBEF","navbg":"rgba(211,216,223,.96)","placeholder":"#566273","shadow":"rgba(20,30,50,.22)","fade":"rgba(211,216,223,0)"}},"black":{"dark":1,"v":{"bg":"#000000","s1":"#0E0E10","s2":"#1A1A1D","line":"#2E2E33","line2":"#6A6A73","text":"#FFFFFF","muted":"#D0D0D6","coral":"#FF5A4F","field":"#000000","edit":"#050506","rest":"#17171A","msg":"#17171A","warnbg":"#2A2112","errbg":"#3A1A15","errtext":"#F6F2EA","banner":"#0A0A0B","navbg":"rgba(0,0,0,.96)","placeholder":"#8A8A93","shadow":"rgba(0,0,0,.6)","fade":"rgba(0,0,0,0)"}}};
+const THEME_BTN={"red":{"d":{"f1":"#FF9396","f2":"#FF7378","tx":"#1C0609","ink":"#FF8A8F"},"l":{"f1":"#A51818","f2":"#7F1212","tx":"#FFFFFF","ink":"#A51818"}},"gold":{"d":{"f1":"#EFC977","f2":"#D4A248","tx":"#17120A","ink":"#EFC977"},"l":{"f1":"#F2C94C","f2":"#D9A514","tx":"#1A1200","ink":"#6B4F00"}},"blue":{"d":{"f1":"#6DB8FF","f2":"#5AA9F7","tx":"#04121F","ink":"#8CC4FF"},"l":{"f1":"#0A4FB0","f2":"#083E8C","tx":"#FFFFFF","ink":"#0A4FB0"}},"white":{"d":{"f1":"#FFFFFF","f2":"#E3E7EC","tx":"#0A1220","ink":"#FFFFFF"},"l":{"f1":"#FFFFFF","f2":"#EEF1F5","tx":"#0A1220","ink":"#0A1220"}},"gray":{"d":{"f1":"#C4CAD3","f2":"#A9B0BB","tx":"#0A1220","ink":"#C9CED6"},"l":{"f1":"#4A5361","f2":"#383F4B","tx":"#FFFFFF","ink":"#2F3744"}},"black":{"d":{"f1":"#14161A","f2":"#000000","tx":"#FFFFFF","ink":"#FFFFFF"},"l":{"f1":"#2A2D33","f2":"#000000","tx":"#FFFFFF","ink":"#000000"}},"orange":{"d":{"f1":"#FFB35C","f2":"#FF9A2E","tx":"#1C0F00","ink":"#FFA24D"},"l":{"f1":"#FFA94D","f2":"#F28C28","tx":"#1C0F00","ink":"#9A4300"}}};
+const THEME_ACC={orange:{d:"#FFA24D",l:"#9A4300"},teal:{d:"#4FD6C6",l:"#00695C"},green:{d:"#7BE07B",l:"#17601F"},purple:{d:"#C39BFF",l:"#5B33A8"}};
 function hexRgb(h){h=String(h).replace('#','');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]}
 function relLum(h){const c=hexRgb(h).map(x=>{x/=255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4)});return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]}
 function contrastRatio(a,b){const la=relLum(a),lb=relLum(b);return (Math.max(la,lb)+0.05)/(Math.min(la,lb)+0.05)}
@@ -2623,15 +2655,16 @@ function themeVars(bgKey,btnKey){
  v.btnedge=edge;v.sel='rgba('+hexRgb(p.ink).join(',')+',.18)';Object.assign(v,glassFor(p));return v;
 }
 THEMES.custom={label:'Your colors',vars:themeVars('black','gold')};
-function themeColors(st){const s=(st&&st.settings)||{};return {bg:THEME_BG[s.themeBg]?s.themeBg:'black',btn:THEME_BTN[s.themeBtn]?s.themeBtn:'gold'}}
-function themeVarsFor(st){return themeOf(st)==='custom'?themeVars(themeColors(st).bg,themeColors(st).btn):THEMES[themeOf(st)].vars}
+function themeColors(st){const s=(st&&st.settings)||{};return {bg:THEME_BG[s.themeBg]?s.themeBg:'black',btn:THEME_BTN[s.themeBtn]?s.themeBtn:'gold',acc:THEME_ACC[s.themeAcc]?s.themeAcc:null}}
+function themeAccent(v,acc,dark,bgKey){if(!acc||!THEME_ACC[acc])return v;let c=THEME_ACC[acc][dark?'d':'l'];if(acc==='orange'&&bgKey==='red')c='#FFC27A';v=Object.assign({},v);v.gold=c;v.sel='rgba('+hexRgb(c).join(',')+',.18)';return v}
+function themeVarsFor(st){const c=themeColors(st);if(themeOf(st)==='custom')return themeAccent(themeVars(c.bg,c.btn),c.acc,THEME_BG[c.bg].dark,c.bg);return themeAccent(THEMES[themeOf(st)].vars,c.acc,true,'black')}
 function themeCssFor(st){const v=themeVarsFor(st);return ':root{'+Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';')+'}'}
 function setThemeColors(st,o){
- const c=themeColors(st),bg=o&&o.bg!==undefined?o.bg:c.bg,btn=o&&o.btn!==undefined?o.btn:c.btn;
- if(!THEME_BG[bg])throw Error('Unknown background color');if(!THEME_BTN[btn])throw Error('Unknown button color');
- st.settings.theme='custom';st.settings.themeBg=bg;st.settings.themeBtn=btn;return {bg:bg,btn:btn};
+ const c=themeColors(st),bg=o&&o.bg!==undefined?o.bg:c.bg,btn=o&&o.btn!==undefined?o.btn:c.btn,acc=o&&o.acc!==undefined?o.acc:c.acc;
+ if(!THEME_BG[bg])throw Error('Unknown background color');if(!THEME_BTN[btn])throw Error('Unknown button color');if(acc&&!THEME_ACC[acc])throw Error('Unknown accent color');
+ st.settings.theme='custom';st.settings.themeBg=bg;st.settings.themeBtn=btn;if(acc)st.settings.themeAcc=acc;else delete st.settings.themeAcc;return {bg:bg,btn:btn,acc:acc||null};
 }
-function resetTheme(st){st.settings.theme=DEFAULT_THEME;delete st.settings.themeBg;delete st.settings.themeBtn}
+function resetTheme(st){st.settings.theme=DEFAULT_THEME;delete st.settings.themeBg;delete st.settings.themeBtn;delete st.settings.themeAcc}
 // ---- archived exercise history: kept separate from live history; no restore, only delete ----
 function archiveLive(st,exId){const out=[];(st.history||[]).forEach(s=>{if(s&&Array.isArray(s.sets))s.sets.forEach(r=>{if(!r.alt&&r.exId===exId)out.push({s:s,r:r})})});return out}
 function archivePreview(st,exId){const l=archiveLive(st,exId);return {sets:l.length,work:l.filter(x=>x.r.kind==='work').length,days:new Set(l.map(x=>x.s.id)).size}}
@@ -3169,7 +3202,7 @@ function backupDue(st,now){
 
   function editedStock(st){return Object.keys(st.exEdit||{}).filter(id=>EXMAP.get(id)&&!EXMAP.get(id).user)}
 
-  return {weekDeloadOf,planWeekDeload,followDeload,wavesOf,waveOf,newPlan,planAddWeek,planDupWeek,planRemoveWeek,planAddWave,planRenameWave,planRemoveWave,planSnapshot,planRestore,withWeek,weekItems,weekAddEx,weekMoveItem,weekRemoveItem,weekEdit,weekAddParsed,mirrorFollow,weekStats,MAX_WEEKS,aliasesOf,addAlias,unlinkAlias,aliasSetCount,applyExEdits,exerciseForm,saveExercise,deleteUserExercise,deloadF,deloadTxt,restoreMuscles,restoreAllMuscles,editedStock,reportExcluded:reportExcluded,userMuscles:userMuscles,parseHistorySheets,applyHistoryImport,parseMasterSheets,masterPlanWeeks,applyMasterPlan,backupDue,exFromName,refreshLast,discardSession,dropStaleEmpty,addPersonal,PERSONAL,purgeTestData,applyRampOverrides,setStyleRamp,resetStyleRamp,MOB_LIB,mobById,mobSpec,mobStart,mobGo,mobTick,mobCancel,mobSideWord,mobilityPlan,mapCoverage,GUIDE,guideUrl,xlsxBuild,exportSheets,crc32,THEME_BG,THEME_BTN,THEME_BG_KEYS,THEME_BTN_KEYS,THEME_LABEL,THEME_SWATCH,themeVars,themeColors,themeVarsFor,themeCssFor,setThemeColors,resetTheme,contrastRatio,mixHex,archivePreview,archiveExercise,archiveList,archiveInfo,archiveRows,deleteArchives,archivedSetsFor,allSetsFor,archiveGone,skipPreview,skipRemaining,skipExercise,sideRestSecs,incChoices,minIncOf,setLocMinInc,locMinInc,autoSkipEarlier,bodyOf,fridayOf,addBody,moveBody,delBody,lifetimeTotals,sessionById,editStart,editGroups,editAddSet,editDelSet,editDelExercise,editReplace,editDateClash,editCheck,editCommit,syncBody,bodyDaily,bodyWeeks,durText,addPreloaded,PRELOAD,timeSplit,isUni,approveImportTo,defaultImportDest,multiWeek,storedList:list,saveStored,storeDay,renameStored,deleteStored,placeStored,addTestStored,pdfProbe,planList:plans,planKind,weekSummary,savePlan,addWeek,copyLastWeek,removeLastWeek,replaceWeek,renamePlan,deletePlan,applyPlanWeek,startFollow,stopFollow,followInfo,syncFollow,advanceFollow,createWorkout,renameWorkout,saveNewWorkout,deleteWorkout,otherWorkouts,makeProgram,MAX_PROGRAM_WEEKS};
+  return {weekDeloadOf,planWeekDeload,followDeload,wavesOf,waveOf,newPlan,planAddWeek,planDupWeek,planRemoveWeek,planAddWave,planRenameWave,planRemoveWave,planSnapshot,planRestore,withWeek,weekItems,weekAddEx,weekMoveItem,weekRemoveItem,weekEdit,weekAddParsed,mirrorFollow,weekStats,MAX_WEEKS,aliasesOf,addAlias,unlinkAlias,aliasSetCount,applyExEdits,exerciseForm,saveExercise,deleteUserExercise,deloadF,deloadTxt,restoreMuscles,restoreAllMuscles,editedStock,reportExcluded:reportExcluded,userMuscles:userMuscles,parseHistorySheets,applyHistoryImport,parseMasterSheets,masterPlanWeeks,applyMasterPlan,backupDue,exFromName,refreshLast,discardSession,dropStaleEmpty,addPersonal,PERSONAL,purgeTestData,applyRampOverrides,setStyleRamp,resetStyleRamp,MOB_LIB,mobById,mobSpec,mobStart,mobGo,mobTick,mobCancel,mobSideWord,mobilityPlan,mapCoverage,GUIDE,guideUrl,xlsxBuild,exportSheets,crc32,THEME_BG,THEME_BTN,THEME_BG_KEYS,THEME_BTN_KEYS,THEME_ACC_KEYS,THEME_ACC,THEME_LABEL,THEME_SWATCH,themeVars,themeColors,themeVarsFor,themeCssFor,setThemeColors,resetTheme,contrastRatio,mixHex,archivePreview,archiveExercise,archiveList,archiveInfo,archiveRows,deleteArchives,archivedSetsFor,allSetsFor,archiveGone,skipPreview,skipRemaining,skipExercise,sideRestSecs,incChoices,minIncOf,setLocMinInc,locMinInc,autoSkipEarlier,bodyOf,fridayOf,addBody,moveBody,delBody,lifetimeTotals,sessionById,editStart,editGroups,editAddSet,editDelSet,editDelExercise,editReplace,editDateClash,editCheck,editCommit,syncBody,bodyDaily,bodyWeeks,durText,addPreloaded,PRELOAD,timeSplit,isUni,approveImportTo,defaultImportDest,multiWeek,storedList:list,saveStored,storeDay,renameStored,deleteStored,placeStored,addTestStored,pdfProbe,planList:plans,planKind,weekSummary,savePlan,addWeek,copyLastWeek,removeLastWeek,replaceWeek,renamePlan,deletePlan,applyPlanWeek,startFollow,stopFollow,followInfo,syncFollow,advanceFollow,createWorkout,renameWorkout,saveNewWorkout,deleteWorkout,otherWorkouts,makeProgram,MAX_PROGRAM_WEEKS};
 })();
 
 
@@ -3579,7 +3612,7 @@ function allExercisesToday(st){
  });
 }
 
-const API={isUniItem:isUni,customActive,customWeights,csPlanWeights,csStep,csCalc,setCustom,customFromList,customResize,setCustomWeights,customInitRows,CS_PROGS,condensedHistory,exerciseDetail,clubStatus,allExercisesToday,...GEN,...GEN2,coreKey,moveIndex,typicalFor,defaultEquipment,statedEquipment,FAMILY,isMachineWork,TYP,alternativesFor,equipmentStatus,setMachinesComplete,searchExFor,isWlExcluded,wlCats,wlCheck,wlCheckDay,PRESET_WL,importReview,importPick,importConfirmDefaults,importBlockers,approveImport,freeWeekdays,APP,SCHEMA,VERSION,TEST_BUILD,REST,EQUIPMENT,LIBRARY,UNITS,MAX_TRAVEL,MAX_TEMP_DAYS,searchEx,reportPreflight,reportDates,REPORT_MAP,REVIEWED,MASTER_GROUPS,parseMappingAudit,loadMaps,mapFor,normName,fmtW,GEAR_KINDS,BAR_TAGS,MY_GEAR,loadMyGear,barFor,barItemFor,barTag,validRange,noteRecent,replaceItem,loadList,snapLoad,snapIfList,roundStepFor,stepLoad,platePairs,assumedTotals,locKind,fallbackLoc,hasPlates,MAX_COMMERCIAL,commercialGyms,homeGym,addCommercial,renameLocation,itemLocations,setItemLocations,ruleStep,rangeOf,repText,targetRir,moveType,presetFor,applyPreset,applyStyle,styleWeightRows,bestSetOf,MOVE_TYPES,setNote,historyByDate,historyByExercise,historyExercises,epleyReps,resetSession,resetToday,reopenSession,canReopen,todaysSaved,THEMES,DEFAULT_THEME,themeOf,setTheme,themeCss,isMachine,isDumbbell,equipSpec,validStack,onStack,snapStack,cfgFor,recEa,unitLbl,unitOf,primary,convertW,showWeight,changeUnit,stepFor,dayLabel,ALT,STYLES,DAYNAMES,exById,epley,weightForReps,roundTo,assumeRir,rirLabel,RPE_STEPS,rpeToRir,rirToRpe,fmtRpe,rpeOf,rpeLabel,rirModeOf,rirShown,e1rmOf,DEFAULT_CFG,stepOf,cfgOf,stepWeight,emptyStart,expireRest,isTimed,setItemTimed,startTimed,cancelTimed,finishTimed,autoStartTimed,timerLeft,planNext,nextWeight,CAT_BRANDS,catalogEntries,catalogFind,catalogDraft,SET_MODES,setModeOf,setPctOf,setRepsOf,setHardOn,seqActive,seqItem,seqWeights,seqRecord,seqAnchor,warmupRamp,restFor,emptyPlan,testPlan,ensure,newState,startSession,currentItem,workSetsFor,exerciseStarted,mathSets,setsTarget,addSet,pendingWarmup,guide,lastSetInfo,swapTo,stayAtBar,logWarmup,logSet,adjustRest,undoRest,skipWarmup,endSession,newDay,layoutWeek,setDaysPerWeek,setWeekdayKind,setWeekDay,addItem,setPlanField,propagate,defaultRamp,setItemWarmup,resetRamp,setRampLines,removeItem,moveItem,removeDay,clearPlan,loadTestPlan,scheduleFor,isDone,missedList,remaining,bringPlan,bringOptions,skipMissed,applyBringForward,dropLater,dateKey,addDays,dow,weekStart,dateLabel,checksum,exportBackup,parseBackup,fmtTime,gearDefaults,locById,activeLocId,itemFor,lastKey,lastOf,addGearItem,deleteGearItem,setLocationItem,addLocation,deleteLocation,purgeExpired,setActiveLocation,startWarnings,tempGyms,savedTravel,missingGearMode,equipmentCheck,autoReplacements,applyStartReplacements,restorePlanAfterSession};
+const API={isUniItem:isUni,customActive,customWeights,csPlanWeights,csStep,csCalc,setCustom,customFromList,presetParse,presetText,presetRows,presetList,presetSave,presetDelete,presetDup,histTopWeights,customResize,setCustomWeights,customInitRows,CS_PROGS,condensedHistory,exerciseDetail,clubStatus,allExercisesToday,...GEN,...GEN2,coreKey,moveIndex,typicalFor,defaultEquipment,statedEquipment,FAMILY,isMachineWork,TYP,alternativesFor,equipmentStatus,setMachinesComplete,searchExFor,isWlExcluded,wlCats,wlCheck,wlCheckDay,PRESET_WL,importReview,importPick,importConfirmDefaults,importBlockers,approveImport,freeWeekdays,APP,SCHEMA,VERSION,TEST_BUILD,REST,EQUIPMENT,LIBRARY,UNITS,MAX_TRAVEL,MAX_TEMP_DAYS,searchEx,reportPreflight,reportDates,REPORT_MAP,REVIEWED,MASTER_GROUPS,parseMappingAudit,loadMaps,mapFor,normName,fmtW,GEAR_KINDS,BAR_TAGS,MY_GEAR,loadMyGear,barFor,barItemFor,barTag,validRange,noteRecent,replaceItem,loadList,snapLoad,snapIfList,roundStepFor,stepLoad,platePairs,assumedTotals,locKind,fallbackLoc,hasPlates,MAX_COMMERCIAL,commercialGyms,homeGym,addCommercial,renameLocation,itemLocations,setItemLocations,ruleStep,rangeOf,repText,targetRir,moveType,presetFor,applyPreset,applyStyle,styleWeightRows,bestSetOf,MOVE_TYPES,setNote,historyByDate,historyByExercise,historyExercises,epleyReps,resetSession,resetToday,reopenSession,canReopen,todaysSaved,THEMES,DEFAULT_THEME,themeOf,setTheme,themeCss,isMachine,isDumbbell,equipSpec,validStack,onStack,snapStack,cfgFor,recEa,unitLbl,unitOf,primary,convertW,showWeight,changeUnit,stepFor,dayLabel,ALT,STYLES,DAYNAMES,exById,epley,weightForReps,roundTo,assumeRir,rirLabel,RPE_STEPS,rpeToRir,rirToRpe,fmtRpe,rpeOf,rpeLabel,rirModeOf,rirShown,e1rmOf,DEFAULT_CFG,stepOf,cfgOf,stepWeight,emptyStart,expireRest,isTimed,setItemTimed,startTimed,cancelTimed,finishTimed,autoStartTimed,timerLeft,planNext,nextWeight,CAT_BRANDS,catalogEntries,catalogFind,catalogDraft,SET_MODES,setModeOf,setPctOf,setRepsOf,setHardOn,seqActive,seqItem,seqWeights,seqRecord,seqAnchor,warmupRamp,restFor,emptyPlan,testPlan,ensure,newState,startSession,currentItem,workSetsFor,exerciseStarted,mathSets,setsTarget,addSet,pendingWarmup,guide,lastSetInfo,swapTo,stayAtBar,logWarmup,logSet,adjustRest,undoRest,skipWarmup,endSession,newDay,layoutWeek,setDaysPerWeek,setWeekdayKind,setWeekDay,addItem,setPlanField,propagate,defaultRamp,setItemWarmup,resetRamp,setRampLines,removeItem,moveItem,removeDay,clearPlan,loadTestPlan,scheduleFor,isDone,missedList,remaining,bringPlan,bringOptions,skipMissed,applyBringForward,dropLater,dateKey,addDays,dow,weekStart,dateLabel,checksum,exportBackup,parseBackup,fmtTime,gearDefaults,locById,activeLocId,itemFor,lastKey,lastOf,addGearItem,deleteGearItem,setLocationItem,addLocation,deleteLocation,purgeExpired,setActiveLocation,startWarnings,tempGyms,savedTravel,missingGearMode,equipmentCheck,autoReplacements,applyStartReplacements,restorePlanAfterSession};
 if(typeof module!=='undefined')module.exports=API;else g.WP=API;
 })(typeof globalThis!=='undefined'?globalThis:this);
 </script><script>
@@ -3953,10 +3986,11 @@ function mobLibraryHtml(){
 }
 function infoBtn(k){return `<button type="button" class="infoi" data-a="info" data-id="${k}" aria-label="More information">i</button>`}
 function guideBtn(exId){const u=WP.guideUrl(exId);return u?`<a class="infoi" href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="Open the exercise guide from Muscle and Strength in a new tab">i</a>`:''}
+function accRow(cur){return `<div class="swgrid">${['none'].concat(WP.THEME_ACC_KEYS).map(k=>{const on=(cur||'none')===k;return `<button type="button" class="sw${on?' sel':''}" data-a="thacc" data-k="${k}" aria-pressed="${on?'true':'false'}"><span class="swc" style="background:${WP.THEME_SWATCH[k]};${k==='none'?'border:2px dashed var(--muted)':''}"></span><span class="swl">${esc(WP.THEME_LABEL[k])}</span></button>`}).join('')}</div>`}
 function themePage(){
  const c=WP.themeColors(st),custom=WP.themeOf(st)==='custom';
  const row=(act,keys,cur)=>`<div class="swgrid">${keys.map(k=>`<button type="button" class="sw${custom&&cur===k?' sel':''}" data-a="${act}" data-k="${k}" aria-pressed="${custom&&cur===k?'true':'false'}"><span class="swc" style="background:${WP.THEME_SWATCH[k]}"></span><span class="swl">${esc(WP.THEME_LABEL[k])}</span></button>`).join('')}</div>`;
- return `<div class="card"><h2>Themes ${infoBtn('theme')}</h2><h3>Background color</h3>${row('thbg',WP.THEME_BG_KEYS,c.bg)}<h3>Button color</h3>${row('thbtn',WP.THEME_BTN_KEYS,c.btn)}<p class="small">${custom?'Now using a '+esc(WP.THEME_LABEL[c.bg])+' background with '+esc(WP.THEME_LABEL[c.btn])+' buttons.':'Now using Gold Standard (black background, gold buttons). Tap a background color and a button color to change it.'}</p><button class="big" data-a="thgold">Back to Gold Standard</button></div>`;
+ return `<div class="card"><h2>Themes ${infoBtn('theme')}</h2><h3>Background color</h3>${row('thbg',WP.THEME_BG_KEYS,c.bg)}<h3>Button color</h3>${row('thbtn',WP.THEME_BTN_KEYS,c.btn)}<h3>Accent color (optional)</h3>${accRow(c.acc)}<p class="small">${custom?'Now using a '+esc(WP.THEME_LABEL[c.bg])+' background with '+esc(WP.THEME_LABEL[c.btn])+' buttons.':'Now using Gold Standard (black background, gold buttons). Tap a background color and a button color to change it.'}</p><button class="big" data-a="thgold">Back to Gold Standard</button></div>`;
 }
 function archiveBtn(exId){
  const pv=WP.archivePreview(st,exId);if(!pv.sets)return '';
@@ -4200,7 +4234,7 @@ function todayView(){
   body=`<h2>${esc(wdName)}</h2><p>Rest day.</p>`+(cell&&st.plan.week[cell.i]===null?`<button data-a="todaymk" data-i="${cell.i}">Make this a workout day</button>`:'');
  }else{
   const d=days[di];
-  body=`<h2>${esc(dayName(d.id))}</h2>`+(d.items.length?d.items.map((it,ii)=>{const cur=st.session&&WP.currentItem(st)===it;return `<div class="xc xtap ${cur?'cur':''}" data-di="${di}" data-ii="${ii}" role="button" tabindex="0">${cardLines(it)}<div><button data-a="delcard" data-di="${di}" data-ii="${ii}">Remove</button></div></div>`}).join(''):'<p>No exercises yet.</p>')+exSearch('add:'+di,'addpick',di,undefined,'Add exercise (type to search)');
+  body=`<h2>${esc(dayName(d.id))}</h2>`+(d.items.length?d.items.map((it,ii)=>{const cur=st.session&&WP.currentItem(st)===it;return `<div class="xc xtap ${cur?'cur':''}" data-di="${di}" data-ii="${ii}" role="button" tabindex="0">${cardLines(it)}<div><button data-a="upcard" data-di="${di}" data-ii="${ii}" ${ii===0?'disabled':''}>Up</button><button data-a="downcard" data-di="${di}" data-ii="${ii}" ${ii===d.items.length-1?'disabled':''}>Down</button></div></div>`}).join(''):'<p>No exercises yet.</p>')+exSearch('add:'+di,'addpick',di,undefined,'Add exercise (type to search)');
   if(cell&&st.plan.week[cell.i]===d.id)body+=`<button data-a="todayrest" data-i="${cell.i}">Make this a rest day</button>`;
  }
  const nav=multi&&f0?wkNav(sp0,f0.week,f0):'';
@@ -4208,7 +4242,7 @@ function todayView(){
 function cardEditView(){
  const d=cardEd&&st.plan.days[cardEd.di],it=d&&d.items[cardEd.ii];
  if(!it){planSub='today';return todayCard()}
- return backBar("Back to today's plan",'cardback',exName(it.exId))+`<div class="card"><div class="xc xcard xed">${cardLines(it)}${cardEdit(it,cardEd.di,cardEd.ii)}</div><button class="big" data-a="cardback">Done</button></div>`}
+ return backBar("Back to today's plan",'cardback',exName(it.exId))+`<div class="card"><div class="xc xcard xed">${cardLines(it)}${cardEdit(it,cardEd.di,cardEd.ii)}</div><button class="big" data-a="cardback">Done</button><button data-a="cardremove">Remove this exercise</button></div>`}
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('.xtap');if(!x||e.target.closest('button,input,select,textarea,label,a'))return;act('cardopen',x)});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const x=e.target&&e.target.classList&&e.target.classList.contains('xtap')?e.target:null;if(x){e.preventDefault();act('cardopen',x)}});
 function rampEditor(it,di,ii){
@@ -5001,15 +5035,15 @@ function dashResHtml(){
  if(!l.length)return '<p class="small">'+(q?'Nothing found.':'Type part of an exercise name, for example incline dumbbell. Drag a result into a day.')+'</p>';
  return (q?'':'<p class="small">Recent</p>')+l.map(e=>`<div class="dres" draggable="true" data-id="${esc(e.id)}"><span>${esc(e.name)}</span><button tabindex="-1" data-a="dashadd" data-id="${esc(e.id)}" title="Add to the chosen day">+</button></div>`).join('');
 }
-function dashCard(wd,it,ii){
+function dashCard(wd,it,ii,n){
  const timed=Number.isFinite(it.timedSec)&&it.timedSec>0,second=timed?'secs':'reps',cus=it.setMode==='custom'&&Array.isArray(it.cs)&&it.cs.length;
  const inp=(k,cap,cls)=>`<label class="dcl ${cls||''}"><span>${cap}</span><input class="dc" data-dc="${k}" data-wd="${wd}" data-ii="${ii}" value="${esc(dashCellVal(it,k))}" autocomplete="off" inputmode="${k==='reps'||cus?'text':'decimal'}" aria-label="${cap} for ${esc(exName(it.exId))}"></label>`;
- return `<div class="dcard" draggable="true" data-wd="${wd}" data-ii="${ii}"><button class="dname" tabindex="-1" data-a="dashopen" data-wd="${wd}" data-ii="${ii}">${ii+1}. ${esc(exName(it.exId))}${cus?' <span class="small">custom</span>':''}</button><div class="dcells">${inp('sets','Sets','s')}${inp(second,timed?'Sec':'Reps','r')}${inp('weight','Wt ('+esc(st.settings.unit||'lb')+')','w')}</div></div>`;
+ return `<div class="dcard" draggable="true" data-wd="${wd}" data-ii="${ii}"><div class="dnrow"><button class="dname" tabindex="-1" data-a="dashopen" data-wd="${wd}" data-ii="${ii}">${ii+1}. ${esc(exName(it.exId))}${cus?' <span class="small">custom</span>':''}</button><button class="darr" tabindex="-1" data-a="dashup" data-wd="${wd}" data-ii="${ii}" title="Move up" aria-label="Move up" ${ii===0?'disabled':''}>&uarr;</button><button class="darr" tabindex="-1" data-a="dashdown" data-wd="${wd}" data-ii="${ii}" title="Move down" aria-label="Move down" ${ii>=n-1?'disabled':''}>&darr;</button></div><div class="dcells">${inp('sets','Sets','s')}${inp(second,timed?'Sec':'Reps','r')}${inp('weight','Wt ('+esc(st.settings.unit||'lb')+')','w')}</div></div>`;
 }
 function dashGrid(){
  const p=WP.planList(st).find(x=>x.id===dash.pid);
  return `<div class="dgrid">${WDORD.map(wd=>{const its=WP.weekItems(st,dash.pid,dash.week,wd);
-  return `<div class="dcol" data-wd="${wd}"><div class="dhead">${WP.DAYNAMES[wd]}${its.length?'':' <span class="small">rest</span>'}</div>${its.map((it,ii)=>dashCard(wd,it,ii)).join('')}<div class="ddrop">drop an exercise here</div></div>`}).join('')}</div>`;
+  return `<div class="dcol" data-wd="${wd}"><div class="dhead">${WP.DAYNAMES[wd]}${its.length?'':' <span class="small">rest</span>'}</div>${its.map((it,ii)=>dashCard(wd,it,ii,its.length)).join('')}<div class="ddrop">drop an exercise here</div></div>`}).join('')}</div>`;
 }
 function dashWeeksBar(p){
  const ws=WP.wavesOf(p),f=WP.followInfo(st,Date.now());let at=0,h='<div class="dweeks">';
@@ -5018,6 +5052,26 @@ function dashWeeksBar(p){
   h+=`<button data-a="dashaddwk" data-k="${wi}" title="Add one week to ${esc(w.name)}">+ week</button></span>`;at+=w.n});
  const wv=WP.waveOf(p,dash.week),wdl=WP.weekDeloadOf(p,dash.week);
  return h+`<button data-a="dashdup">Duplicate week</button><button data-a="dashrmwk">Remove week</button><button data-a="dashaddwave">+ Wave</button><button data-a="dashrenwave">Rename wave</button><button data-a="dashrmwave">Remove wave</button><span class="dwdl"><label><input data-f="dashdl" type="checkbox" ${wdl?'checked':''}> De-Load this week</label>${wdl?`<input data-f="dashdlpct" type="number" min="10" max="99" step="1" value="${Math.round(wdl*100)}" aria-label="De-Load percent"> %`:''}</span><span class="small">Editing ${esc(wv.name)}, week ${wv.weekIn} of ${wv.of}${f&&f.id===p.id?' &middot; &bull; = the week you are on now':''}</span></div>`;
+}
+
+// ---- 0.5.68: custom set presets ----
+let presetEd=null,presetRet=null;
+function presetNewEd(){return {id:null,name:'',reps:'10/8/6/4',prog:'off',step:'',err:''}}
+function presetSummary(p){const pr=p.prog&&p.prog!=='off'?WP.CS_PROGS[p.prog]:'Weights stay as I set them';return esc(p.reps)+' reps, '+esc(pr)+(p.step>0?', step '+esc(p.step):'')}
+function presetsPage(){
+ const L=WP.presetList(st);
+ if(presetEd){const p=presetEd;
+  return `<div class="card"><h2>${p.id?'Edit preset':'New custom set preset'}</h2>${presetRet?'<p class="small">Save it to continue with your exercise.</p>':''}${p.err?'<p class="warnnote">'+esc(p.err)+'</p>':''}<label>Name<input data-f="prname" type="text" maxlength="40" value="${esc(p.name)}" placeholder="For example, 4 set pyramid"></label><label>Reps for each set<input data-f="prreps" type="text" value="${esc(p.reps)}" placeholder="10/8/6/4 or 10-12/8-10"></label><label>Weight rule<select data-f="prprog">${optsFor(Object.keys(WP.CS_PROGS).map(k=>[k,WP.CS_PROGS[k]]),p.prog)}</select></label><label>Step (blank for the usual step)<input data-f="prstep" type="text" inputmode="decimal" value="${esc(p.step)}"></label><p class="small">A preset holds the reps for each set, the weight rule and the step. Weights are set on each exercise, where the app suggests your past top weights.</p><button class="big" data-a="presetsave">Save preset</button><button data-a="presetcancel">Cancel</button></div>`}
+ return `<div class="card"><h2>Custom set presets</h2><p class="small">A preset is a saved set layout for Custom sets: reps for each set, a weight rule and a step. When you use one on an exercise, the exercise gets its own copy, so changing a preset later does not change exercises already using it. Presets sync with your account.</p>${L.length?L.map(p=>`<div class="xc"><b>${esc(p.name)}</b><div class="small">${presetSummary(p)}</div><div><button data-a="presetedit" data-id="${esc(p.id)}">Edit</button><button data-a="presetdup" data-id="${esc(p.id)}">Duplicate</button><button data-a="presetdel" data-id="${esc(p.id)}">Delete</button></div></div>`).join(''):'<p>No presets yet.</p>'}<button class="big" data-a="presetnew">New preset</button></div>`;
+}
+function presetLeave(){if(presetRet==='dash'){presetRet=null;route='plan';planSub='dash';scrollTop=true}}
+function dashApplyPreset(d,it,p){
+ const rows=WP.presetRows(p),old=d.rows||[],lastW=old.length?old[old.length-1].weight:'';
+ d.rows=rows.map((r,i)=>({reps:String(r.reps),max:r.max>r.reps?String(r.max):'',weight:old[i]?old[i].weight:lastW,manual:false}));
+ d.sets=String(rows.length);d.range=rows.some(r=>r.max>r.reps);d.mode='custom';
+ d.auto=p.prog&&p.prog!=='off';d.prog=d.auto?p.prog:'effort';d.step=p.step>0?String(p.step):'';
+ if(!d.auto)d.rows.forEach(r=>{r.manual=false});
+ dashOvCalc(it,d);
 }
 function dashOvDraft(it){
  const custom=it.setMode==='custom'&&Array.isArray(it.cs)&&it.cs.length;
@@ -5052,7 +5106,12 @@ function dashOvChange(t){
   return;
  }
  const v=t.type==='checkbox'?!!t.checked:String(t.value).trim();
- if(f==='ov:mode'){d.mode=v;re=true}
+ if(f==='ov:mode'){
+  if(v==='custom'&&d.mode!=='custom'&&!WP.presetList(st).length){presetRet='dash';presetEd=presetNewEd();route='settings';setSub='presets';scrollTop=true;msg='Custom sets need a preset. Create one here and it will be applied to your exercise.';render();return}
+  d.mode=v;re=true}
+ else if(f==='ov:preset'){
+  if(v==='__new'){presetRet='dash';presetEd=presetNewEd();route='settings';setSub='presets';scrollTop=true;render();return}
+  const p=WP.presetList(st).find(x=>x.id===v);if(p){dashApplyPreset(d,it,p);re=true}}
  else if(f==='ov:sets'){d.sets=v;if(d.mode==='custom'){dashOvResize(d,v);dashOvCalc(it,d);re=true}}
  else if(f==='ov:range'){d.range=v;if(!v)d.rows.forEach(r=>{r.max=''});re=true}
  else if(f==='ov:autow'){d.auto=v;re=true}
@@ -5074,10 +5133,12 @@ function dashOverlay(p){
  if(d.mode==='custom'&&canCustom){
   dashOvCalc(it,d);
   const top=d.auto&&d.prog==='top',N=d.rows.length;
+  {const pl=WP.presetList(st);body+=`<label>Preset<select data-f="ov:preset">${optsFor([['','Choose a preset...']].concat(pl.map(p=>[p.id,p.name+' ('+p.reps+')'])).concat([['__new','New preset...']]),'')}</select></label>`}
   body+=`<label class="dovw"><input data-f="ov:range" type="checkbox" ${d.range?'checked':''}> Rep ranges (min to max) instead of single numbers</label>`;
   body+=`<table class="dcs"><tr><th>Set</th><th>${d.range?'Min reps':'Reps'}</th>${d.range?'<th>Max reps</th>':''}<th>Weight (${unit})</th></tr>${d.rows.map((r,i)=>`<tr><td>${i+1}${top&&i===N-1?' <span class="small">top</span>':''}</td><td><input data-f="ovr:${i}:reps" type="number" min="1" value="${esc(r.reps)}"></td>${d.range?`<td><input data-f="ovr:${i}:max" type="number" min="1" value="${esc(r.max)}"></td>`:''}<td><input data-f="ovr:${i}:weight" type="text" inputmode="decimal" value="${esc(r.weight)}" ${top&&i<N-1&&!r.manual?'class="calc"':''}></td></tr>`).join('')}</table>`;
   body+=`<label class="dovw"><input data-f="ov:autow" type="checkbox" ${d.auto?'checked':''}> Adjust the weight automatically</label>`;
   if(d.auto)body+=`<label>Progression rule<select data-f="ov:prog">${optsFor(Object.keys(WP.CS_PROGS).filter(k=>k!=='off').map(k=>[k,WP.CS_PROGS[k]]),d.prog)}</select></label><p class="small">${({effort:'After the exercise, each set\'s next weight comes from its reps and effort.',double:'When every set reaches its top reps, every weight goes up by the step. Otherwise the weights stay.',fixed:'Every weight goes up by the step each time you finish the exercise.',top:'Type the top (last) set\'s weight. The other sets are worked out from it with the reps-to-weight formula. Typing over a set\'s weight stops it following the formula. When the top set reaches its top reps the top weight goes up by the step.'})[d.prog]}</p>`;
+  {const sg=WP.histTopWeights(st,it.exId,4);body+=sg.length?`<p class="small">Suggested top weight from your past workouts: ${sg.map(w=>`<button type="button" data-a="dashsug" data-w="${esc(w)}">${esc(WP.fmtW(w))}</button>`).join(' ')}</p>`:'<p class="small">No past workouts for this exercise yet, so there are no weight suggestions.</p>'}
   body+=`<label>Step for this exercise (${unit}; blank for the usual step)<input data-f="ov:step" type="text" inputmode="decimal" value="${esc(d.step)}"></label>`;
  }else{
   body+=timed?`<label>Seconds per set<input data-f="ov:secs" type="number" min="5" max="3600" value="${esc(d.secs)}"></label>`:`<label>Min reps<input data-f="ov:reps" type="number" min="1" value="${esc(d.reps)}"></label><label>Max reps (blank for none)<input data-f="ov:max" type="number" min="1" value="${esc(d.max)}"></label>`;
@@ -5086,43 +5147,16 @@ function dashOverlay(p){
  return `<div class="modal"><div class="modalbox dov"><h3>${esc(exName(it.exId))} <span class="small">${WP.DAYNAMES[o.wd]}, exercise ${o.ii+1}</span></h3><div class="dovgrid"><label>Sets<input data-f="ov:sets" type="number" min="1" max="${d.mode==='custom'?20:99}" value="${esc(d.sets)}"></label><label>Set mode<select data-f="ov:mode">${optsFor(modes,d.mode)}</select></label></div>${body}<div class="dovgrid"><label>Rest seconds (blank for the default)<input data-f="ov:rest" type="number" min="5" max="1800" value="${esc(d.rest)}"></label>${timed?'':`<label class="dovw"><input data-f="ov:warm" type="checkbox" ${d.warm?'checked':''}> Warm-up ramp</label>`}</div>
 <button class="big" data-a="dashovsave">Save</button><button data-a="dashovcancel">Cancel</button><button data-a="dashovrepl">Replace exercise</button><button data-a="dashovrm">Remove exercise</button></div></div>`;
 }
-function dashPasteModal(){
- if(!dash.paste)return '';
- return `<div class="modal"><div class="modalbox dov"><h3>Paste rows from a spreadsheet</h3><p class="small">Copy rows in your spreadsheet (exercise name, sets, reps, and optionally weight) and paste them here. Headings are found by themselves. They are added to the day below.</p><label>Day<select data-f="dashpwd">${optsFor(WDORD.map(w=>[String(w),WP.DAYNAMES[w]]),String(dash.paste.wd))}</select></label><label>Rows<textarea data-f="dashptext" rows="8" style="width:100%;box-sizing:border-box;font:inherit"></textarea></label><button class="big" data-a="dashpasteok">Add these rows</button><button data-a="dashpastecancel">Cancel</button></div></div>`;
-}
-
-// ---- 0.5.66: drag to reorder in the plan view ----
-let xg=null;
-document.addEventListener('pointerdown',e=>{
- const g=e.target.closest&&e.target.closest('.xgrip');if(!g)return;const c=g.closest('.xcard');if(!c)return;
- e.preventDefault();xg={c:c,di:Number(c.dataset.xdi),ii:Number(c.dataset.xii),over:null,after:false};c.classList.add('dragging');
- try{g.setPointerCapture(e.pointerId)}catch(x){}
-});
-document.addEventListener('pointermove',e=>{
- if(!xg)return;document.querySelectorAll('.xcard.dover').forEach(x=>x.classList.remove('dover'));
- if(e.clientY<70)window.scrollBy(0,-14);else if(e.clientY>window.innerHeight-70)window.scrollBy(0,14);
- const t=document.elementFromPoint(e.clientX,e.clientY),o=t&&t.closest&&t.closest('.xcard');
- if(o&&o!==xg.c&&Number(o.dataset.xdi)===xg.di){const r=o.getBoundingClientRect();xg.over=o;xg.after=e.clientY>r.top+r.height/2;o.classList.add('dover')}else xg.over=null;
-});
-function xgEnd(ok){
- if(!xg)return;const x=xg;xg=null;document.querySelectorAll('.xcard.dover,.xcard.dragging').forEach(n=>{n.classList.remove('dover');n.classList.remove('dragging')});
- if(!ok||!x.over)return;
- try{const arr=st.plan.days[x.di].items;let to=Number(x.over.dataset.xii)+(x.after?1:0);if(to>x.ii)to--;
-  if(to===x.ii||to<0||to>=arr.length)return;const it=arr.splice(x.ii,1)[0];arr.splice(to,0,it);editing={};save();render()}catch(err){msg=err.message;render()}
-}
-document.addEventListener('pointerup',()=>xgEnd(true));
-document.addEventListener('pointercancel',()=>xgEnd(false));
-
 function dashView(){
  if(!isPC())return planSubBar('Plan dashboard')+'<div class="card"><h2>Plan dashboard</h2><p>The plan dashboard is only available on a PC. Open the app in a desktop browser to use it.</p></div>';
  const p=dashPlan();let h=planSubBar('Plan dashboard');
  const nameBox=`<label>Plan name<input data-f="dashname" type="text" maxlength="60" placeholder="Name for a new plan" value="${esc(p?p.name:'')}"></label>`;
  if(!p)return h+`<div class="dtool">${nameBox.replace(' value=""','')}<button class="big" data-a="dashnew">New empty plan</button><button data-a="dashfromcur">Create from my current week</button></div><div class="card"><h2>No plans yet</h2><p>Type a name above, then create an empty plan or start from the week you have now.</p></div>`;
  const f=WP.followInfo(st,Date.now()),mine=f&&f.id===p.id;
- h+=`<div class="dtool"><label>Plan<select data-f="dashplan">${optsFor(WP.planList(st).map(x=>[x.id,x.name]),p.id)}</select></label>${nameBox}<button data-a="dashnew">New plan</button><button data-a="dashfromcur">From my current week</button><button data-a="dashrename">Rename</button><button data-a="dashdel">Delete</button><button data-a="dashfollow">${mine?'Restart from week 1':'Follow this plan'}</button><button data-a="dashundo" ${dash.undo.length?'':'disabled'}>Undo${dash.undo.length?' ('+dash.undo.length+')':''}</button><button data-a="dashpaste">Paste rows</button><button data-a="dashfig">${dash.fig?'Hide muscles':'Show muscles'}</button></div><div id="dashmsg">${esc(dash.note)}</div>`;
+ h+=`<div class="dtool"><label>Plan<select data-f="dashplan">${optsFor(WP.planList(st).map(x=>[x.id,x.name]),p.id)}</select></label>${nameBox}<button data-a="dashnew">New plan</button><button data-a="dashfromcur">From my current week</button><button data-a="dashrename">Rename</button><button data-a="dashdel">Delete</button><button data-a="dashfollow">${mine?'Restart from week 1':'Follow this plan'}</button><button data-a="dashundo" ${dash.undo.length?'':'disabled'}>Undo${dash.undo.length?' ('+dash.undo.length+')':''}</button><button data-a="dashfig">${dash.fig?'Hide muscles':'Show muscles'}</button></div><div id="dashmsg">${esc(dash.note)}</div>`;
  if(mine)h+=`<p class="small" style="margin:2px 6px">Following: ${esc(f.label)}.${st.session?' A workout is in progress, so this week updates after you end it.':''}</p>`;
  const wdSel=`<label>Add button goes to<select data-f="dashwd">${optsFor(WDORD.map(w=>[String(w),WP.DAYNAMES[w]]),String(dash.wd))}</select></label>`;
- h+=`<div class="dash"><aside class="dside"><label>Search exercises<input data-f="dashq" type="text" value="${esc(dash.q)}" autocomplete="off" placeholder="Search, then drag into a day"></label>${wdSel}<div id="dashres">${dashResHtml()}</div></aside><section class="dmid">${dash.fig?`<div class="dtop" id="dashstats">${dashStatsInner()}</div>`:''}<div class="dsched">${dashGrid()}</div>${dashWeeksBar(p)}</section></div>${dashOverlay(p)}${dashPasteModal()}`;
+ h+=`<div class="dash"><aside class="dside"><label>Search exercises<input data-f="dashq" type="text" value="${esc(dash.q)}" autocomplete="off" placeholder="Search, then drag into a day"></label>${wdSel}<div id="dashres">${dashResHtml()}</div></aside><section class="dmid">${dash.fig?`<div class="dtop" id="dashstats">${dashStatsInner()}</div>`:''}<div class="dsched">${dashGrid()}</div>${dashWeeksBar(p)}</section></div>${dashOverlay(p)}`;
  return h;
 }
 function dashAct(a,el){
@@ -5163,24 +5197,31 @@ function dashAct(a,el){
    if(d.mode!=='custom')WP.setPlanField(s2,di,ii,'setMode',d.mode);
    if(!(Number.isFinite(it.timedSec)&&it.timedSec>0))WP.setItemWarmup(s2,di,ii,!!d.warm);
   }));dash.ov=null}
- else if(a==='dashpaste'){dash.paste={wd:dash.wd}}
- else if(a==='dashpastecancel'){dash.paste=null}
- else if(a==='dashpasteok'){
-  const txt=val('dashptext')||'',wd=Number(val('dashpwd'));const flags=[];
-  const ws=sheetToWorkouts(csvToGrid(txt),'Pasted',flags),rows=[];
-  ws.forEach(w=>w.exercises.forEach(x=>rows.push({name:x.name_as_written,sets:x.sets&&x.sets.min,min:x.reps&&x.reps.min,max:x.reps&&x.reps.max,weight:x.weight,timedSec:x.timed_sec})));
-  if(!rows.length)throw Error('No exercises were found. Each row needs an exercise name, then sets and reps.');
-  const r=dashDo(()=>WP.weekAddParsed(st,pid,wk,wd,rows));dash.wd=wd;dash.paste=null;
-  msg='Added '+r.added.length+' exercise'+(r.added.length===1?'':'s')+' to '+WP.DAYNAMES[wd]+'.'+(r.skipped.length?' Not found in the exercise list: '+r.skipped.join(', ')+'.':'');
+ else if(a==='dashup'||a==='dashdown'){const wd=Number(el.dataset.wd),ii=Number(el.dataset.ii);dashDo(()=>WP.weekMoveItem(st,pid,wk,wd,ii,wd,a==='dashup'?ii-1:ii+2));dash.wd=wd;dashNote('')}
+ else if(a==='dashsug'){const o=dash.ov;if(o&&o.d){const d=o.d,w=Number(el.dataset.w),its=WP.weekItems(st,dash.pid,dash.week,o.wd),it=its[o.ii];
+   if(it&&w>0&&d.rows.length){const N=d.rows.length,step=WP.csStep(st,{exId:it.exId,step:d.step===''?undefined:Number(d.step)});
+    d.rows.forEach((r,i)=>{r.manual=false;r.weight=i===N-1?String(w):String(WP.csCalc(w,Number(r.reps)||1,step))})}}}
  }
+function dashInsPos(col,y){
+ const cards=Array.from(col.querySelectorAll('.dcard'));let pos=0;
+ cards.forEach((c,i)=>{const r=c.getBoundingClientRect();if(y>r.top+r.height/2)pos=i+1});
+ return pos;
 }
+function dashInsShow(col,pos){
+ let l=document.getElementById('dins');if(!l){l=document.createElement('div');l.id='dins';document.body.appendChild(l)}
+ const cards=Array.from(col.querySelectorAll('.dcard')),cr=col.getBoundingClientRect();let y;
+ if(!cards.length){const h=col.querySelector('.dhead');y=h?h.getBoundingClientRect().bottom+2:cr.top+30}
+ else if(pos<cards.length)y=cards[pos].getBoundingClientRect().top-3;else y=cards[cards.length-1].getBoundingClientRect().bottom+2;
+ l.style.cssText='position:fixed;z-index:50;pointer-events:none;height:4px;border-radius:2px;background:var(--gold);left:'+(cr.left+6)+'px;width:'+(cr.width-12)+'px;top:'+y+'px';
+}
+function dashInsHide(){const l=document.getElementById('dins');if(l)l.remove()}
+window.__dashDrag=false;window.__dashDragPending=false;
 function dashDrop(e){
- let pl;try{pl=JSON.parse(e.dataTransfer.getData('text/plain'))}catch(x){return}
+ let pl;try{pl=JSON.parse(e.dataTransfer.getData('text/plain'))}catch(x){dashInsHide();return}
  const col=e.target.closest&&e.target.closest('.dcol');if(!col)return;e.preventDefault();col.classList.remove('dover');
- const wd=Number(col.dataset.wd);let pos=null;const card=e.target.closest('.dcard');
- if(card){const r=card.getBoundingClientRect();pos=Number(card.dataset.ii)+(e.clientY>r.top+r.height/2?1:0)}
+ const wd=Number(col.dataset.wd),pos=dashInsPos(col,e.clientY);dashInsHide();
  try{
-  if(pl.kind==='move'){if(pl.wd===wd&&(pos===null||pos===pl.ii||pos===pl.ii+1)&&pos!==null){return}dashDo(()=>WP.weekMoveItem(st,dash.pid,dash.week,pl.wd,pl.ii,wd,pos))}
+  if(pl.kind==='move'){if(pl.wd===wd&&(pos===pl.ii||pos===pl.ii+1)){return}dashDo(()=>WP.weekMoveItem(st,dash.pid,dash.week,pl.wd,pl.ii,wd,pos))}
   else if(pl.kind==='add'){dashDo(()=>WP.weekAddEx(st,dash.pid,dash.week,wd,pl.id,pos))}
   dash.wd=wd;msg='';save();render()
  }catch(x){msg=x.message;render()}
@@ -5188,13 +5229,17 @@ function dashDrop(e){
 document.addEventListener('dragstart',e=>{
  const t=e.target;if(!t||!t.closest||!e.dataTransfer)return;
  const card=t.closest('.dcard'),res=t.closest('.dres');
- if(card){e.dataTransfer.setData('text/plain',JSON.stringify({kind:'move',wd:Number(card.dataset.wd),ii:Number(card.dataset.ii)}));e.dataTransfer.effectAllowed='move';card.classList.add('dragging')}
- else if(res){e.dataTransfer.setData('text/plain',JSON.stringify({kind:'add',id:res.dataset.id}));e.dataTransfer.effectAllowed='copy'}
+ if(card){e.dataTransfer.setData('text/plain',JSON.stringify({kind:'move',wd:Number(card.dataset.wd),ii:Number(card.dataset.ii)}));e.dataTransfer.effectAllowed='move';card.classList.add('dragging');window.__dashDrag=Date.now()}
+ else if(res){e.dataTransfer.setData('text/plain',JSON.stringify({kind:'add',id:res.dataset.id}));e.dataTransfer.effectAllowed='copy';window.__dashDrag=Date.now()}
 });
-document.addEventListener('dragend',e=>{document.querySelectorAll('.dragging,.dover').forEach(x=>{x.classList.remove('dragging');x.classList.remove('dover')})});
-document.addEventListener('dragover',e=>{const c=e.target.closest&&e.target.closest('.dcol');if(c){e.preventDefault();c.classList.add('dover')}});
+document.addEventListener('dragend',e=>{window.__dashDrag=false;dashInsHide();document.querySelectorAll('.dragging,.dover').forEach(x=>{x.classList.remove('dragging');x.classList.remove('dover')});if(window.__dashDragPending){window.__dashDragPending=false;render()}});
+document.addEventListener('dragover',e=>{
+ const c=e.target.closest&&e.target.closest('.dcol');
+ if(c){e.preventDefault();e.dataTransfer&&(e.dataTransfer.dropEffect=e.dataTransfer.effectAllowed==='copy'?'copy':'move');document.querySelectorAll('.dcol.dover').forEach(x=>{if(x!==c)x.classList.remove('dover')});c.classList.add('dover');dashInsShow(c,dashInsPos(c,e.clientY))}
+ if(window.__dashDrag){if(e.clientY<90)window.scrollBy(0,-18);else if(e.clientY>window.innerHeight-90)window.scrollBy(0,18)}
+});
 document.addEventListener('dragleave',e=>{const c=e.target.closest&&e.target.closest('.dcol');if(c&&!(e.relatedTarget&&c.contains(e.relatedTarget)))c.classList.remove('dover')});
-document.addEventListener('drop',e=>{if(e.target.closest&&e.target.closest('.dcol'))dashDrop(e)});
+document.addEventListener('drop',e=>{if(e.target.closest&&e.target.closest('.dcol'))dashDrop(e);else dashInsHide()});
 document.addEventListener('keydown',e=>{
  const t=e.target;if(!t||!t.dataset||!t.dataset.dc||e.key!=='Enter')return;
  const all=Array.from(document.querySelectorAll('#main .dc')),i=all.indexOf(t);if(i>=0&&all[i+1]){e.preventDefault();t.blur();all[i+1].focus();all[i+1].select&&all[i+1].select()}
@@ -5477,13 +5522,14 @@ ${busy?'<p class="small"><b>Finish or end the workout to change the unit.</b></p
 <label><input type="checkbox" id="stayawake" ${st.settings.stayAwake===true?'checked':''}> Stay Awake</label>${infoBtn('awake')}
 <button class="big" data-a="setsub" data-s="voice">Voice settings</button>
 <button class="big" data-a="setsub" data-s="backup">Backup, restore, import and export</button></div>
-<div class="card"><h2>Exercises</h2><p class="small">Add your own exercises, edit stock ones, and manage other names for an exercise.</p><button class="big" data-a="setsub" data-s="exercises">Add and edit exercises</button></div>
+<div class="card"><h2>Exercises</h2><p class="small">Add your own exercises, edit stock ones, and manage other names for an exercise.</p><button class="big" data-a="setsub" data-s="exercises">Add and edit exercises</button><button class="big" data-a="setsub" data-s="presets">Custom set presets</button></div>
 <div class="card"><h2>Workout</h2>
 <label><input type="checkbox" id="mobon" ${st.settings.mobilitySuggest!==false?'checked':''}> Suggest warm-up and stretches for each day's workout</label>${infoBtn('mob')}<label><input type="checkbox" id="clubon" ${st.settings.clubPage?'checked':''}> Show the 1000 lb Club status page (under History)</label><label><input type="checkbox" id="autoinc" ${st.settings.autoInc!==false?'checked':''}> Automatically suggest weight increase</label>${infoBtn('autoinc')}${minIncHtml()}<label>Effort rating when I log a set ${infoBtn('rir')}<select id="rirmode"><option value="rir" ${WP.rirModeOf(st)==='rir'?'selected':''}>RIR (reps in reserve)</option><option value="rpe" ${WP.rirModeOf(st)==='rpe'?'selected':''}>RPE (rate of perceived exertion)</option><option value="none" ${WP.rirModeOf(st)==='none'?'selected':''}>None (do not ask)</option></select></label>${setProgHtml()}${rpeTableHtml()}${mobLibraryHtml()}</div>
 <div class="card"><h2>Equipment</h2>
 <button class="big" data-a="goequip">Equipment for locations</button>
 <label>Suggest replacement exercise when equipment is missing ${infoBtn('missgear')}<select id="missgear"><option value="ask" ${st.settings.missingGear!=='auto'&&st.settings.missingGear!=='off'?'selected':''}>Ask me to pick a replacement for each (default)</option><option value="auto" ${st.settings.missingGear==='auto'?'selected':''}>Let the app choose replacements</option><option value="off" ${st.settings.missingGear==='off'?'selected':''}>Off: do not suggest replacements</option></select></label></div>`,
 theme:themePage(),
+presets:presetsPage(),
 voice:`<div class="card"><h2>Voice settings</h2>
 <label>Voice<select id="voicename"><option value="">Best available (automatic)</option>${voiceList().map(v=>`<option value="${esc(v.name)}" ${st.settings.voiceName===v.name?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></label>
 <label>Speed<select id="voicerate">${[['0.85','Slower'],['0.95','Natural (default)'],['1.05','Faster']].map(o=>`<option value="${o[0]}" ${String(st.settings.voiceRate||0.95)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
@@ -5639,7 +5685,7 @@ function workoutView(){
  if(needAck&&g.kind!=='warmup'&&g.kind!=='equip'&&g.kind!=='timed')return mobGuide('warm')+`<div class="card guided"><div class="msg">First exercise: <b>${esc(g.exName)}</b></div>${head}<p>${esc(prescription(it))}</p><button class="big" data-a="ack">Start ${esc(g.exName)}</button></div>${endBtn}`;
  const banner=(!first&&!started)?`<div class="msg">Next exercise: <b>${esc(g.exName)}</b></div>`:'';
  return `${first&&!started&&!Object.keys(s.warmupDone||{}).length?mobGuide('warm'):''}<div class="card guided">${banner}${head}${(g.kind==='work'||g.kind==='timed')?`<p class="cue" id="gmain">${esc(g.text)}</p>`:''}${g.kind==='work'&&g.why?`<p class="small">${esc(g.why)}</p>`:''}${logForm(g).replace('class="card"','class="plain"')}${note}</div>${endBtn}`}
-function render(){applyTheme();applyPC();try{
+function render(){if(window.__dashDrag&&Date.now()-window.__dashDrag<15000){window.__dashDragPending=true;return}applyTheme();applyPC();try{
  if(st.session&&WP.expireRest(st,Date.now()))save();
  if(WP.purgeExpired(st,Date.now()).length)save();
  if(WP.dropStaleEmpty(st,Date.now()))save();
@@ -5719,7 +5765,7 @@ function readDraft(){
  if(fields().some(x=>x.dataset.f.indexOf('gloc:')===0)){d.locs=[];for(const l of st.gear.locations)if(chk('gloc:'+l.id))d.locs.push(l.id)}
  return d;
 }
-const PLANACT={cardopen:1,cardback:1,todayrest:1,todaymk:1,pickslot:1,altopen:1,altrel:1,altpick:1,altnot:1,machdone:1,machundo:1,wlallow:1,impreview:1,impset:1,imppick:1,impskipday:1,impunskip:1,impconfirm:1,impapprove:1,impclear:1,editcard:1,delcard:1,upcard:1,downcard:1,addpick:1,replace:1,repopen:1,refresh:1,autosave:1,setkind:1,plannav:1,plancard:1,planmain:1,addwu:1,delwu:1,resetwu:1};
+const PLANACT={cardremove:1,cardopen:1,cardback:1,todayrest:1,todaymk:1,pickslot:1,altopen:1,altrel:1,altpick:1,altnot:1,machdone:1,machundo:1,wlallow:1,impreview:1,impset:1,imppick:1,impskipday:1,impunskip:1,impconfirm:1,impapprove:1,impclear:1,editcard:1,delcard:1,upcard:1,downcard:1,addpick:1,replace:1,repopen:1,refresh:1,autosave:1,setkind:1,plannav:1,plancard:1,planmain:1,addwu:1,delwu:1,resetwu:1};
 function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;curA=a;curEl=el;
  try{
  if(PLANACT[a]&&route==='plan')applied=applyItems();
@@ -5766,6 +5812,7 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
   else if(a==='pickslot'){todaySlot=Number(el.dataset.i);dayPick=null}
   else if(a==='cardopen'){cardEd={di:Number(el.dataset.di),ii:Number(el.dataset.ii)};planSub='cardedit';scrollTop=true}
   else if(a==='cardback'){planSub='today';scrollTop=true}
+  else if(a==='cardremove'){const dd=cardEd&&st.plan.days[cardEd.di],itx=dd&&dd.items[cardEd.ii];if(itx&&confirm2('cardrm'+cardEd.di+'.'+cardEd.ii,'Remove '+exName(itx.exId)+' from this day?')){WP.removeItem(st,cardEd.di,cardEd.ii);editing={};cardEd=null;planSub='today';scrollTop=true;msg='Exercise removed.'}}
   else if(a==='todaymk'){const i=Number(el.dataset.i);WP.setWeekdayKind(st,i,'work',Date.now());editing={};dayPick=null;msg='Workout added to '+WP.DAYNAMES[i]+'. Add exercises below.'}
   else if(a==='todayrest'){const i=Number(el.dataset.i),id=st.plan.week[i],d=st.plan.days.find(x=>x.id===id);if(d&&d.items.length&&!confirm2('todayrest'+i,'Make this a rest day? This workout and its '+d.items.length+' exercises will be removed.')){}else{WP.setWeekdayKind(st,i,'rest',Date.now());editing={};dayPick=null;msg=WP.DAYNAMES[i]+' is now a rest day.'}}
  else if(a==='plancard'){planPos=Number(el.dataset.i);planSub=null;editing={};scrollTop=true}
@@ -5800,7 +5847,17 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
   else if(a==='setplate125'){st.settings.plate125=$('#plate125').checked;msg='Saved.'}
  else if(a==='thbg'){WP.setThemeColors(st,{bg:el.dataset.k});msg='Background color: '+WP.THEME_LABEL[el.dataset.k]+'.'}
  else if(a==='thbtn'){WP.setThemeColors(st,{btn:el.dataset.k});msg='Button color: '+WP.THEME_LABEL[el.dataset.k]+'.'}
- else if(a==='thgold'){WP.resetTheme(st);msg='Gold Standard restored.'}
+ else if(a==='presetnew'){presetEd=presetNewEd()}
+  else if(a==='presetedit'){const p=WP.presetList(st).find(x=>x.id===el.dataset.id);if(p)presetEd={id:p.id,name:p.name,reps:p.reps,prog:p.prog||'off',step:p.step>0?String(p.step):'',err:''}}
+  else if(a==='presetdup'){try{WP.presetDup(st,el.dataset.id);msg='Preset duplicated.'}catch(e){msg=e.message}}
+  else if(a==='presetdel'){const p=WP.presetList(st).find(x=>x.id===el.dataset.id);if(p&&confirm2('presetdel'+p.id,'Delete the preset '+p.name+'? Exercises that already use it keep their own copy.')){WP.presetDelete(st,p.id);msg='Preset deleted.'}}
+  else if(a==='presetcancel'){presetEd=null;presetLeave()}
+  else if(a==='presetsave'){const o={id:presetEd&&presetEd.id,name:val('prname'),reps:val('prreps'),prog:val('prprog'),step:val('prstep')};
+   try{const p=WP.presetSave(st,o);presetEd=null;msg='Preset saved.';
+    if(presetRet==='dash'&&dash.ov&&dash.ov.d){const its=WP.weekItems(st,dash.pid,dash.week,dash.ov.wd),it=its[dash.ov.ii];if(it)dashApplyPreset(dash.ov.d,it,p)}
+    presetLeave()}catch(e){presetEd=Object.assign(presetEd||presetNewEd(),{name:o.name,reps:o.reps,prog:o.prog,step:o.step,err:e.message})}}
+  else if(a==='thacc'){const k=el.dataset.k,cur=WP.themeColors(st).acc;const nx=(k==='none'||k===cur)?null:k;WP.setThemeColors(st,{acc:nx});msg=nx?'Accent color: '+WP.THEME_LABEL[nx]+'.':'Accent color removed.'}
+  else if(a==='thgold'){WP.resetTheme(st);msg='Gold Standard restored.'}
  else if(a==='info'){infoKey=el.dataset.id||null}
  else if(a==='infoclose'){infoKey=null}
  else if(a==='infokeep'||a==='askkeep'){}
