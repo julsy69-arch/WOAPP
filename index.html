@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.64</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.65</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
 .card,.plain{background:#fff;border-radius:14px;padding:14px;margin:12px 0}.warn{background:#fff1c9}label{display:block;margin:10px 0}input,select{font:inherit;width:100%;padding:12px;box-sizing:border-box;margin-top:4px}
 input[type=checkbox]{width:auto}button{font:inherit;padding:12px 16px;margin:6px 4px 6px 0;border-radius:10px;border:1px solid #17304b;background:#fff}button:disabled{opacity:.45}button.big{width:100%;background:#17304b;color:#fff;padding:16px}button.sel{background:#17304b;color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccd}nav button{flex:1;margin:0;border:0;border-radius:0;padding:18px 2px}nav .on{background:#17304b;color:#fff}
@@ -130,13 +130,20 @@ html[data-dash="1"] #main{max-width:none;padding:8px 14px}
 .dweeks button{margin:0;padding:6px 11px;font-size:14px}.dwave{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--line2);border-radius:10px;padding:3px 6px}.dwn{font-size:13px;color:var(--gold)}
 .dov{max-width:560px}.dovgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dovgrid label{margin:4px 0}
 #dashmsg{font-size:14px;color:var(--coral);min-height:18px;margin:2px 4px}
+
+.dcells{gap:3px}.dcl{display:block;margin:0;flex:1 1 0;min-width:0}.dcl span{display:block;font-size:10px;line-height:11px;color:var(--muted);margin:0 0 1px 2px;letter-spacing:.02em;white-space:nowrap}
+.dcl.w{flex:1.25 1 0}.dcells input{padding:3px 4px !important;font-size:12px !important;border-radius:7px}
+.dcard{padding:4px 5px}.dname{font-size:13px;padding:2px 4px}
+.dcs{width:100%;border-collapse:collapse;margin:6px 0}.dcs th{font-size:12px;color:var(--muted);text-align:left;padding:2px 4px}.dcs td{padding:2px 4px}.dcs input{font-size:15px;padding:6px;margin:0}.dcs input.calc{color:var(--muted);font-style:italic}
+.dovw{display:block}.dov{max-width:640px}
+.dwdl{display:inline-flex;align-items:center;gap:6px;margin-left:8px}.dwdl label{margin:0;font-size:14px}.dwdl input[type=number]{width:70px;padding:5px;font-size:14px;margin:0}
 </style></head><body>
 <div id="err"></div>
 <div id="main"></div>
 <nav><button data-r="now">Now</button><button data-r="plan">Plan</button><button data-r="history">History</button><button data-r="settings">Settings</button></nav>
 <script>
 (function(g){'use strict';
-const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.64';
+const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.65';
 const TEST_BUILD=false;
 const REST={
  heavy_squat:{label:'Heavy squat',min:180,max:300,def:240},
@@ -751,11 +758,103 @@ function planNext(item,sets,cfg,structure){
 }
 
 const SET_MODES={standard:{label:'Standard',desc:'The weight is adjusted after every set from your reps and effort. This is how the app has always worked.'},pyramid:{label:'Pyramid',desc:'The planned weight is your top set, the last set. Earlier sets build up to it in steps of about the percent you choose, with more reps on the lighter sets.'},reverse:{label:'Reverse pyramid',desc:'The planned weight is your top set, done first. Each later set drops by about the percent you choose, with more reps on the lighter sets.'}};
-const setModeOf=(st,it)=>{const m=it&&it.setMode;if(m==='standard'||m==='pyramid'||m==='reverse')return m;const g=st&&st.settings&&st.settings.setMode;return g==='pyramid'||g==='reverse'?g:'standard'};
+const setModeOf=(st,it)=>{const m=it&&it.setMode;if(m==='custom'&&Array.isArray(it.cs)&&it.cs.length)return 'custom';if(m==='standard'||m==='pyramid'||m==='reverse')return m;const g=st&&st.settings&&st.settings.setMode;return g==='pyramid'||g==='reverse'?g:'standard'};
 const setPctOf=st=>{const v=Number(st&&st.settings&&st.settings.setPct);return v>=1&&v<=30?v:10};
 const setRepsOf=st=>{const v=st&&st.settings&&st.settings.setReps;return Number.isInteger(v)&&v>=0&&v<=5?v:2};
 const setHardOn=st=>!(st&&st.settings&&st.settings.setHard===false);
-function seqActive(st,it){return !!it&&setModeOf(st,it)!=='standard'&&!isTimed(it)&&!isUni(it)&&it.sets>=2}
+
+// ---- 0.5.65: Custom sets: reps, weight and progression for each set ----
+const CS_PROGS={off:'Weights stay as I set them',effort:'Automatic from effort',double:'Double progression',fixed:'Fixed step per workout',top:'Top weight sets the rest'};
+function customActive(st,it){return !!it&&it.setMode==='custom'&&Array.isArray(it.cs)&&it.cs.length>=1&&!isTimed(it)&&!isUni(it)}
+function csStep(st,it){if(Number(it&&it.step)>0)return Number(it.step);const c=cfgFor(st,it.exId);return (c&&c.inc>0)?c.inc:5}
+const csCalc=(top,reps,step)=>roundTo(top/(1+reps/30),step);
+const csTop=r=>r.max>r.reps?r.max:r.reps;
+function csPlanWeights(st,it){
+ const rows=it.cs,N=rows.length,step=csStep(st,it),w=rows.map(r=>Number(r.weight)>0?Number(r.weight):0);
+ if(it.csProg==='top'){const top=w[N-1];if(top>0){for(let i=0;i<N-1;i++){if(!rows[i].manual)w[i]=csCalc(top,rows[i].reps,step)}}}
+ return w;
+}
+const csSig=(st,it)=>JSON.stringify([it.cs.map(r=>[r.reps,r.max||0,r.weight||0,!!r.manual]),it.csProg||'off',csStep(st,it)]);
+function customWeights(st,it){
+ let ws=csPlanWeights(st,it),hist=false;const L=lastOf(st,it.exId),q=L&&L.cust;
+ if(it.csProg&&it.csProg!=='off'&&q&&q.sig===csSig(st,it)&&Array.isArray(q.next)&&q.next.length===ws.length){ws=q.next.slice();hist=true}
+ const f=deloadF(st);if(f){const step=csStep(st,it);ws=ws.map(w=>w>0?roundTo(w*f,step):w)}
+ return {ws:ws,hist:hist};
+}
+function customGuide(st,it,sets){
+ const N=it.cs.length,n=sets.length,idx=Math.min(n,N-1),row=it.cs[idx],W=customWeights(st,it);
+ const itk=Object.assign({},it,{reps:row.reps,maxReps:row.max>row.reps?row.max:undefined});
+ const top=W.ws[N-1];
+ let why='Custom set '+(idx+1)+' of '+N+'.';
+ if(deloadF(st))why+=' De-Load '+deloadTxt(st)+' of the planned weights.';
+ else if(W.hist)why+=' Weight set from how this exercise went last time ('+CS_PROGS[it.csProg]+').';
+ else if(it.csProg==='top'&&idx<N-1&&!row.manual&&top>0)why+=' Worked out from the top weight '+fmtW(top)+' for '+row.reps+' rep'+(row.reps===1?'':'s')+'.';
+ return {weight:W.ws[idx]>0?W.ws[idx]:null,why:why,item:itk};
+}
+function customRecord(st,it,all){
+ if(!customActive(st,it)||!it.csProg||it.csProg==='off')return null;
+ const N=it.cs.length,sets=all.filter(x=>x.kind==='work'&&x.exId===it.exId&&!x.alt).slice(0,N);
+ if(sets.length<N)return null;
+ const cfg=cfgFor(st,it.exId),step=csStep(st,it),cur=sets.map(s=>s.weight),inc=st.settings.autoInc!==false;
+ const hit=(s,row)=>!s.failure&&s.reps>=csTop(row);
+ let next=cur.slice();
+ if(it.csProg==='effort'){next=sets.map((s,j)=>{const row=it.cs[j],itk=Object.assign({},it,{reps:row.reps,maxReps:row.max>row.reps?row.max:undefined});const o=ruleStep(s,itk,cfg);let nx=o.weight;if(!(nx>0))nx=s.weight;if(!inc&&nx>s.weight)nx=s.weight;return nx})}
+ else if(it.csProg==='double'){if(inc&&sets.every((s,j)=>hit(s,it.cs[j])))next=cur.map(w=>w>0?w+step:w)}
+ else if(it.csProg==='fixed'){if(inc)next=cur.map(w=>w>0?w+step:w)}
+ else if(it.csProg==='top'){
+  let top=cur[N-1];if(inc&&top>0&&hit(sets[N-1],it.cs[N-1]))top=top+step;
+  next=cur.map((w,j)=>{if(j===N-1)return top;const row=it.cs[j];if(row.manual)return top>cur[N-1]&&w>0?w+step:w;return top>0?csCalc(top,row.reps,step):w});
+ }
+ return {sig:csSig(st,it),next:next,sets:sets.map(s=>({weight:s.weight,reps:s.reps}))};
+}
+function csItem(st,di,ii){const it=st.plan.days[di]&&st.plan.days[di].items[ii];if(!it)throw Error('Unknown exercise card');if(isTimed(it))throw Error('Custom sets are not available for timed exercises');if(isUni(it))throw Error('Custom sets are not available for exercises done one side at a time');return it}
+function customInitRows(it){const n=Math.max(1,Math.round(Number(it.sets)||1));return Array.from({length:n},()=>{const o={reps:it.reps||8};if(it.maxReps>it.reps)o.max=it.maxReps;if(it.weight>0)o.weight=it.weight;return o})}
+function setCustom(st,di,ii,spec){
+ const it=csItem(st,di,ii),rows=spec&&spec.rows;
+ if(!Array.isArray(rows)||rows.length<1||rows.length>20)throw Error('Custom sets can have 1 to 20 sets');
+ const range=!!spec.range,out=[];
+ rows.forEach((r,i)=>{
+  const reps=Number(r.reps);if(!Number.isInteger(reps)||reps<1||reps>100)throw Error('Set '+(i+1)+': reps must be a whole number from 1 to 100');
+  let max=0;if(range&&r.max!==''&&r.max!=null&&r.max!==undefined){max=Number(r.max);if(!Number.isInteger(max)||max<reps)throw Error('Set '+(i+1)+': max reps must be a whole number at or above the min')}
+  let w=(r.weight===''||r.weight==null)?0:Number(r.weight);if(!Number.isFinite(w)||w<0)throw Error('Set '+(i+1)+': weight must be 0 or more, or blank');
+  const o={reps:reps};if(max>reps)o.max=max;if(w>0)o.weight=w;if(r.manual)o.manual=true;out.push(o);
+ });
+ const prog=spec.prog||'off';if(!CS_PROGS[prog])throw Error('Unknown progression rule');
+ if(prog==='top'&&!(out[out.length-1].weight>0))throw Error('Enter the top weight on the last set');
+ if(spec.step===''||spec.step==null||spec.step===undefined)delete it.step;else{const s=Number(spec.step);if(!(s>0&&s<=1000))throw Error('The step must be more than 0');it.step=s}
+ it.setMode='custom';it.cs=out;it.csProg=prog;it.sets=out.length;
+ it.reps=Math.min(...out.map(r=>r.reps));const mx=Math.max(...out.map(csTop));if(mx>it.reps)it.maxReps=mx;else delete it.maxReps;
+ const top=Math.max(...csPlanWeights(st,it));if(top>0)it.weight=top;else delete it.weight;
+ return it;
+}
+function customFromList(st,di,ii,list){
+ const it=csItem(st,di,ii);
+ const rows=list.map((s,i)=>{const m=/^(\d+)(?:\s*(?:-|\u2013|to)\s*(\d+))?$/.exec(String(s).trim());if(!m)throw Error('Reps per set look like 10/8/6, or ranges like 10-12/8-10');
+  const o={reps:+m[1]};if(m[2]&&+m[2]>+m[1])o.max=+m[2];
+  const prev=(it.cs&&it.cs[i])||(it.cs&&it.cs[it.cs.length-1]),w=prev&&prev.weight>0?prev.weight:(it.weight>0?it.weight:0);
+  if(w>0)o.weight=w;if(prev&&prev.manual&&it.cs&&it.cs[i])o.manual=true;return o});
+ if(it.csProg==='top'&&Array.isArray(it.cs)&&it.cs.length){const topW=it.cs[it.cs.length-1].weight;rows.forEach((r,i)=>{if(i<rows.length-1&&!r.manual)delete r.weight});if(topW>0)rows[rows.length-1].weight=topW}
+ return setCustom(st,di,ii,{rows:rows,range:rows.some(r=>r.max),prog:it.csProg||'off',step:it.step});
+}
+function customResize(st,di,ii,n){
+ const it=csItem(st,di,ii);n=Number(n);if(!Number.isInteger(n)||n<1||n>20)throw Error('Sets must be 1 to 20');
+ const rows=(it.cs||customInitRows(it)).map(r=>Object.assign({},r));
+ while(rows.length<n){const l=Object.assign({},rows[rows.length-1]);delete l.manual;rows.push(l)}
+ const oldTop=(it.cs&&it.cs.length)?it.cs[it.cs.length-1].weight:undefined;
+ rows.length=n;if(it.csProg==='top'&&oldTop>0){rows[n-1].weight=oldTop;for(let i=0;i<n-1;i++){if(!rows[i].manual)delete rows[i].weight}}
+ return setCustom(st,di,ii,{rows:rows,range:rows.some(r=>r.max),prog:it.csProg||'off',step:it.step});
+}
+function setCustomWeights(st,di,ii,text){
+ const it=csItem(st,di,ii);if(!Array.isArray(it.cs))throw Error('This exercise is not in Custom mode');
+ const parts=String(text==null?'':text).split(/[\/,\s]+/).filter(x=>x!==''),rows=it.cs.map(r=>Object.assign({},r)),N=rows.length;
+ const num=p=>{const v=Number(p);if(!Number.isFinite(v)||v<0)throw Error('Weights must be 0 or more');return v};
+ if(!parts.length)rows.forEach(r=>{delete r.weight;delete r.manual});
+ else if(parts.length===1){const v=num(parts[0]);if(it.csProg==='top'){rows[N-1].weight=v>0?v:undefined;if(!(v>0))delete rows[N-1].weight}else rows.forEach(r=>{if(v>0)r.weight=v;else delete r.weight;delete r.manual})}
+ else{if(parts.length!==N)throw Error('Give one weight for the top set, or one for each of the '+N+' sets');
+  parts.forEach((p,j)=>{const v=num(p);if(v>0)rows[j].weight=v;else delete rows[j].weight;if(it.csProg==='top'&&j<N-1&&v>0)rows[j].manual=true})}
+ return setCustom(st,di,ii,{rows:rows,range:rows.some(r=>r.max),prog:it.csProg||'off',step:it.step});
+}
+function seqActive(st,it){const m=setModeOf(st,it);return !!it&&(m==='pyramid'||m==='reverse')&&!isTimed(it)&&!isUni(it)&&it.sets>=2}
 const seqAnchor=(mode,N)=>mode==='pyramid'?N-1:0;
 function seqItem(st,it,idx,N,mode){
  const r=rangeOf(it),rs=setRepsOf(st);
@@ -968,7 +1067,7 @@ function pendingWarmup(st,cfg){
  if(workSetsFor(st,it.exId).length)return [];
  const done=s.warmupDone[it.exId]||0,c=Object.assign(cfgFor(st,it.exId),cfg||{});
  if(Array.isArray(it.ramp)&&it.ramp.length){const f=deloadF(st);return it.ramp.map(r=>({weight:f?(c.snapList?c.snapList(r.weight*f):roundTo(r.weight*f,c.inc||5)):r.weight,reps:r.reps,restSec:c.warmupRestSec})).slice(done)}
- let lo2=lastOf(st,it.exId);if(st.settings.autoInc===false&&lo2&&lo2.next>lo2.weight)lo2=Object.assign({},lo2,{next:lo2.weight});let w=nextWeight(it,[],lo2);let dlSc=true;if(seqActive(st,it)){const SW=seqWeights(st,it,it.sets,setModeOf(st,it));if(SW&&SW.ws[0]>0){w=SW.ws[0];dlSc=false}}if(dlSc){const f=deloadF(st);if(f&&w>0)w=w*f}if(!w)return [];
+ let lo2=lastOf(st,it.exId);if(st.settings.autoInc===false&&lo2&&lo2.next>lo2.weight)lo2=Object.assign({},lo2,{next:lo2.weight});let w=nextWeight(it,[],lo2);let dlSc=true;if(customActive(st,it)){const CW=customWeights(st,it).ws;w=Math.max.apply(null,CW);dlSc=false}else if(seqActive(st,it)){const SW=seqWeights(st,it,it.sets,setModeOf(st,it));if(SW&&SW.ws[0]>0){w=SW.ws[0];dlSc=false}}if(dlSc){const f=deloadF(st);if(f&&w>0)w=w*f}if(!w)return [];
  return warmupRamp(w,c,st.plan.style).slice(done);
 }
 function guide(st,cfg){
@@ -991,8 +1090,9 @@ function guide(st,cfg){
  const sets=mathSets(st,it),n=sets.length,wn=workSetsFor(st,it.exId).length,uni=isUni(it),setNo=uni?Math.floor(wn/2)+1:wn+1,of=uni?setsTarget(st,it)/2:setsTarget(st,it),sideTxt=uni?sideWordOf(it,wn):'';
  const lastW=lastOf(st,it.exId);
  let weight=null,why='';
- const seq=(!sw&&seqActive(st,it))?seqGuide(st,it,sets):null,itR=seq?seq.item:it;
- if(seq){weight=seq.weight;why=seq.why}
+ const cus=(!sw&&customActive(st,it))?customGuide(st,it,sets):null,seq=(!cus&&!sw&&seqActive(st,it))?seqGuide(st,it,sets):null,itR=cus?cus.item:(seq?seq.item:it);
+ if(cus){weight=cus.weight;why=cus.why}
+ else if(seq){weight=seq.weight;why=seq.why}
  else if(n===0){
   if(sw){
    if(sw.id&&st.last[sw.id]&&st.last[sw.id].weight>0){weight=st.last[sw.id].weight;why='From your last '+sw.name+' workout'}
@@ -1015,8 +1115,8 @@ function guide(st,cfg){
   }
  }
  {const dlf=deloadF(st);
-  if(dlf&&!seq&&n===0&&weight>0&&(!sw||(sw.id&&st.last[sw.id]&&st.last[sw.id].weight===weight))){const w0=weight;weight=weight*dlf;if(!(sp&&sp.mode==='stack'))weight=cfg.snapList(weight);why=(why?why+'. ':'')+'De-Load '+deloadTxt(st)+' of '+fmtW(w0)+'.'}}
- if(n===0&&!sw&&weight>0&&!(sp&&sp.mode==='stack')){const snapped=cfg.snapList(weight);if(Math.abs(snapped-weight)>1e-9){why=(why?why+'. ':'')+'Saved '+fmtW(weight)+', loads as '+fmtW(snapped);weight=snapped}}
+  if(dlf&&!seq&&!cus&&n===0&&weight>0&&(!sw||(sw.id&&st.last[sw.id]&&st.last[sw.id].weight===weight))){const w0=weight;weight=weight*dlf;if(!(sp&&sp.mode==='stack'))weight=cfg.snapList(weight);why=(why?why+'. ':'')+'De-Load '+deloadTxt(st)+' of '+fmtW(w0)+'.'}}
+ if(n===0&&!sw&&!cus&&weight>0&&!(sp&&sp.mode==='stack')){const snapped=cfg.snapList(weight);if(Math.abs(snapped-weight)>1e-9){why=(why?why+'. ':'')+'Saved '+fmtW(weight)+', loads as '+fmtW(snapped);weight=snapped}}
  if(sp&&sp.mode==='stack'&&(weight==null||weight===''))why=(why?why+' ':'')+'This stack runs '+sp.min+' to '+sp.max+' in steps of '+sp.inc+'.';
  if(sp&&sp.mode==='stack'&&weight!=null&&weight!==''&&!onStack(weight,sp)){weight=snapStack(weight,sp);why=(why?why+' ':'')+'Moved to the nearest pin on the stack ('+weight+').'}
  return {kind:'work',exName,bodyweight:!!(ex&&ex.equipment==='Bodyweight'),weight:weight==null?'':weight,reps:itR.reps,setNo,of,canAdd:setNo>=of&&(!uni||sideTxt==='right'),sub:'Set '+setNo+' of '+of+(sideTxt?', '+sideTxt+' side':''),why,unitLabel:ul,
@@ -1113,7 +1213,7 @@ function endSession(st,now){
   if(Number.isFinite(r.rir))rec.rir=r.rir;
   if(!r.alt){
    const item=dayOf(st).items.find(i=>i.exId===r.exId);
-   if(item){const o=ruleStep(r,item,cfgFor(st,r.exId));if(o.weight>0)rec.next=o.weight;if(st.settings.autoInc===false&&o.weight>r.weight)rec.next=r.weight;if(seqActive(st,item)){const sq=seqRecord(st,item,s.sets);if(sq)rec.seq=sq}}
+   if(item){const o=ruleStep(r,item,cfgFor(st,r.exId));if(o.weight>0)rec.next=o.weight;if(st.settings.autoInc===false&&o.weight>r.weight)rec.next=r.weight;if(seqActive(st,item)){const sq=seqRecord(st,item,s.sets);if(sq)rec.seq=sq}if(customActive(st,item)){const cr=customRecord(st,item,s.sets);if(cr)rec.cust=cr}}
   }
   prev[key]=st.last[key]?JSON.parse(JSON.stringify(st.last[key])):null;
   st.last[key]=rec;
@@ -1189,7 +1289,7 @@ function setPlanField(st,di,ii,field,value){
   v=[a,b];it.rir=v.slice();
  }
  else if(field==='sensitive'){v=!!value;if(v)it.sensitive=true;else delete it.sensitive}
- else if(field==='setMode'){if(value==='standard'||value==='pyramid'||value==='reverse'){it.setMode=value}else{delete it.setMode}return {entries:1,days:1}}
+ else if(field==='setMode'){if(value==='custom'){if(!Array.isArray(it.cs)||!it.cs.length)setCustom(st,di,ii,{rows:customInitRows(it),range:it.maxReps>it.reps,prog:'off'});else it.setMode='custom'}else if(value==='standard'||value==='pyramid'||value==='reverse'){it.setMode=value}else{delete it.setMode}return {entries:1,days:1}}
  else if(field==='weight'){
   if(value===''||value===null||value===undefined)v=0;else{v=Number(value);if(!Number.isFinite(v)||v<0)throw Error('Planned weight must be 0 or more, or blank')}
   if(v>0)it.weight=v;else delete it.weight;
@@ -1731,7 +1831,7 @@ function refreshLast(st,keys,sid){
   const rec={weight:r.weight,reps:r.reps,date:best.id};
   if(Number.isFinite(r.rir))rec.rir=r.rir;
   if(!r.alt){try{const item=dayOf(st).items.find(i=>i.exId===r.exId);
-   if(item){const o=ruleStep(r,item,cfgFor(st,r.exId));if(o.weight>0)rec.next=o.weight;if(st.settings.autoInc===false&&o.weight>r.weight)rec.next=r.weight;if(seqActive(st,item)){const sq=seqRecord(st,item,best.sets);if(sq)rec.seq=sq}}}catch(e){}}
+   if(item){const o=ruleStep(r,item,cfgFor(st,r.exId));if(o.weight>0)rec.next=o.weight;if(st.settings.autoInc===false&&o.weight>r.weight)rec.next=r.weight;if(seqActive(st,item)){const sq=seqRecord(st,item,best.sets);if(sq)rec.seq=sq}if(customActive(st,item)){const cr=customRecord(st,item,best.sets);if(cr)rec.cust=cr}}}catch(e){}}
   st.last[key]=rec;
  }
 }
@@ -2068,6 +2168,15 @@ const GEN2=(()=>{
  }
  function planSnapshot(st,id){return clone(planById(st,id))}
  function planRestore(st,id,snapShot){const i=plans(st).findIndex(x=>x.id===id);if(i<0)throw Error('That plan is gone');st.storedPlans[i]=clone(snapShot)}
+
+ const weekDeloadOf=(p,weekNo)=>{const w=p&&p.weeks&&p.weeks[Number(weekNo)-1],d=w&&Number(w.deload);return d>=0.1&&d<1?Math.round(d*1000)/1000:null};
+ function planWeekDeload(st,id,weekNo,frac){
+  const p=planById(st,id);weekNo=Number(weekNo);if(!(weekNo>=1&&weekNo<=p.weeks.length))throw Error('That week is not in the plan');
+  if(frac===null||frac===undefined||frac===''||frac===false){delete p.weeks[weekNo-1].deload;return null}
+  const f=Number(frac);if(!(f>=0.1&&f<1))throw Error('The De-Load percent must be a whole number from 10 to 99');
+  p.weeks[weekNo-1].deload=Math.round(f*1000)/1000;return p.weeks[weekNo-1].deload;
+ }
+ function followDeload(st){const f=st.follow;if(!f||f.finished)return null;const p=plans(st).find(x=>x.id===f.planId);return p?weekDeloadOf(p,f.week):null}
  function withWeek(st,planId,weekNo,fn){
   const p=planById(st,planId);weekNo=Number(weekNo);if(!(weekNo>=1&&weekNo<=p.weeks.length))throw Error('That week is not in the plan');
   const w=p.weeks[weekNo-1],saved=st.plan;let seq=0;
@@ -2147,8 +2256,9 @@ const GEN2=(()=>{
     nEx++;nSets+=Number(it.sets)||0;
     const m=mapFor(st,it.exId);
     if(!m){unmapped.push(e?e.name:it.exId);return}
-    const steps=e&&e.metric==='steps',timed=Number.isFinite(it.timedSec)&&it.timedSec>0,lo=Number(it.reps)||0,hi=Number(it.maxReps)||lo,rp=timed?0:Math.round((lo+hi)/2),uni=isUni(it),sets=[];
-    for(let i=0;i<(Number(it.sets)||0);i++){
+    const steps=e&&e.metric==='steps',timed=Number.isFinite(it.timedSec)&&it.timedSec>0,lo=Number(it.reps)||0,hi=Number(it.maxReps)||lo,rp0=timed?0:Math.round((lo+hi)/2),uni=isUni(it),sets=[];
+    const rpAt=i=>{const r=it.setMode==='custom'&&Array.isArray(it.cs)&&it.cs[i];if(r&&!timed){const a=Number(r.reps)||0,b=Number(r.max)||a;return Math.round((a+b)/2)}return rp0};
+    for(let i=0;i<(Number(it.sets)||0);i++){const rp=rpAt(i);
      if(uni){['L','R'].forEach(sd=>{const s={side:sd};if(steps)s.steps=rp;else s.reps=rp;sets.push(s)})}
      else{const s={};if(steps)s.steps=rp;else s.reps=rp;sets.push(s)}
     }
@@ -2196,9 +2306,9 @@ const GEN2=(()=>{
   const f=st.follow;if(!f)return null;const p=plans(st).find(x=>x.id===f.planId);if(!p)return null;
   const n=p.weeks.length,week=Math.max(1,Math.min(n,f.week||f.applied||1)),ids=f.ids||[],done=ids.filter(id=>hasDone(st,id)).length,total=ids.length;
   const prog=total?': '+done+' of '+total+' workout'+(total===1?'':'s')+' done':'';
-  const wv=waveOf(p,week);
-  const label=f.finished?'finished, all '+n+' weeks done':(n===1?'repeating this week (round '+((f.cycles||0)+1)+')'+prog:'week '+wv.weekIn+' of wave '+wv.wave+prog);
-  return {id:p.id,name:p.name,week:week,of:n,done:done,total:total,finished:!!f.finished,notStarted:false,label:label,cycles:f.cycles||0,wave:wv.wave,waves:wv.waves,weekInWave:wv.weekIn,waveWeeks:wv.of};
+  const wv=waveOf(p,week),wdl=weekDeloadOf(p,week),dlt=wdl?', De-Load '+Math.round(wdl*100)+'%':'';
+  const label=f.finished?'finished, all '+n+' weeks done':(n===1?'repeating this week (round '+((f.cycles||0)+1)+')'+dlt+prog:'week '+wv.weekIn+' of wave '+wv.wave+dlt+prog);
+  return {id:p.id,name:p.name,week:week,of:n,done:done,total:total,finished:!!f.finished,notStarted:false,label:label,cycles:f.cycles||0,deload:wdl||null,wave:wv.wave,waves:wv.waves,weekInWave:wv.weekIn,waveWeeks:wv.of};
  }
  function advanceFollow(st,now,manual){
   const f=st.follow;if(!f)throw Error('You are not following a plan');
@@ -3051,7 +3161,7 @@ function backupDue(st,now){
 
   function editedStock(st){return Object.keys(st.exEdit||{}).filter(id=>EXMAP.get(id)&&!EXMAP.get(id).user)}
 
-  return {wavesOf,waveOf,newPlan,planAddWeek,planDupWeek,planRemoveWeek,planAddWave,planRenameWave,planRemoveWave,planSnapshot,planRestore,withWeek,weekItems,weekAddEx,weekMoveItem,weekRemoveItem,weekEdit,weekAddParsed,mirrorFollow,weekStats,MAX_WEEKS,aliasesOf,addAlias,unlinkAlias,aliasSetCount,applyExEdits,exerciseForm,saveExercise,deleteUserExercise,deloadF,deloadTxt,restoreMuscles,restoreAllMuscles,editedStock,reportExcluded:reportExcluded,userMuscles:userMuscles,parseHistorySheets,applyHistoryImport,parseMasterSheets,masterPlanWeeks,applyMasterPlan,backupDue,exFromName,refreshLast,discardSession,dropStaleEmpty,addPersonal,PERSONAL,purgeTestData,applyRampOverrides,setStyleRamp,resetStyleRamp,MOB_LIB,mobById,mobSpec,mobStart,mobGo,mobTick,mobCancel,mobSideWord,mobilityPlan,mapCoverage,GUIDE,guideUrl,xlsxBuild,exportSheets,crc32,THEME_BG,THEME_BTN,THEME_BG_KEYS,THEME_BTN_KEYS,THEME_LABEL,THEME_SWATCH,themeVars,themeColors,themeVarsFor,themeCssFor,setThemeColors,resetTheme,contrastRatio,mixHex,archivePreview,archiveExercise,archiveList,archiveInfo,archiveRows,deleteArchives,archivedSetsFor,allSetsFor,archiveGone,skipPreview,skipRemaining,skipExercise,sideRestSecs,incChoices,minIncOf,setLocMinInc,locMinInc,autoSkipEarlier,bodyOf,fridayOf,addBody,moveBody,delBody,lifetimeTotals,sessionById,editStart,editGroups,editAddSet,editDelSet,editDelExercise,editReplace,editDateClash,editCheck,editCommit,syncBody,bodyDaily,bodyWeeks,durText,addPreloaded,PRELOAD,timeSplit,isUni,approveImportTo,defaultImportDest,multiWeek,storedList:list,saveStored,storeDay,renameStored,deleteStored,placeStored,addTestStored,pdfProbe,planList:plans,planKind,weekSummary,savePlan,addWeek,copyLastWeek,removeLastWeek,replaceWeek,renamePlan,deletePlan,applyPlanWeek,startFollow,stopFollow,followInfo,syncFollow,advanceFollow,createWorkout,renameWorkout,saveNewWorkout,deleteWorkout,otherWorkouts,makeProgram,MAX_PROGRAM_WEEKS};
+  return {weekDeloadOf,planWeekDeload,followDeload,wavesOf,waveOf,newPlan,planAddWeek,planDupWeek,planRemoveWeek,planAddWave,planRenameWave,planRemoveWave,planSnapshot,planRestore,withWeek,weekItems,weekAddEx,weekMoveItem,weekRemoveItem,weekEdit,weekAddParsed,mirrorFollow,weekStats,MAX_WEEKS,aliasesOf,addAlias,unlinkAlias,aliasSetCount,applyExEdits,exerciseForm,saveExercise,deleteUserExercise,deloadF,deloadTxt,restoreMuscles,restoreAllMuscles,editedStock,reportExcluded:reportExcluded,userMuscles:userMuscles,parseHistorySheets,applyHistoryImport,parseMasterSheets,masterPlanWeeks,applyMasterPlan,backupDue,exFromName,refreshLast,discardSession,dropStaleEmpty,addPersonal,PERSONAL,purgeTestData,applyRampOverrides,setStyleRamp,resetStyleRamp,MOB_LIB,mobById,mobSpec,mobStart,mobGo,mobTick,mobCancel,mobSideWord,mobilityPlan,mapCoverage,GUIDE,guideUrl,xlsxBuild,exportSheets,crc32,THEME_BG,THEME_BTN,THEME_BG_KEYS,THEME_BTN_KEYS,THEME_LABEL,THEME_SWATCH,themeVars,themeColors,themeVarsFor,themeCssFor,setThemeColors,resetTheme,contrastRatio,mixHex,archivePreview,archiveExercise,archiveList,archiveInfo,archiveRows,deleteArchives,archivedSetsFor,allSetsFor,archiveGone,skipPreview,skipRemaining,skipExercise,sideRestSecs,incChoices,minIncOf,setLocMinInc,locMinInc,autoSkipEarlier,bodyOf,fridayOf,addBody,moveBody,delBody,lifetimeTotals,sessionById,editStart,editGroups,editAddSet,editDelSet,editDelExercise,editReplace,editDateClash,editCheck,editCommit,syncBody,bodyDaily,bodyWeeks,durText,addPreloaded,PRELOAD,timeSplit,isUni,approveImportTo,defaultImportDest,multiWeek,storedList:list,saveStored,storeDay,renameStored,deleteStored,placeStored,addTestStored,pdfProbe,planList:plans,planKind,weekSummary,savePlan,addWeek,copyLastWeek,removeLastWeek,replaceWeek,renamePlan,deletePlan,applyPlanWeek,startFollow,stopFollow,followInfo,syncFollow,advanceFollow,createWorkout,renameWorkout,saveNewWorkout,deleteWorkout,otherWorkouts,makeProgram,MAX_PROGRAM_WEEKS};
 })();
 
 
@@ -3461,7 +3571,7 @@ function allExercisesToday(st){
  });
 }
 
-const API={condensedHistory,exerciseDetail,clubStatus,allExercisesToday,...GEN,...GEN2,coreKey,moveIndex,typicalFor,defaultEquipment,statedEquipment,FAMILY,isMachineWork,TYP,alternativesFor,equipmentStatus,setMachinesComplete,searchExFor,isWlExcluded,wlCats,wlCheck,wlCheckDay,PRESET_WL,importReview,importPick,importConfirmDefaults,importBlockers,approveImport,freeWeekdays,APP,SCHEMA,VERSION,TEST_BUILD,REST,EQUIPMENT,LIBRARY,UNITS,MAX_TRAVEL,MAX_TEMP_DAYS,searchEx,reportPreflight,reportDates,REPORT_MAP,REVIEWED,MASTER_GROUPS,parseMappingAudit,loadMaps,mapFor,normName,fmtW,GEAR_KINDS,BAR_TAGS,MY_GEAR,loadMyGear,barFor,barItemFor,barTag,validRange,noteRecent,replaceItem,loadList,snapLoad,snapIfList,roundStepFor,stepLoad,platePairs,assumedTotals,locKind,fallbackLoc,hasPlates,MAX_COMMERCIAL,commercialGyms,homeGym,addCommercial,renameLocation,itemLocations,setItemLocations,ruleStep,rangeOf,repText,targetRir,moveType,presetFor,applyPreset,applyStyle,styleWeightRows,bestSetOf,MOVE_TYPES,setNote,historyByDate,historyByExercise,historyExercises,epleyReps,resetSession,resetToday,reopenSession,canReopen,todaysSaved,THEMES,DEFAULT_THEME,themeOf,setTheme,themeCss,isMachine,isDumbbell,equipSpec,validStack,onStack,snapStack,cfgFor,recEa,unitLbl,unitOf,primary,convertW,showWeight,changeUnit,stepFor,dayLabel,ALT,STYLES,DAYNAMES,exById,epley,weightForReps,roundTo,assumeRir,rirLabel,RPE_STEPS,rpeToRir,rirToRpe,fmtRpe,rpeOf,rpeLabel,rirModeOf,rirShown,e1rmOf,DEFAULT_CFG,stepOf,cfgOf,stepWeight,emptyStart,expireRest,isTimed,setItemTimed,startTimed,cancelTimed,finishTimed,autoStartTimed,timerLeft,planNext,nextWeight,CAT_BRANDS,catalogEntries,catalogFind,catalogDraft,SET_MODES,setModeOf,setPctOf,setRepsOf,setHardOn,seqActive,seqItem,seqWeights,seqRecord,seqAnchor,warmupRamp,restFor,emptyPlan,testPlan,ensure,newState,startSession,currentItem,workSetsFor,exerciseStarted,mathSets,setsTarget,addSet,pendingWarmup,guide,lastSetInfo,swapTo,stayAtBar,logWarmup,logSet,adjustRest,undoRest,skipWarmup,endSession,newDay,layoutWeek,setDaysPerWeek,setWeekdayKind,setWeekDay,addItem,setPlanField,propagate,defaultRamp,setItemWarmup,resetRamp,setRampLines,removeItem,moveItem,removeDay,clearPlan,loadTestPlan,scheduleFor,isDone,missedList,remaining,bringPlan,bringOptions,skipMissed,applyBringForward,dropLater,dateKey,addDays,dow,weekStart,dateLabel,checksum,exportBackup,parseBackup,fmtTime,gearDefaults,locById,activeLocId,itemFor,lastKey,lastOf,addGearItem,deleteGearItem,setLocationItem,addLocation,deleteLocation,purgeExpired,setActiveLocation,startWarnings,tempGyms,savedTravel,missingGearMode,equipmentCheck,autoReplacements,applyStartReplacements,restorePlanAfterSession};
+const API={isUniItem:isUni,customActive,customWeights,csPlanWeights,csStep,csCalc,setCustom,customFromList,customResize,setCustomWeights,customInitRows,CS_PROGS,condensedHistory,exerciseDetail,clubStatus,allExercisesToday,...GEN,...GEN2,coreKey,moveIndex,typicalFor,defaultEquipment,statedEquipment,FAMILY,isMachineWork,TYP,alternativesFor,equipmentStatus,setMachinesComplete,searchExFor,isWlExcluded,wlCats,wlCheck,wlCheckDay,PRESET_WL,importReview,importPick,importConfirmDefaults,importBlockers,approveImport,freeWeekdays,APP,SCHEMA,VERSION,TEST_BUILD,REST,EQUIPMENT,LIBRARY,UNITS,MAX_TRAVEL,MAX_TEMP_DAYS,searchEx,reportPreflight,reportDates,REPORT_MAP,REVIEWED,MASTER_GROUPS,parseMappingAudit,loadMaps,mapFor,normName,fmtW,GEAR_KINDS,BAR_TAGS,MY_GEAR,loadMyGear,barFor,barItemFor,barTag,validRange,noteRecent,replaceItem,loadList,snapLoad,snapIfList,roundStepFor,stepLoad,platePairs,assumedTotals,locKind,fallbackLoc,hasPlates,MAX_COMMERCIAL,commercialGyms,homeGym,addCommercial,renameLocation,itemLocations,setItemLocations,ruleStep,rangeOf,repText,targetRir,moveType,presetFor,applyPreset,applyStyle,styleWeightRows,bestSetOf,MOVE_TYPES,setNote,historyByDate,historyByExercise,historyExercises,epleyReps,resetSession,resetToday,reopenSession,canReopen,todaysSaved,THEMES,DEFAULT_THEME,themeOf,setTheme,themeCss,isMachine,isDumbbell,equipSpec,validStack,onStack,snapStack,cfgFor,recEa,unitLbl,unitOf,primary,convertW,showWeight,changeUnit,stepFor,dayLabel,ALT,STYLES,DAYNAMES,exById,epley,weightForReps,roundTo,assumeRir,rirLabel,RPE_STEPS,rpeToRir,rirToRpe,fmtRpe,rpeOf,rpeLabel,rirModeOf,rirShown,e1rmOf,DEFAULT_CFG,stepOf,cfgOf,stepWeight,emptyStart,expireRest,isTimed,setItemTimed,startTimed,cancelTimed,finishTimed,autoStartTimed,timerLeft,planNext,nextWeight,CAT_BRANDS,catalogEntries,catalogFind,catalogDraft,SET_MODES,setModeOf,setPctOf,setRepsOf,setHardOn,seqActive,seqItem,seqWeights,seqRecord,seqAnchor,warmupRamp,restFor,emptyPlan,testPlan,ensure,newState,startSession,currentItem,workSetsFor,exerciseStarted,mathSets,setsTarget,addSet,pendingWarmup,guide,lastSetInfo,swapTo,stayAtBar,logWarmup,logSet,adjustRest,undoRest,skipWarmup,endSession,newDay,layoutWeek,setDaysPerWeek,setWeekdayKind,setWeekDay,addItem,setPlanField,propagate,defaultRamp,setItemWarmup,resetRamp,setRampLines,removeItem,moveItem,removeDay,clearPlan,loadTestPlan,scheduleFor,isDone,missedList,remaining,bringPlan,bringOptions,skipMissed,applyBringForward,dropLater,dateKey,addDays,dow,weekStart,dateLabel,checksum,exportBackup,parseBackup,fmtTime,gearDefaults,locById,activeLocId,itemFor,lastKey,lastOf,addGearItem,deleteGearItem,setLocationItem,addLocation,deleteLocation,purgeExpired,setActiveLocation,startWarnings,tempGyms,savedTravel,missingGearMode,equipmentCheck,autoReplacements,applyStartReplacements,restorePlanAfterSession};
 if(typeof module!=='undefined')module.exports=API;else g.WP=API;
 })(typeof globalThis!=='undefined'?globalThis:this);
 </script><script>
@@ -3991,13 +4101,15 @@ function exResultsHtml(key,action,di,ii){
 function exSearch(key,action,di,ii,label){
  return `<label>${esc(label)}<input data-f="exq:${esc(key)}" type="text" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type to search, for example incline dumbbell" value="${esc(exq[key]||'')}"></label><div class="pickres" id="exres-${esc(key)}" data-action="${action}" data-di="${di===undefined?'':di}" data-ii="${ii===undefined?'':ii}">${exResultsHtml(key,action,di,ii)}</div>`}
 function optsFor(list,sel){return list.map(([v,l])=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(l)}</option>`).join('')}
-let deloadOn=false,deloadPct=60;
-function deloadOpts(){return deloadOn?{deload:deloadPct/100}:null}
+let deloadOn=false,deloadPct=60,deloadTouched=false;
+function deloadEff(){if(deloadTouched)return {on:deloadOn,pct:deloadPct,week:false};const w=WP.followDeload(st);return w?{on:true,pct:Math.round(w*100),week:true}:{on:false,pct:deloadPct,week:false}}
+function deloadOpts(){const e=deloadEff();return e.on?{deload:e.pct/100}:null}
 function deloadBox(){
- return `<div class="dlbox"><label><input data-f="dlon" type="checkbox" ${deloadOn?'checked':''}> De-Load</label>${deloadOn?`<label>Percent of normal weight<input data-f="dlpct" type="number" inputmode="numeric" min="10" max="100" step="1" value="${deloadPct}"></label><p class="small">Every planned weight for this workout, warm-ups included, is set to ${deloadPct}% of normal. Sets and reps stay the same, and the weight stays the same for every set. This workout does not change the weights the app plans next time.</p>`:''}</div>`}
+ const e=deloadEff();
+ return `<div class="dlbox"><label><input data-f="dlon" type="checkbox" ${e.on?'checked':''}> De-Load${e.week?' <span class="small">(this plan week is a De-Load week)</span>':''}</label>${e.on?`<label>Percent of normal weight<input data-f="dlpct" type="number" inputmode="numeric" min="10" max="100" step="1" value="${e.pct}"></label><p class="small">Every planned weight for this workout, warm-ups included, is set to ${e.pct}% of normal. Reps stay the same. Sets of a normal exercise keep the same weight; Custom sets keep their own relative weights. This workout does not change the weights the app plans next time.</p>`:''}</div>`}
 function beginStart(dayId){
  const miss=WP.equipmentCheck(st,dayId,st.gear.active);
- if(!miss.length||WP.missingGearMode(st)==='off'){WP.startSession(st,dayId,Date.now(),st.gear.active,deloadOpts());deloadOn=false;rirSel=null;startPick=null;return}
+ if(!miss.length||WP.missingGearMode(st)==='off'){WP.startSession(st,dayId,Date.now(),st.gear.active,deloadOpts());deloadOn=false;deloadTouched=false;rirSel=null;startPick=null;return}
  if(WP.missingGearMode(st)==='auto'){
   const r=WP.autoReplacements(st,miss);
   if(!r.left.length){doStart(dayId,r.picks,true);return}
@@ -4005,7 +4117,7 @@ function beginStart(dayId){
  startPick={dayId:dayId,locId:st.gear.active,items:miss,picks:{},auto:{}};
 }
 function doStart(dayId,picks,auto){
- WP.startSession(st,dayId,Date.now(),st.gear.active,deloadOpts());deloadOn=false;rirSel=null;
+ WP.startSession(st,dayId,Date.now(),st.gear.active,deloadOpts());deloadOn=false;deloadTouched=false;rirSel=null;
  const made=WP.applyStartReplacements(st,picks);startPick=null;
  if(made.length)msg=(auto?'Replaced automatically: ':'Replaced for this workout: ')+made.map(x=>{const a=(WP.exById(x.from)||{}).name||x.from;return x.skip?a+' (skipped)':a+' -> '+((WP.exById(x.to)||{}).name||x.to)}).join('; ')+'. Your saved plan is not changed.';
 }
@@ -4781,21 +4893,30 @@ function dashDo(fn){
  try{const r=fn();dashCommit();return r}catch(e){dash.undo.pop();throw e}
 }
 function dashCellVal(it,k){
+ const cus=it.setMode==='custom'&&Array.isArray(it.cs)&&it.cs.length;
  if(k==='sets')return String(it.sets);
- if(k==='weight')return it.weight>0?String(it.weight):'';
+ if(k==='weight'){if(cus){const ws=WP.csPlanWeights(st,it);return ws.some(x=>x>0)?(it.csProg==='top'?String(ws[ws.length-1]):ws.join('/')):''}return it.weight>0?String(it.weight):''}
  if(k==='secs')return String(it.timedSec||'');
+ if(cus)return it.cs.map(r=>r.max>r.reps?r.reps+'-'+r.max:String(r.reps)).join('/');
  return String(it.reps)+(it.maxReps>it.reps?'-'+it.maxReps:'');
 }
 function dashApply(wd,ii,k,v){
  v=String(v==null?'':v).trim();
  WP.weekEdit(st,dash.pid,dash.week,wd,ii,(s2,di,i2,it)=>{
-  if(k==='sets')WP.setPlanField(s2,di,i2,'sets',v);
-  else if(k==='weight')WP.setPlanField(s2,di,i2,'weight',v);
+  const cus=it.setMode==='custom'&&Array.isArray(it.cs)&&it.cs.length;
+  if(k==='sets'){if(cus)WP.customResize(s2,di,i2,v);else WP.setPlanField(s2,di,i2,'sets',v)}
+  else if(k==='weight'){if(cus)WP.setCustomWeights(s2,di,i2,v);else WP.setPlanField(s2,di,i2,'weight',v)}
   else if(k==='secs')WP.setItemTimed(s2,di,i2,v===''?null:Number(v));
   else{
-   const m=/^(\d+)\s*(?:-|to|\u2013)\s*(\d+)$/.exec(v);
-   if(m){if(Number(m[2])<Number(m[1]))throw Error('Max reps must be at or above the min');WP.setPlanField(s2,di,i2,'reps',m[1]);WP.setPlanField(s2,di,i2,'maxReps',m[2])}
-   else{WP.setPlanField(s2,di,i2,'reps',v);WP.setPlanField(s2,di,i2,'maxReps','')}
+   const list=v.split(/\s*[\/,]\s*/).filter(x=>x!=='');
+   if(list.length>=2||(cus&&list.length===1)){
+    if(list.length===1&&cus){WP.customFromList(s2,di,i2,Array(it.cs.length).fill(list[0]))}
+    else WP.customFromList(s2,di,i2,list);
+   }else{
+    const m=/^(\d+)\s*(?:-|to|\u2013)\s*(\d+)$/.exec(v);
+    if(m){if(Number(m[2])<Number(m[1]))throw Error('Max reps must be at or above the min');WP.setPlanField(s2,di,i2,'reps',m[1]);WP.setPlanField(s2,di,i2,'maxReps',m[2])}
+    else{WP.setPlanField(s2,di,i2,'reps',v);WP.setPlanField(s2,di,i2,'maxReps','')}
+   }
   }
  });
 }
@@ -4851,9 +4972,9 @@ function dashResHtml(){
  return (q?'':'<p class="small">Recent</p>')+l.map(e=>`<div class="dres" draggable="true" data-id="${esc(e.id)}"><span>${esc(e.name)}</span><button tabindex="-1" data-a="dashadd" data-id="${esc(e.id)}" title="Add to the chosen day">+</button></div>`).join('');
 }
 function dashCard(wd,it,ii){
- const timed=Number.isFinite(it.timedSec)&&it.timedSec>0,second=timed?'secs':'reps';
- const inp=(k,ph)=>`<input class="dc" data-dc="${k}" data-wd="${wd}" data-ii="${ii}" value="${esc(dashCellVal(it,k))}" placeholder="${ph}" autocomplete="off" inputmode="${k==='reps'?'text':'decimal'}">`;
- return `<div class="dcard" draggable="true" data-wd="${wd}" data-ii="${ii}"><button class="dname" tabindex="-1" data-a="dashopen" data-wd="${wd}" data-ii="${ii}">${ii+1}. ${esc(exName(it.exId))}</button><div class="dcells">${inp('sets','sets')}<span>&times;</span>${inp(second,timed?'sec':'reps')}<span>@</span>${inp('weight',esc(st.settings.unit||'lb'))}</div></div>`;
+ const timed=Number.isFinite(it.timedSec)&&it.timedSec>0,second=timed?'secs':'reps',cus=it.setMode==='custom'&&Array.isArray(it.cs)&&it.cs.length;
+ const inp=(k,cap,cls)=>`<label class="dcl ${cls||''}"><span>${cap}</span><input class="dc" data-dc="${k}" data-wd="${wd}" data-ii="${ii}" value="${esc(dashCellVal(it,k))}" autocomplete="off" inputmode="${k==='reps'||cus?'text':'decimal'}" aria-label="${cap} for ${esc(exName(it.exId))}"></label>`;
+ return `<div class="dcard" draggable="true" data-wd="${wd}" data-ii="${ii}"><button class="dname" tabindex="-1" data-a="dashopen" data-wd="${wd}" data-ii="${ii}">${ii+1}. ${esc(exName(it.exId))}${cus?' <span class="small">custom</span>':''}</button><div class="dcells">${inp('sets','Sets','s')}${inp(second,timed?'Sec':'Reps','r')}${inp('weight','Wt ('+esc(st.settings.unit||'lb')+')','w')}</div></div>`;
 }
 function dashGrid(){
  const p=WP.planList(st).find(x=>x.id===dash.pid);
@@ -4863,23 +4984,76 @@ function dashGrid(){
 function dashWeeksBar(p){
  const ws=WP.wavesOf(p),f=WP.followInfo(st,Date.now());let at=0,h='<div class="dweeks">';
  ws.forEach((w,wi)=>{h+=`<span class="dwave"><span class="dwn">${esc(w.name)}</span>`;
-  for(let k=1;k<=w.n;k++){const no=at+k;h+=`<button data-a="dashwk" data-k="${no}" class="${dash.week===no?'sel':''}" title="${esc(w.name)}, week ${k}">${k}${f&&f.id===p.id&&f.week===no&&!f.finished?'&bull;':''}</button>`}
+  for(let k=1;k<=w.n;k++){const no=at+k,dl=WP.weekDeloadOf(p,no);h+=`<button data-a="dashwk" data-k="${no}" class="${dash.week===no?'sel':''}" title="${esc(w.name)}, week ${k}${dl?', De-Load '+Math.round(dl*100)+'%':''}">${k}${dl?'<span class="small"> DL'+Math.round(dl*100)+'</span>':''}${f&&f.id===p.id&&f.week===no&&!f.finished?'&bull;':''}</button>`}
   h+=`<button data-a="dashaddwk" data-k="${wi}" title="Add one week to ${esc(w.name)}">+ week</button></span>`;at+=w.n});
- const wv=WP.waveOf(p,dash.week);
- return h+`<button data-a="dashdup">Duplicate week</button><button data-a="dashrmwk">Remove week</button><button data-a="dashaddwave">+ Wave</button><button data-a="dashrenwave">Rename wave</button><button data-a="dashrmwave">Remove wave</button><span class="small">Editing ${esc(wv.name)}, week ${wv.weekIn} of ${wv.of}${f&&f.id===p.id?' &middot; &bull; = the week you are on now':''}</span></div>`;
+ const wv=WP.waveOf(p,dash.week),wdl=WP.weekDeloadOf(p,dash.week);
+ return h+`<button data-a="dashdup">Duplicate week</button><button data-a="dashrmwk">Remove week</button><button data-a="dashaddwave">+ Wave</button><button data-a="dashrenwave">Rename wave</button><button data-a="dashrmwave">Remove wave</button><span class="dwdl"><label><input data-f="dashdl" type="checkbox" ${wdl?'checked':''}> De-Load this week</label>${wdl?`<input data-f="dashdlpct" type="number" min="10" max="99" step="1" value="${Math.round(wdl*100)}" aria-label="De-Load percent"> %`:''}</span><span class="small">Editing ${esc(wv.name)}, week ${wv.weekIn} of ${wv.of}${f&&f.id===p.id?' &middot; &bull; = the week you are on now':''}</span></div>`;
+}
+function dashOvDraft(it){
+ const custom=it.setMode==='custom'&&Array.isArray(it.cs)&&it.cs.length;
+ const rows=(custom?it.cs:WP.customInitRows(it)).map(r=>({reps:String(r.reps),max:r.max>r.reps?String(r.max):'',weight:r.weight>0?String(r.weight):'',manual:!!r.manual}));
+ return {sets:String(it.sets),reps:String(it.reps),max:it.maxReps>it.reps?String(it.maxReps):'',weight:it.weight>0?String(it.weight):'',rest:Number.isFinite(it.restSec)?String(it.restSec):'',mode:it.setMode||'',warm:!!it.warmup,secs:String(it.timedSec||''),rows:rows,range:rows.some(r=>r.max!==''),auto:custom&&it.csProg&&it.csProg!=='off',prog:(custom&&it.csProg&&it.csProg!=='off')?it.csProg:'effort',step:it.step>0?String(it.step):''};
+}
+function dashOvCalc(it,d){
+ if(!(d.mode==='custom'&&d.auto&&d.prog==='top'))return;
+ const N=d.rows.length,top=Number(d.rows[N-1].weight),step=WP.csStep(st,{exId:it.exId,step:d.step===''?undefined:Number(d.step)});
+ if(!(top>0))return;
+ d.rows.forEach((r,i)=>{if(i<N-1&&!r.manual)r.weight=String(WP.csCalc(top,Number(r.reps)||1,step))});
+}
+function dashOvResize(d,n){
+ n=Math.max(1,Math.min(20,Math.round(Number(n)||1)));
+ const oldTop=d.rows[d.rows.length-1].weight;
+ while(d.rows.length<n){const l=Object.assign({},d.rows[d.rows.length-1]);l.manual=false;d.rows.push(l)}
+ d.rows.length=n;d.sets=String(n);
+ if(d.auto&&d.prog==='top'){d.rows[n-1].weight=oldTop;d.rows.forEach((r,i)=>{if(i<n-1&&!r.manual)r.weight=''})}
+}
+function dashOvChange(t){
+ const o=dash.ov;if(!o||!o.d)return;const d=o.d,f=t.dataset.f,its=WP.weekItems(st,dash.pid,dash.week,o.wd),it=its[o.ii];if(!it)return;
+ let re=false;
+ if(f.indexOf('ovr:')===0){
+  const p=f.split(':'),i=Number(p[1]),k=p[2],r=d.rows[i];if(!r)return;
+  r[k]=String(t.value).trim();
+  if(k==='weight'&&d.auto&&d.prog==='top'&&i<d.rows.length-1){
+   const step=WP.csStep(st,{exId:it.exId,step:d.step===''?undefined:Number(d.step)}),top=Number(d.rows[d.rows.length-1].weight),calc=top>0?WP.csCalc(top,Number(r.reps)||1,step):0;
+   r.manual=r.weight!==''&&Number(r.weight)!==calc;
+  }
+  dashOvCalc(it,d);
+  if(d.auto&&d.prog==='top'){document.querySelectorAll('#main [data-f^="ovr:"][data-f$=":weight"]').forEach(e=>{const i2=Number(e.dataset.f.split(':')[1]);if(e!==t&&d.rows[i2])e.value=d.rows[i2].weight})}
+  return;
+ }
+ const v=t.type==='checkbox'?!!t.checked:String(t.value).trim();
+ if(f==='ov:mode'){d.mode=v;re=true}
+ else if(f==='ov:sets'){d.sets=v;if(d.mode==='custom'){dashOvResize(d,v);dashOvCalc(it,d);re=true}}
+ else if(f==='ov:range'){d.range=v;if(!v)d.rows.forEach(r=>{r.max=''});re=true}
+ else if(f==='ov:autow'){d.auto=v;re=true}
+ else if(f==='ov:prog'){d.prog=v;dashOvCalc(it,d);re=true}
+ else if(f==='ov:step'){d.step=v;dashOvCalc(it,d);re=true}
+ else if(f==='ov:warm'){d.warm=v}
+ else{const k=f.slice(3);if(k in d)d[k]=v}
+ if(re)render();
 }
 function dashOverlay(p){
  const o=dash.ov;if(!o)return '';const its=WP.weekItems(st,dash.pid,dash.week,o.wd),it=its[o.ii];if(!it){dash.ov=null;return ''}
- const timed=Number.isFinite(it.timedSec)&&it.timedSec>0,mode=it.setMode||'';
+ const timed=Number.isFinite(it.timedSec)&&it.timedSec>0;
  if(o.repl){const l=dash.rq.trim()?WP.searchEx(dash.rq.trim()).slice(0,30):[];
   return `<div class="modal"><div class="modalbox dov"><h3>Replace ${esc(exName(it.exId))}</h3><label>Search<input data-f="dashrq" type="text" value="${esc(dash.rq)}" autocomplete="off" placeholder="Type part of an exercise name"></label><div id="dashrres">${l.map(e=>`<button class="pick" data-a="dashovpick" data-id="${esc(e.id)}">${esc(e.name)}</button>`).join('')}</div><button data-a="dashovback">Back</button></div></div>`}
- return `<div class="modal"><div class="modalbox dov"><h3>${esc(exName(it.exId))} <span class="small">${WP.DAYNAMES[o.wd]}, exercise ${o.ii+1}</span></h3><div class="dovgrid">
-<label>Sets<input data-f="ov:sets" type="number" min="1" value="${esc(it.sets)}"></label>
-${timed?`<label>Seconds per set<input data-f="ov:secs" type="number" min="5" max="3600" value="${esc(it.timedSec)}"></label>`:`<label>Min reps<input data-f="ov:reps" type="number" min="1" value="${esc(it.reps)}"></label><label>Max reps (blank for none)<input data-f="ov:max" type="number" min="1" value="${it.maxReps>it.reps?esc(it.maxReps):''}"></label>`}
-<label>Weight (${esc(st.settings.unit||'lb')}, blank for none)<input data-f="ov:weight" type="text" inputmode="decimal" value="${it.weight>0?esc(it.weight):''}"></label>
-<label>Rest seconds (blank for the default)<input data-f="ov:rest" type="number" min="5" max="1800" value="${Number.isFinite(it.restSec)?esc(it.restSec):''}"></label>
-<label>Set mode<select data-f="ov:mode">${optsFor([['','Default'],['standard','Standard'],['pyramid','Pyramid'],['reverse','Reverse pyramid']],mode)}</select></label>
-${timed?'':`<label><input data-f="ov:warm" type="checkbox" ${it.warmup?'checked':''}> Warm-up ramp</label>`}</div>
+ if(!o.d)o.d=dashOvDraft(it);
+ const d=o.d,unit=esc(st.settings.unit||'lb'),canCustom=!timed&&!WP.isUniItem(it);
+ const modes=[['','Default'],['standard','Standard'],['pyramid','Pyramid'],['reverse','Reverse pyramid']].concat(canCustom?[['custom','Custom (reps and weight for each set)']]:[]);
+ let body='';
+ if(d.mode==='custom'&&canCustom){
+  dashOvCalc(it,d);
+  const top=d.auto&&d.prog==='top',N=d.rows.length;
+  body+=`<label class="dovw"><input data-f="ov:range" type="checkbox" ${d.range?'checked':''}> Rep ranges (min to max) instead of single numbers</label>`;
+  body+=`<table class="dcs"><tr><th>Set</th><th>${d.range?'Min reps':'Reps'}</th>${d.range?'<th>Max reps</th>':''}<th>Weight (${unit})</th></tr>${d.rows.map((r,i)=>`<tr><td>${i+1}${top&&i===N-1?' <span class="small">top</span>':''}</td><td><input data-f="ovr:${i}:reps" type="number" min="1" value="${esc(r.reps)}"></td>${d.range?`<td><input data-f="ovr:${i}:max" type="number" min="1" value="${esc(r.max)}"></td>`:''}<td><input data-f="ovr:${i}:weight" type="text" inputmode="decimal" value="${esc(r.weight)}" ${top&&i<N-1&&!r.manual?'class="calc"':''}></td></tr>`).join('')}</table>`;
+  body+=`<label class="dovw"><input data-f="ov:autow" type="checkbox" ${d.auto?'checked':''}> Adjust the weight automatically</label>`;
+  if(d.auto)body+=`<label>Progression rule<select data-f="ov:prog">${optsFor(Object.keys(WP.CS_PROGS).filter(k=>k!=='off').map(k=>[k,WP.CS_PROGS[k]]),d.prog)}</select></label><p class="small">${({effort:'After the exercise, each set\'s next weight comes from its reps and effort.',double:'When every set reaches its top reps, every weight goes up by the step. Otherwise the weights stay.',fixed:'Every weight goes up by the step each time you finish the exercise.',top:'Type the top (last) set\'s weight. The other sets are worked out from it with the reps-to-weight formula. Typing over a set\'s weight stops it following the formula. When the top set reaches its top reps the top weight goes up by the step.'})[d.prog]}</p>`;
+  body+=`<label>Step for this exercise (${unit}; blank for the usual step)<input data-f="ov:step" type="text" inputmode="decimal" value="${esc(d.step)}"></label>`;
+ }else{
+  body+=timed?`<label>Seconds per set<input data-f="ov:secs" type="number" min="5" max="3600" value="${esc(d.secs)}"></label>`:`<label>Min reps<input data-f="ov:reps" type="number" min="1" value="${esc(d.reps)}"></label><label>Max reps (blank for none)<input data-f="ov:max" type="number" min="1" value="${esc(d.max)}"></label>`;
+  body+=`<label>Weight (${unit}, blank for none)<input data-f="ov:weight" type="text" inputmode="decimal" value="${esc(d.weight)}"></label>`;
+ }
+ return `<div class="modal"><div class="modalbox dov"><h3>${esc(exName(it.exId))} <span class="small">${WP.DAYNAMES[o.wd]}, exercise ${o.ii+1}</span></h3><div class="dovgrid"><label>Sets<input data-f="ov:sets" type="number" min="1" max="${d.mode==='custom'?20:99}" value="${esc(d.sets)}"></label><label>Set mode<select data-f="ov:mode">${optsFor(modes,d.mode)}</select></label></div>${body}<div class="dovgrid"><label>Rest seconds (blank for the default)<input data-f="ov:rest" type="number" min="5" max="1800" value="${esc(d.rest)}"></label>${timed?'':`<label class="dovw"><input data-f="ov:warm" type="checkbox" ${d.warm?'checked':''}> Warm-up ramp</label>`}</div>
 <button class="big" data-a="dashovsave">Save</button><button data-a="dashovcancel">Cancel</button><button data-a="dashovrepl">Replace exercise</button><button data-a="dashovrm">Remove exercise</button></div></div>`;
 }
 function dashPasteModal(){
@@ -4917,22 +5091,24 @@ function dashAct(a,el){
  else if(a==='dashrmwave'){const p=WP.planList(st).find(x=>x.id===pid),wv=WP.waveOf(p,wk);if(confirm2('dashrmwave'+pid+wv.wave,'Remove '+wv.name+' and all of its weeks?')){dashDo(()=>{WP.planRemoveWave(st,pid,wv.wave-1)});dash.week=Math.min(dash.week,WP.planList(st).find(x=>x.id===pid).weeks.length);dash.ov=null}}
  else if(a==='dashfig'){dash.fig=!dash.fig}
  else if(a==='dashadd'){dashDo(()=>WP.weekAddEx(st,pid,wk,dash.wd,el.dataset.id));msg=''}
- else if(a==='dashopen'){dash.ov={wd:Number(el.dataset.wd),ii:Number(el.dataset.ii),repl:false};dash.rq=''}
+ else if(a==='dashopen'){dash.ov={wd:Number(el.dataset.wd),ii:Number(el.dataset.ii),repl:false,d:null};dash.rq=''}
  else if(a==='dashovcancel'){dash.ov=null}
  else if(a==='dashovback'){if(dash.ov)dash.ov.repl=false}
  else if(a==='dashovrepl'){if(dash.ov)dash.ov.repl=true}
  else if(a==='dashovpick'){const o=dash.ov;dashDo(()=>WP.weekEdit(st,pid,wk,o.wd,o.ii,(s2,di,ii)=>WP.replaceItem(s2,di,ii,el.dataset.id)));dash.ov=null}
  else if(a==='dashovrm'){const o=dash.ov;dashDo(()=>WP.weekRemoveItem(st,pid,wk,o.wd,o.ii));dash.ov=null}
- else if(a==='dashovsave'){const o=dash.ov;
-  const g=k=>val('ov:'+k),has=k=>fields().some(x=>x.dataset.f==='ov:'+k);
+ else if(a==='dashovsave'){const o=dash.ov,d=o.d;if(!d)throw Error('Nothing to save');
   dashDo(()=>WP.weekEdit(st,pid,wk,o.wd,o.ii,(s2,di,ii,it)=>{
-   WP.setPlanField(s2,di,ii,'sets',g('sets'));
-   if(has('secs'))WP.setItemTimed(s2,di,ii,g('secs')===''?null:Number(g('secs')));
-   if(has('reps')){WP.setPlanField(s2,di,ii,'reps',g('reps'));WP.setPlanField(s2,di,ii,'maxReps',g('max'))}
-   WP.setPlanField(s2,di,ii,'weight',g('weight'));
-   const rest=g('rest');if(rest===''||rest===undefined)delete it.restSec;else{const r=Number(rest);if(!Number.isInteger(r)||r<5||r>1800)throw Error('Rest must be 5 to 1800 seconds');it.restSec=r}
-   WP.setPlanField(s2,di,ii,'setMode',g('mode'));
-   if(has('warm'))WP.setItemWarmup(s2,di,ii,chk('ov:warm'));
+   if(d.mode==='custom'){
+    WP.setCustom(s2,di,ii,{rows:d.rows.map(r=>({reps:r.reps,max:d.range?r.max:'',weight:r.weight,manual:!!r.manual&&d.auto&&d.prog==='top'})),range:d.range,prog:d.auto?d.prog:'off',step:d.step});
+   }else{
+    WP.setPlanField(s2,di,ii,'sets',d.sets);
+    if(Number.isFinite(it.timedSec)&&it.timedSec>0)WP.setItemTimed(s2,di,ii,d.secs===''?null:Number(d.secs));
+    else{WP.setPlanField(s2,di,ii,'reps',d.reps);WP.setPlanField(s2,di,ii,'maxReps',d.max);WP.setPlanField(s2,di,ii,'weight',d.weight)}
+   }
+   const rest=d.rest;if(rest===''||rest===undefined)delete it.restSec;else{const r=Number(rest);if(!Number.isInteger(r)||r<5||r>1800)throw Error('Rest must be 5 to 1800 seconds');it.restSec=r}
+   if(d.mode!=='custom')WP.setPlanField(s2,di,ii,'setMode',d.mode);
+   if(!(Number.isFinite(it.timedSec)&&it.timedSec>0))WP.setItemWarmup(s2,di,ii,!!d.warm);
   }));dash.ov=null}
  else if(a==='dashpaste'){dash.paste={wd:dash.wd}}
  else if(a==='dashpastecancel'){dash.paste=null}
@@ -5790,7 +5966,10 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.type==='file')pi
   if(f0==='dashplan'){dash.pid=t.value;dash.undo=[];dash.ov=null;const fi=WP.followInfo(st,Date.now());dash.week=(fi&&fi.id===t.value)?fi.week:1;render();return}
   if(f0==='dashwd'){dash.wd=Number(t.value);return}
   if(f0==='dashpwd'){if(dash.paste)dash.paste.wd=Number(t.value);return}
-  if(f0&&/^(dashname|dashq|dashrq|dashptext|ov:)/.test(f0))return}
+  if(f0==='dashdl'){try{dashDo(()=>WP.planWeekDeload(st,dash.pid,dash.week,t.checked?0.6:null))}catch(e){msg=e.message}render();return}
+  if(f0==='dashdlpct'){const n=Number(t.value);try{if(!Number.isInteger(n)||n<10||n>99)throw Error('The De-Load percent must be a whole number from 10 to 99');dashDo(()=>WP.planWeekDeload(st,dash.pid,dash.week,n/100))}catch(e){msg=e.message}render();return}
+  if(f0&&/^(ov:|ovr:)/.test(f0)){dashOvChange(t);return}
+  if(f0&&/^(dashname|dashq|dashrq|dashptext)/.test(f0))return}
  if(t.id==='file'){const f=t.files[0];if(!f)return;
   f.text().then(x=>{try{const d=WP.parseBackup(x);
    try{localStorage.setItem(KEY+'-prerestore',JSON.stringify(st))}catch(e){}
@@ -5816,8 +5995,8 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.type==='file')pi
  const f=t.dataset&&t.dataset.f;if(!f)return;
  if(route==='now'&&f==='note'){const it=WP.currentItem(st);if(it){try{WP.setNote(st,it.exId,t.value);save()}catch(err){msg=err.message;render()}}return}
  if(route==='now'&&f==='startloc'){act('setloc',{dataset:{value:t.value}});return}
- if(route==='now'&&f==='dlon'){deloadOn=!!t.checked;render();return}
- if(route==='now'&&f==='dlpct'){const n=Number(t.value);if(Number.isInteger(n)&&n>=10&&n<=100)deloadPct=n;else msg='De-Load percent must be a whole number from 10 to 100.';render();return}
+ if(route==='now'&&f==='dlon'){const e0=deloadEff();deloadPct=e0.pct;deloadTouched=true;deloadOn=!!t.checked;render();return}
+ if(route==='now'&&f==='dlpct'){const e0=deloadEff(),n=Number(t.value);deloadTouched=true;deloadOn=e0.on;if(Number.isInteger(n)&&n>=10&&n<=100)deloadPct=n;else{deloadPct=e0.pct;msg='De-Load percent must be a whole number from 10 to 100.'}render();return}
  if(route==='equip'){
   if(f==='eqsearch'||f==='newcom'||f==='gymname'||f==='tname'||f==='tdays'||f==='ttemp')return;
   if(f==='gtype'||f==='gunit'||f==='gkind')act('equiprefresh',t);
