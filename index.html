@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.68</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.69</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
 .card,.plain{background:#fff;border-radius:14px;padding:14px;margin:12px 0}.warn{background:#fff1c9}label{display:block;margin:10px 0}input,select{font:inherit;width:100%;padding:12px;box-sizing:border-box;margin-top:4px}
 input[type=checkbox]{width:auto}button{font:inherit;padding:12px 16px;margin:6px 4px 6px 0;border-radius:10px;border:1px solid #17304b;background:#fff}button:disabled{opacity:.45}button.big{width:100%;background:#17304b;color:#fff;padding:16px}button.sel{background:#17304b;color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccd}nav button{flex:1;margin:0;border:0;border-radius:0;padding:18px 2px}nav .on{background:#17304b;color:#fff}
@@ -153,7 +153,7 @@ html[data-dash="1"] #main{max-width:none;padding:8px 14px}
 <nav><button data-r="now">Now</button><button data-r="plan">Plan</button><button data-r="history">History</button><button data-r="settings">Settings</button></nav>
 <script>
 (function(g){'use strict';
-const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.68';
+const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.69';
 const TEST_BUILD=false;
 const REST={
  heavy_squat:{label:'Heavy squat',min:180,max:300,def:240},
@@ -3202,7 +3202,25 @@ function backupDue(st,now){
 
   function editedStock(st){return Object.keys(st.exEdit||{}).filter(id=>EXMAP.get(id)&&!EXMAP.get(id).user)}
 
-  return {weekDeloadOf,planWeekDeload,followDeload,wavesOf,waveOf,newPlan,planAddWeek,planDupWeek,planRemoveWeek,planAddWave,planRenameWave,planRemoveWave,planSnapshot,planRestore,withWeek,weekItems,weekAddEx,weekMoveItem,weekRemoveItem,weekEdit,weekAddParsed,mirrorFollow,weekStats,MAX_WEEKS,aliasesOf,addAlias,unlinkAlias,aliasSetCount,applyExEdits,exerciseForm,saveExercise,deleteUserExercise,deloadF,deloadTxt,restoreMuscles,restoreAllMuscles,editedStock,reportExcluded:reportExcluded,userMuscles:userMuscles,parseHistorySheets,applyHistoryImport,parseMasterSheets,masterPlanWeeks,applyMasterPlan,backupDue,exFromName,refreshLast,discardSession,dropStaleEmpty,addPersonal,PERSONAL,purgeTestData,applyRampOverrides,setStyleRamp,resetStyleRamp,MOB_LIB,mobById,mobSpec,mobStart,mobGo,mobTick,mobCancel,mobSideWord,mobilityPlan,mapCoverage,GUIDE,guideUrl,xlsxBuild,exportSheets,crc32,THEME_BG,THEME_BTN,THEME_BG_KEYS,THEME_BTN_KEYS,THEME_ACC_KEYS,THEME_ACC,THEME_LABEL,THEME_SWATCH,themeVars,themeColors,themeVarsFor,themeCssFor,setThemeColors,resetTheme,contrastRatio,mixHex,archivePreview,archiveExercise,archiveList,archiveInfo,archiveRows,deleteArchives,archivedSetsFor,allSetsFor,archiveGone,skipPreview,skipRemaining,skipExercise,sideRestSecs,incChoices,minIncOf,setLocMinInc,locMinInc,autoSkipEarlier,bodyOf,fridayOf,addBody,moveBody,delBody,lifetimeTotals,sessionById,editStart,editGroups,editAddSet,editDelSet,editDelExercise,editReplace,editDateClash,editCheck,editCommit,syncBody,bodyDaily,bodyWeeks,durText,addPreloaded,PRELOAD,timeSplit,isUni,approveImportTo,defaultImportDest,multiWeek,storedList:list,saveStored,storeDay,renameStored,deleteStored,placeStored,addTestStored,pdfProbe,planList:plans,planKind,weekSummary,savePlan,addWeek,copyLastWeek,removeLastWeek,replaceWeek,renamePlan,deletePlan,applyPlanWeek,startFollow,stopFollow,followInfo,syncFollow,advanceFollow,createWorkout,renameWorkout,saveNewWorkout,deleteWorkout,otherWorkouts,makeProgram,MAX_PROGRAM_WEEKS};
+  function coachAssign(st,pid,cid,cname){const p=planById(st,pid);p.forClient={uid:cid,name:String(cname||'')};return p}
+ function coachCopyForClient(st,pid,cid,cname){
+  ensurePlans(st);const src=planById(st,pid);if(st.storedPlans.length>=50)throw Error('You have 50 stored plans. Delete one first');
+  const base=(src.name+' - '+(cname||'client')).slice(0,56);let n=base,i=2;while(st.storedPlans.some(x=>x.name.toLowerCase()===n.toLowerCase()))n=base+' '+(i++);
+  const c=clone(src);delete c.fromCoach;delete c.sent;c.id='sp'+(++st.planSeq);c.name=n;c.createdAt=Date.now();c.forClient={uid:cid,name:String(cname||'')};st.storedPlans.push(c);return c;
+ }
+ function coachPayload(st,pid){const c=clone(planById(st,pid));['id','forClient','sent','fromCoach','createdAt'].forEach(k=>delete c[k]);return c}
+ function coachMarkSent(st,pid,ver){const p=planById(st,pid);p.sent={at:Date.now(),ver:ver};return p}
+ function coachAdopt(st,docId,payload,info){
+  ensurePlans(st);if(!payload||!Array.isArray(payload.weeks)||!payload.weeks.length)throw Error('That plan could not be read.');
+  const fc={docId:docId,coachUid:info.coachUid||'',coachName:info.coachName||'',ver:info.ver||1};
+  let ex=st.storedPlans.find(x=>x.fromCoach&&x.fromCoach.docId===docId);
+  if(ex){ex.weeks=clone(payload.weeks);ex.waves=clone(payload.waves||[{name:'Wave 1',n:payload.weeks.length}]);if(payload.style)ex.style=payload.style;ex.fromCoach=fc;return {plan:ex,updated:true}}
+  if(st.storedPlans.length>=50)throw Error('You have 50 stored plans. Delete one first');
+  const c=clone(payload);let base=String(payload.name||'Coach plan').slice(0,56),n=base,i=2;while(st.storedPlans.some(x=>x.name.toLowerCase()===n.toLowerCase()))n=base+' '+(i++);
+  c.id='sp'+(++st.planSeq);c.name=n;c.createdAt=Date.now();c.source='coach';c.fromCoach=fc;if(!c.style)c.style=st.plan.style;st.storedPlans.push(c);return {plan:c,updated:false};
+ }
+ 
+  return {coachAssign,coachCopyForClient,coachPayload,coachMarkSent,coachAdopt,weekDeloadOf,planWeekDeload,followDeload,wavesOf,waveOf,newPlan,planAddWeek,planDupWeek,planRemoveWeek,planAddWave,planRenameWave,planRemoveWave,planSnapshot,planRestore,withWeek,weekItems,weekAddEx,weekMoveItem,weekRemoveItem,weekEdit,weekAddParsed,mirrorFollow,weekStats,MAX_WEEKS,aliasesOf,addAlias,unlinkAlias,aliasSetCount,applyExEdits,exerciseForm,saveExercise,deleteUserExercise,deloadF,deloadTxt,restoreMuscles,restoreAllMuscles,editedStock,reportExcluded:reportExcluded,userMuscles:userMuscles,parseHistorySheets,applyHistoryImport,parseMasterSheets,masterPlanWeeks,applyMasterPlan,backupDue,exFromName,refreshLast,discardSession,dropStaleEmpty,addPersonal,PERSONAL,purgeTestData,applyRampOverrides,setStyleRamp,resetStyleRamp,MOB_LIB,mobById,mobSpec,mobStart,mobGo,mobTick,mobCancel,mobSideWord,mobilityPlan,mapCoverage,GUIDE,guideUrl,xlsxBuild,exportSheets,crc32,THEME_BG,THEME_BTN,THEME_BG_KEYS,THEME_BTN_KEYS,THEME_ACC_KEYS,THEME_ACC,THEME_LABEL,THEME_SWATCH,themeVars,themeColors,themeVarsFor,themeCssFor,setThemeColors,resetTheme,contrastRatio,mixHex,archivePreview,archiveExercise,archiveList,archiveInfo,archiveRows,deleteArchives,archivedSetsFor,allSetsFor,archiveGone,skipPreview,skipRemaining,skipExercise,sideRestSecs,incChoices,minIncOf,setLocMinInc,locMinInc,autoSkipEarlier,bodyOf,fridayOf,addBody,moveBody,delBody,lifetimeTotals,sessionById,editStart,editGroups,editAddSet,editDelSet,editDelExercise,editReplace,editDateClash,editCheck,editCommit,syncBody,bodyDaily,bodyWeeks,durText,addPreloaded,PRELOAD,timeSplit,isUni,approveImportTo,defaultImportDest,multiWeek,storedList:list,saveStored,storeDay,renameStored,deleteStored,placeStored,addTestStored,pdfProbe,planList:plans,planKind,weekSummary,savePlan,addWeek,copyLastWeek,removeLastWeek,replaceWeek,renamePlan,deletePlan,applyPlanWeek,startFollow,stopFollow,followInfo,syncFollow,advanceFollow,createWorkout,renameWorkout,saveNewWorkout,deleteWorkout,otherWorkouts,makeProgram,MAX_PROGRAM_WEEKS};
 })();
 
 
@@ -3620,7 +3638,7 @@ const WPG_EMBED={figure:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABgAAAAQAC
 (function(){'use strict';
 const KEY='workout-platform-05-t14';
 let altOpen={},altRel={},impReview=null,impText='';
-let st,route='now',msg='',storageOk=true,restore=null,rirSel=null,editing={},dayPick=null,todaySlot=null,cardEd=null,pending=null,holdT=null,holdI=null,suppressClick=false,addPick={},addQ={},planPos=null,applied=0,equipDraft={},editGearId=null,startWarn=null,exq={},eqq='',eqk='',addOpen=false,eqSec=null,eqLoc=null,repOpen={},hview='menu',hedit=null,cndSel=null,cndDate=null,hImp=null,mImp=null,calM={},exUnl=null,hdateD=null,repDate=null,weekBrowse=null,exEd=null,impCtx=null,catBrand='Life Fitness',catSel='',allexOpen=false,allexQ='',hdate=null,hex=null,hnote={},rsel=null,rshow=false,styleSel=null,pendingConfirm=null,heldConfirm=null,scrollTop=false,planSub=null,setSub=null,repSub=null,pdfInfo=null,xlsInfo=null,startPick=null,infoKey=null,askC=null,forceKey=null,curA=null,curEl=null,archQ='',archEx=null,archId=null,archSel=false,archPick={};
+let st,route='now',msg='',storageOk=true,restore=null,rirSel=null,editing={},dayPick=null,todaySlot=null,cardEd=null,exModal=null,pending=null,holdT=null,holdI=null,suppressClick=false,addPick={},addQ={},planPos=null,applied=0,equipDraft={},editGearId=null,startWarn=null,exq={},eqq='',eqk='',addOpen=false,eqSec=null,eqLoc=null,repOpen={},hview='menu',hedit=null,cndSel=null,cndDate=null,hImp=null,mImp=null,calM={},exUnl=null,hdateD=null,repDate=null,weekBrowse=null,exEd=null,impCtx=null,catBrand='Life Fitness',catSel='',allexOpen=false,allexQ='',hdate=null,hex=null,hnote={},rsel=null,rshow=false,styleSel=null,pendingConfirm=null,heldConfirm=null,scrollTop=false,planSub=null,setSub=null,repSub=null,pdfInfo=null,xlsInfo=null,startPick=null,infoKey=null,askC=null,forceKey=null,curA=null,curEl=null,archQ='',archEx=null,archId=null,archSel=false,archPick={};
 const $=s=>document.querySelector(s);
 let genSvg=null,genBusy=false,genFor=null;
 const WPE=(typeof WPG_EMBED!=='undefined')?WPG_EMBED:null;let GA=null;
@@ -4135,7 +4153,7 @@ function exResultsHtml(key,action,di,ii){
   return '<p class="small">Recent</p>'+rec.map(e=>exBtn(e,action,di,ii)).join('');
  }
  const hits=WP.searchExFor(st,q,only);
- if(!hits.length)return '<p class="small">No exercise matches. Try fewer or different words.</p>';
+ if(!hits.length)return '<p class="small">No exercise matches. Try fewer or different words.</p>'+((action==='addpick'||action==='replace'||action==='coachaddpick')?`<button class="big" data-a="exaddnew" data-q="${esc(q.trim())}" data-act="${action}" data-di="${di===undefined?'':di}" data-ii="${ii===undefined?'':ii}" data-key="${esc(key)}">Add &quot;${esc(q.trim().slice(0,40))}&quot; as a new exercise</button>`:'');
  let h=hits.slice(0,30).map(e=>exBtn(e,action,di,ii)).join('');
  if(hits.length>30)h+=`<p class="small">${hits.length-30} more. Keep typing to narrow the list.</p>`;
  return h;
@@ -4365,7 +4383,7 @@ function weekCard(){const p=st.plan,f=WP.followInfo(st,Date.now()),sp=f?(st.stor
  return h+'</div>'}
 function planMain(){
  const p=st.plan,n=(st.stored||[]).length,np=(st.storedPlans||[]).length,wd=p.days.filter(d=>d.items.length).length,f=WP.followInfo(st,Date.now());
- return `<div class="card"><h2>Workout plan</h2><p class="small">Changes save automatically. Style in use: ${esc(WP.STYLES[p.style].label)}. ${wd} workout day${wd===1?'':'s'} planned.${f?' Following '+esc(f.name)+': '+esc(f.label)+'.':''}</p>${isPC()?'<button class="big" data-a="plansub" data-s="dash">Plan dashboard</button>':''}<button class="big" data-a="plansub" data-s="today">Today's plan</button><button class="big" data-a="plansub" data-s="style">Workout style</button><button class="big" data-a="newwk">Create a new workout</button><button class="big" data-a="plansub" data-s="load">Load a new plan</button>${WP.TEST_BUILD?'<button data-a="plansub" data-s="tools">Test build tools</button>':''}</div>`+otherCard()}
+ return `<div class="card"><h2>Workout plan</h2><p class="small">Changes save automatically. Style in use: ${esc(WP.STYLES[p.style].label)}. ${wd} workout day${wd===1?'':'s'} planned.${f?' Following '+esc(f.name)+': '+esc(f.label)+'.':''}</p>${isPC()?'<button class="big" data-a="plansub" data-s="dash">Plan dashboard</button>':''}<button class="big" data-a="plansub" data-s="today">Today's plan</button><button class="big" data-a="plansub" data-s="style">Workout style</button><button class="big" data-a="newwk">Create a new workout</button><button class="big" data-a="plansub" data-s="load">Load a new plan</button>${st.settings.coachMode?'<button class="big" data-a="plansub" data-s="coach">Coaching</button>':''}${cx.inbox.length?'<button class="big" data-a="plansub" data-s="mycoach">Plans from my coach ('+cx.inbox.length+')</button>':''}${WP.TEST_BUILD?'<button data-a="plansub" data-s="tools">Test build tools</button>':''}</div>`+otherCard()}
 
 // ---- 0.5.15: workout builder, plan sub-cards, stored workouts, stored plans, history cards, settings cards, native report cards ----
 let stTo=null,planPick=null,spWk=1,bldId=null,bpWeeks=12,bpPer=3;
@@ -4913,6 +4931,8 @@ function planSubView(){
  if(planSub==='build')return buildView();
  if(planSub==='today')return todayCard();
  if(planSub==='cardedit')return cardEditView();
+ if(planSub==='coach')return coachView();
+ if(planSub==='mycoach')return planSubBar('Coaching')+coachingPage();
  if(planSub==='stored')return storedCard();
  if(planSub==='load')return loadCard();
  if(planSub==='plans')return plansCard();
@@ -5032,7 +5052,7 @@ function dashAfter(){
 function dashResHtml(){
  const q=dash.q.trim();let l;
  if(q)l=WP.searchEx(q).slice(0,40);else l=(st.recent||[]).map(id=>WP.exById(id)).filter(Boolean);
- if(!l.length)return '<p class="small">'+(q?'Nothing found.':'Type part of an exercise name, for example incline dumbbell. Drag a result into a day.')+'</p>';
+ if(!l.length)return (q?'<p class="small">Nothing found.</p><button data-a="exaddnew" data-q="'+esc(q)+'" data-act="dashadd" data-di="" data-ii="" data-key="">Add &quot;'+esc(q.slice(0,40))+'&quot; as a new exercise</button>':'<p class="small">'+(q?'Nothing found.':'Type part of an exercise name, for example incline dumbbell. Drag a result into a day.')+'</p>');
  return (q?'':'<p class="small">Recent</p>')+l.map(e=>`<div class="dres" draggable="true" data-id="${esc(e.id)}"><span>${esc(e.name)}</span><button tabindex="-1" data-a="dashadd" data-id="${esc(e.id)}" title="Add to the chosen day">+</button></div>`).join('');
 }
 function dashCard(wd,it,ii,n){
@@ -5056,6 +5076,115 @@ function dashWeeksBar(p){
 
 // ---- 0.5.68: custom set presets ----
 let presetEd=null,presetRet=null;
+
+// ---- 0.5.69: coaching, phase 1 ----
+let cx={uid:null,clients:[],links:[],inbox:[],sessions:{},sessH:{},err:''},cxH=[],cs={cid:null,tab:'work',pid:null,sid:null,ed:null,msgT:''};
+const cxApi=()=>window.PPSync&&window.PPSync.coach;
+const cxUid=()=>{try{const a=cxApi();return a&&a.uid()||null}catch(e){return null}};
+function cxStopAll(){cxH.forEach(h=>{try{cxApi().stop(h)}catch(e){}});cxH=[]}
+function cxRefresh(){
+ try{const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'))return;
+  const on=(route==='plan'&&(planSub==='coach'||planSub==='mycoach'))||(route==='settings'&&setSub==='coaching');if(on)render()}catch(e){}
+}
+function cxListen(path,cb){
+ const a=cxApi();if(!a)return;
+ Promise.resolve(a.listen(path,(snaps,err)=>{if(err){cx.err=String((err&&err.message)||err);cxRefresh();return}cx.err='';try{cb(snaps||[])}catch(e){}cxRefresh()})).then(h=>{if(h!==undefined&&h!==null)cxH.push(h)},e=>{cx.err=String((e&&e.message)||e);cxRefresh()});
+}
+const cxRows=s=>s.map(x=>Object.assign({},x.data||{},{id:x.id}));
+function cxEnsure(){
+ const u=cxUid();if(u===cx.uid)return;
+ cxStopAll();cx={uid:u,clients:[],links:[],inbox:[],sessions:{},sessH:{},err:''};if(!u)return;
+ cxListen('users/'+u+'/clients',s=>{cx.clients=cxRows(s)});
+ cxListen('users/'+u+'/coachlink',s=>{cx.links=cxRows(s)});
+ cxListen('users/'+u+'/fromcoach',s=>{cx.inbox=cxRows(s)});
+}
+function cxSess(cid){
+ if(cx.sessH[cid])return;cx.sessH[cid]=1;
+ cxListen('users/'+cid+'/workouts',s=>{const L=[];s.forEach(x=>{const d=x.data||{};if(d.del||typeof d.v!=='string')return;try{const w=JSON.parse(d.v);if(w&&Array.isArray(w.sets))L.push(w)}catch(e){}});L.sort((a,b)=>(b.startedAt||0)-(a.startedAt||0));cx.sessions[cid]=L});
+}
+function cxOnce(path){
+ return new Promise((res,rej)=>{const a=cxApi();if(!a)return rej(new Error('Sign in first.'));let done=false,h=null,early=false;
+  Promise.resolve(a.listen(path,(snaps,err)=>{if(done)return;done=true;if(h!==null&&h!==undefined)a.stop(h);else early=true;if(err)rej(err);else res(snaps||[])})).then(x=>{h=x;if(early&&x!==undefined&&x!==null)a.stop(x)},rej)});
+}
+setInterval(()=>{try{cxEnsure()}catch(e){}},3000);
+const cxCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',b=new Uint8Array(12);(window.crypto||window.msCrypto).getRandomValues(b);let s='';b.forEach(x=>{s+=A[x%A.length]});return s};
+const cxNorm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const cxPretty=c=>c.replace(/(.{4})/g,'$1-').replace(/-$/,'');
+const cxErr=e=>{const m=String((e&&e.message)||e||'');return /permission|insufficient/i.test(m)?'The cloud refused this. The new security rules may not be published yet.':m};
+function cxNeedSignIn(){return cxUid()?'':'Sign in with Google first (Settings, Sign in and sync).'}
+function cxAsync(label,fn){msg=label+'...';render();Promise.resolve().then(fn).then(r=>{msg=(typeof r==='string'&&r)?r:'Done.';save();render()},e=>{msg=label+' failed: '+cxErr(e);render()})}
+function coachAddEx(wd,id){dashDo(()=>WP.weekAddEx(st,dash.pid,dash.week,wd,id,null));exq['cadd:'+wd]=''}
+
+function coachingPage(){
+ cxEnsure();const u=cxUid();
+ let h='<div class="card"><h2>Coaching</h2>';
+ if(!u)return h+'<p>Sign in with Google (Settings, Sign in and sync) to use coaching.</p></div>';
+ const L=cx.links.filter(x=>x.status==='active');
+ h+='<h3>My coach</h3>';
+ h+=L.length?L.map(l=>`<div class="xc"><b>${esc(l.coachName||'Coach')}</b><div class="small">Your coach can read your finished workouts and send you plans. Since ${esc(WP.dateLabel(WP.dateKey(l.since||Date.now())))}.</div><button data-a="coachend" data-id="${esc(l.coachUid)}">End coaching</button></div>`).join(''):
+  `<p class="small">Enter the invite code your coach gave you. Your coach will be able to read your finished workouts and send you plans. You can end this at any time.</p><label>Invite code<input data-f="cxcode" type="text" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX"></label><button class="big" data-a="coachjoin">Connect to my coach</button>`;
+ h+='<h3>Plans from my coach</h3>';
+ h+=cx.inbox.length?cx.inbox.slice().sort((a,b)=>(b.sentAt||0)-(a.sentAt||0)).map(p=>{const cp=(st.storedPlans||[]).find(x=>x.fromCoach&&x.fromCoach.docId===p.id),upd=cp&&(cp.fromCoach.ver||0)<(p.ver||1);
+  return `<div class="xc"><b>${esc(p.name||'Plan')}</b><div class="small">From ${esc(p.coachName||'your coach')}, sent ${esc(WP.dateLabel(WP.dateKey(p.sentAt||Date.now())))}${(p.ver||1)>1?', version '+esc(p.ver):''}.${cp?(upd?' A newer version is available.':' Already in your plans.'):''}</div><button data-a="coachadopt" data-id="${esc(p.id)}" ${cp&&!upd?'disabled':''}>${cp?(upd?'Update my copy':'In my plans'):'Add to my plans'}</button></div>`}).join(''):'<p class="small">Nothing yet.</p>';
+ h+=`<h3>Coach mode</h3><p class="small">Turn this on if you coach other people. It adds a Coaching section to the Plan tab, where you invite clients, build and send plans, and review their finished workouts.</p><button data-a="coachmode">${st.settings.coachMode?'Turn coach mode off':'Turn coach mode on'}</button>`;
+ if(cx.err)h+='<p class="warnnote">'+esc(cx.err)+'</p>';
+ return h+'</div>';
+}
+function coachView(){
+ cxEnsure();let h=planSubBar('Coaching');
+ if(!cxUid())return h+'<div class="card"><h2>Coaching</h2><p>Sign in with Google (Settings, Sign in and sync) first.</p></div>';
+ if(cs.pid)return h+coachPlanView();
+ if(cs.cid)return h+coachClientView();
+ let inv='';try{inv=JSON.parse(localStorage.getItem('pp-coach-invite')||'null')}catch(e){}
+ h+=`<div class="card"><h2>My clients</h2>${cx.clients.length?cx.clients.map(c=>`<div class="xc"><b>${esc(c.clientName||'Client')}</b><div class="small">${c.status==='active'?'Active':'Ended'} since ${esc(WP.dateLabel(WP.dateKey(c.since||Date.now())))}</div><button data-a="coachopen" data-id="${esc(c.id)}">Open</button>${c.status!=='active'?`<button data-a="coachremove" data-id="${esc(c.id)}">Remove</button>`:''}</div>`).join(''):'<p class="small">No clients yet. Create an invite code and give it to your client.</p>'}</div>`;
+ h+=`<div class="card"><h3>Invite a client</h3>${inv&&inv.exp>Date.now()?`<p>Code: <b>${esc(cxPretty(inv.code))}</b></p><p class="small">Valid until ${esc(new Date(inv.exp).toLocaleString())}. The client enters it in Settings, Coaching.</p>`:''}<button class="big" data-a="coachinvite">Create an invite code</button></div>`;
+ if(cx.err)h+='<div class="card"><p class="warnnote">'+esc(cx.err)+'</p></div>';
+ return h;
+}
+function coachClientView(){
+ const c=cx.clients.find(x=>x.id===cs.cid);if(!c){cs.cid=null;return coachView()}
+ cxSess(c.id);
+ let h=`<div class="stickybar"><button data-a="coachback">&larr; My clients</button><span class="small">${esc(c.clientName||'Client')}</span></div>`;
+ h+=`<div class="card"><div><button data-a="coachtab" data-t="work" class="${cs.tab==='work'?'sel':''}">Client workouts</button><button data-a="coachtab" data-t="sess" class="${cs.tab==='sess'?'sel':''}">Client sessions</button></div></div>`;
+ if(cs.tab==='sess')return h+coachSessions(c);
+ const mine=(st.storedPlans||[]).filter(p=>p.forClient&&p.forClient.uid===c.id),others=(st.storedPlans||[]).filter(p=>!p.forClient&&!p.fromCoach);
+ h+=`<div class="card"><h3>Plans for ${esc(c.clientName||'this client')}</h3>${mine.length?mine.map(p=>`<div class="xc"><b>${esc(p.name)}</b><div class="small">${p.weeks.length} week${p.weeks.length===1?'':'s'}. ${p.sent?'Sent version '+esc(p.sent.ver)+' on '+esc(WP.dateLabel(WP.dateKey(p.sent.at)))+'.':'Not sent yet.'}</div><button data-a="coachplan" data-id="${esc(p.id)}">Edit</button><button data-a="coachsend" data-id="${esc(p.id)}" ${c.status!=='active'?'disabled':''}>${p.sent?'Send update to client':'Send to client'}</button></div>`).join(''):'<p class="small">No plans for this client yet.</p>'}</div>`;
+ h+=`<div class="card"><h3>New plan for this client</h3><label>Plan name<input data-f="cxpname" type="text" maxlength="50" autocomplete="off"></label><button class="big" data-a="coachnewplan">Create an empty plan</button>${others.length?`<label>Or start from one of your plans (a copy is made)<select data-f="cxassign">${optsFor([['','Choose a plan...']].concat(others.map(p=>[p.id,p.name])),'')}</select></label><button data-a="coachcopyplan">Copy it for this client</button>`:''}</div>`;
+ return h;
+}
+function coachSessions(c){
+ const L=cx.sessions[c.id]||null;
+ if(cs.sid){const w=(L||[]).find(x=>String(x.id)===String(cs.sid));if(w)return coachSessionDetail(w);cs.sid=null}
+ if(cx.err)return `<div class="card"><p class="warnnote">${esc(cx.err)}</p></div>`;
+ if(!L)return '<div class="card"><p class="small">Loading sessions...</p></div>';
+ if(!L.length)return '<div class="card"><p>No finished workouts from this client yet.</p></div>';
+ return `<div class="card"><h3>Finished workouts</h3>${L.slice(0,60).map(w=>{const ex=new Set(w.sets.filter(s=>s.kind==='work'&&!s.alt).map(s=>s.exId)).size,n=w.sets.filter(s=>s.kind==='work').length;return `<button data-a="coachsess" data-id="${esc(w.id)}">${esc(WP.dateLabel(w.date||WP.dateKey(w.startedAt)))} - ${ex} exercise${ex===1?'':'s'}, ${n} sets${w.deload?' (De-Load)':''}</button>`}).join('')}</div>`;
+}
+function coachSessionDetail(w){
+ const u=st.settings.unit||'lb',g={};const order=[];
+ w.sets.forEach(s=>{if(s.alt)return;if(!g[s.exId]){g[s.exId]=[];order.push(s.exId)}g[s.exId].push(s)});
+ const dur=w.endedAt&&w.startedAt?Math.round((w.endedAt-w.startedAt)/60000)+' min':'';
+ let h=`<div class="stickybar"><button data-a="coachsessback">&larr; Sessions</button><span class="small">${esc(WP.dateLabel(w.date||WP.dateKey(w.startedAt)))}</span></div><div class="card"><h3>${esc(WP.dateLabel(w.date||WP.dateKey(w.startedAt)))}</h3><p class="small">${esc(dur)}${w.deload?' De-Load '+Math.round(w.deload*100)+'%':''}</p></div>`;
+ order.forEach(id=>{h+=`<div class="card"><div class="x1">${esc(exName(id))}</div>${g[id].map(s=>{const lb=(s.kind==='warmup'?'Warm-up ':'Set ')+(s.setNo||'');const body=s.timed||s.secs?esc(String(s.secs||s.sec||''))+' s':esc(WP.fmtW(s.weight))+' '+esc(s.u||u)+' x '+esc(s.reps)+(s.failure?' (failure)':(s.rir!==undefined&&s.rir!==null&&s.rirSource==='logged'?' (RIR '+esc(s.rir)+')':''));return `<div class="xc"><b>${lb}</b> ${body}</div>`}).join('')}</div>`});
+ return h;
+}
+function coachPlanView(){
+ const p=(st.storedPlans||[]).find(x=>x.id===cs.pid);if(!p){cs.pid=null;return coachClientView()}
+ const c=cx.clients.find(x=>x.id===(p.forClient&&p.forClient.uid));
+ dash.pid=p.id;if(dash.week>p.weeks.length)dash.week=p.weeks.length;if(dash.week<1)dash.week=1;
+ let h=`<div class="stickybar"><button data-a="coachplanback">&larr; Client</button><span class="small">${esc(p.name)}</span></div>`;
+ h+=`<div class="card"><h2>${esc(p.name)}</h2><p class="small">${p.sent?'Sent version '+esc(p.sent.ver)+'. Send an update after you edit.':'Not sent yet.'}</p><button class="big" data-a="coachsend" data-id="${esc(p.id)}" ${c&&c.status==='active'?'':'disabled'}>${p.sent?'Send update to client':'Send to client'}</button>${isPC()?'<button data-a="coachdash">Open in the plan dashboard</button>':''}<div class="navrow"><button data-a="coachwk" data-d="-1" ${dash.week<=1?'disabled':''}>&larr; Week</button><b>Week ${dash.week} of ${p.weeks.length}</b><button data-a="coachwk" data-d="1" ${dash.week>=p.weeks.length?'disabled':''}>Week &rarr;</button></div><button data-a="coachaddwk">Add a week</button><button data-a="coachdupwk">Copy this week to a new week</button></div>`;
+ WDORD.forEach(wd=>{
+  const its=WP.weekItems(st,p.id,dash.week,wd);
+  h+=`<div class="card"><h3>${WP.DAYNAMES[wd]}${its.length?'':' <span class="small">rest</span>'}</h3>`;
+  its.forEach((it,ii)=>{
+   const cus=it.setMode==='custom'&&Array.isArray(it.cs)&&it.cs.length,timed=Number.isFinite(it.timedSec)&&it.timedSec>0,open=cs.ed&&cs.ed.wd===wd&&cs.ed.ii===ii;
+   h+=`<div class="xc"><b>${esc(exName(it.exId))}</b><div class="small">${esc(dashCellVal(it,'sets'))} x ${esc(dashCellVal(it,timed?'secs':'reps'))}${timed?' s':''}${dashCellVal(it,'weight')?' - '+esc(dashCellVal(it,'weight'))+' '+esc(st.settings.unit||'lb'):''}${cus?' (custom sets)':''}</div><div><button data-a="coachedit" data-wd="${wd}" data-ii="${ii}">${open?'Close':'Edit'}</button><button data-a="coachup" data-wd="${wd}" data-ii="${ii}" ${ii===0?'disabled':''}>Up</button><button data-a="coachdown" data-wd="${wd}" data-ii="${ii}" ${ii===its.length-1?'disabled':''}>Down</button></div>`;
+   if(open){h+=`<div class="edit"><label>Sets<input data-f="cxe:sets" type="text" inputmode="numeric" value="${esc(dashCellVal(it,'sets'))}"></label><label>${timed?'Seconds':(cus?'Reps for each set (10/8/6)':'Reps (8 or 8-12)')}<input data-f="cxe:reps" type="text" value="${esc(dashCellVal(it,timed?'secs':'reps'))}"></label><label>Weight (${esc(st.settings.unit||'lb')}${cus?', one per set or the top set':''})<input data-f="cxe:weight" type="text" inputmode="decimal" value="${esc(dashCellVal(it,'weight'))}"></label><label>Rest seconds (blank for the default)<input data-f="cxe:rest" type="text" inputmode="numeric" value="${esc(Number.isFinite(it.restSec)?it.restSec:'')}"></label><label>Note for the client<input data-f="cxe:note" type="text" maxlength="200" value="${esc(it.note||'')}"></label><button class="big" data-a="coachsaveed">Save</button><button data-a="coachrm">Remove this exercise</button></div>`}
+   h+='</div>'});
+  h+=exSearch('cadd:'+wd,'coachaddpick',wd,undefined,'Add exercise (type to search)')+'</div>'});
+ return h;
+}
 function presetNewEd(){return {id:null,name:'',reps:'10/8/6/4',prog:'off',step:'',err:''}}
 function presetSummary(p){const pr=p.prog&&p.prog!=='off'?WP.CS_PROGS[p.prog]:'Weights stay as I set them';return esc(p.reps)+' reps, '+esc(pr)+(p.step>0?', step '+esc(p.step):'')}
 function presetsPage(){
@@ -5125,7 +5254,7 @@ function dashOverlay(p){
  const o=dash.ov;if(!o)return '';const its=WP.weekItems(st,dash.pid,dash.week,o.wd),it=its[o.ii];if(!it){dash.ov=null;return ''}
  const timed=Number.isFinite(it.timedSec)&&it.timedSec>0;
  if(o.repl){const l=dash.rq.trim()?WP.searchEx(dash.rq.trim()).slice(0,30):[];
-  return `<div class="modal"><div class="modalbox dov"><h3>Replace ${esc(exName(it.exId))}</h3><label>Search<input data-f="dashrq" type="text" value="${esc(dash.rq)}" autocomplete="off" placeholder="Type part of an exercise name"></label><div id="dashrres">${l.map(e=>`<button class="pick" data-a="dashovpick" data-id="${esc(e.id)}">${esc(e.name)}</button>`).join('')}</div><button data-a="dashovback">Back</button></div></div>`}
+  return `<div class="modal"><div class="modalbox dov"><h3>Replace ${esc(exName(it.exId))}</h3><label>Search<input data-f="dashrq" type="text" value="${esc(dash.rq)}" autocomplete="off" placeholder="Type part of an exercise name"></label><div id="dashrres">${l.map(e=>`<button class="pick" data-a="dashovpick" data-id="${esc(e.id)}">${esc(e.name)}</button>`).join('')}${dash.rq.trim()&&!l.length?`<button data-a="exaddnew" data-q="${esc(dash.rq.trim())}" data-act="dashovpick" data-di="" data-ii="" data-key="">Add &quot;${esc(dash.rq.trim().slice(0,40))}&quot; as a new exercise</button>`:''}</div><button data-a="dashovback">Back</button></div></div>`}
  if(!o.d)o.d=dashOvDraft(it);
  const d=o.d,unit=esc(st.settings.unit||'lb'),canCustom=!timed&&!WP.isUniItem(it);
  const modes=[['','Default'],['standard','Standard'],['pyramid','Pyramid'],['reverse','Reverse pyramid']].concat(canCustom?[['custom','Custom (reps and weight for each set)']]:[]);
@@ -5459,6 +5588,17 @@ function viewHistory(){
  if(!ws.length){const sk=st.skips.filter(k=>k.date===cur);return h+`<div class="card"><p>No workout is saved on ${esc(WP.dateLabel(cur))}.</p>${mv.has(cur)?`<p class="small">&rarr; Moved forward: this workout was done on ${esc(WP.dateLabel(mv.get(cur)))}.</p>`:(sk.length?`<p class="small">Skipped or dropped: ${sk.map(k=>esc(k.reason)).join(', ')}</p>`:'')}</div>`}
  ws.forEach(w=>{h+=histDetail(w)});
  return h}
+function exModalHtml(){return `<div class="modal"><div class="modalbox dov" style="max-height:92vh;overflow:auto"><p class="small">Creating a new exercise. It is added to your plan when you save.</p>${exForm()}</div></div>`}
+function exModalDone(id){
+ const m=exModal;exModal=null;if(!m)return;
+ try{
+  if(m.act==='addpick'){const di=m.di;WP.addItem(st,di,id);exq['add:'+di]='';editing={};const n=st.plan.days[di].items.length-1;if(planSub==='today'){cardEd={di:di,ii:n};planSub='cardedit';scrollTop=true}else editing[di+'.'+n]=1}
+  else if(m.act==='replace'){WP.replaceItem(st,m.di,m.ii,id);delete repOpen['rep:'+m.di+'.'+m.ii];exq['rep:'+m.di+'.'+m.ii]=''}
+  else if(m.act==='dashadd'){dashDo(()=>WP.weekAddEx(st,dash.pid,dash.week,dash.wd,id));dash.q=''}
+  else if(m.act==='dashovpick'){const o=dash.ov;if(o){dashDo(()=>WP.weekEdit(st,dash.pid,dash.week,o.wd,o.ii,(s2,di,ii)=>WP.replaceItem(s2,di,ii,id)));dash.ov=null}}
+  else if(m.act==='coachaddpick'){coachAddEx(m.di,id)}
+ }catch(e){msg=(msg?msg+' ':'')+'The exercise was saved, but it could not be added: '+e.message}
+}
 function exSync(){
  if(!exEd)return;const f=exEd.f,v=id=>{const e=$(id);return e&&typeof e.value==='string'?e.value:null};
  const g=(id,k)=>{const x=v(id);if(x!==null)f[k]=x};
@@ -5522,7 +5662,7 @@ ${busy?'<p class="small"><b>Finish or end the workout to change the unit.</b></p
 <label><input type="checkbox" id="stayawake" ${st.settings.stayAwake===true?'checked':''}> Stay Awake</label>${infoBtn('awake')}
 <button class="big" data-a="setsub" data-s="voice">Voice settings</button>
 <button class="big" data-a="setsub" data-s="backup">Backup, restore, import and export</button></div>
-<div class="card"><h2>Exercises</h2><p class="small">Add your own exercises, edit stock ones, and manage other names for an exercise.</p><button class="big" data-a="setsub" data-s="exercises">Add and edit exercises</button><button class="big" data-a="setsub" data-s="presets">Custom set presets</button></div>
+<div class="card"><h2>Exercises</h2><p class="small">Add your own exercises, edit stock ones, and manage other names for an exercise.</p><button class="big" data-a="setsub" data-s="exercises">Add and edit exercises</button><button class="big" data-a="setsub" data-s="presets">Custom set presets</button><button class="big" data-a="setsub" data-s="coaching">Coaching</button></div>
 <div class="card"><h2>Workout</h2>
 <label><input type="checkbox" id="mobon" ${st.settings.mobilitySuggest!==false?'checked':''}> Suggest warm-up and stretches for each day's workout</label>${infoBtn('mob')}<label><input type="checkbox" id="clubon" ${st.settings.clubPage?'checked':''}> Show the 1000 lb Club status page (under History)</label><label><input type="checkbox" id="autoinc" ${st.settings.autoInc!==false?'checked':''}> Automatically suggest weight increase</label>${infoBtn('autoinc')}${minIncHtml()}<label>Effort rating when I log a set ${infoBtn('rir')}<select id="rirmode"><option value="rir" ${WP.rirModeOf(st)==='rir'?'selected':''}>RIR (reps in reserve)</option><option value="rpe" ${WP.rirModeOf(st)==='rpe'?'selected':''}>RPE (rate of perceived exertion)</option><option value="none" ${WP.rirModeOf(st)==='none'?'selected':''}>None (do not ask)</option></select></label>${setProgHtml()}${rpeTableHtml()}${mobLibraryHtml()}</div>
 <div class="card"><h2>Equipment</h2>
@@ -5530,6 +5670,7 @@ ${busy?'<p class="small"><b>Finish or end the workout to change the unit.</b></p
 <label>Suggest replacement exercise when equipment is missing ${infoBtn('missgear')}<select id="missgear"><option value="ask" ${st.settings.missingGear!=='auto'&&st.settings.missingGear!=='off'?'selected':''}>Ask me to pick a replacement for each (default)</option><option value="auto" ${st.settings.missingGear==='auto'?'selected':''}>Let the app choose replacements</option><option value="off" ${st.settings.missingGear==='off'?'selected':''}>Off: do not suggest replacements</option></select></label></div>`,
 theme:themePage(),
 presets:presetsPage(),
+coaching:coachingPage(),
 voice:`<div class="card"><h2>Voice settings</h2>
 <label>Voice<select id="voicename"><option value="">Best available (automatic)</option>${voiceList().map(v=>`<option value="${esc(v.name)}" ${st.settings.voiceName===v.name?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></label>
 <label>Speed<select id="voicerate">${[['0.85','Slower'],['0.95','Natural (default)'],['1.05','Faster']].map(o=>`<option value="${o[0]}" ${String(st.settings.voiceRate||0.95)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
@@ -5693,7 +5834,7 @@ function render(){if(window.__dashDrag&&Date.now()-window.__dashDrag<15000){wind
  if(WP.syncBody(st,Date.now()))save();
  if(WP.autoSkipEarlier(st,Date.now()))save();
  const v={now:viewNowX,plan:viewPlan,history:viewHistory,settings:viewSettings,equip:viewEquip}[route]();
- $('#main').innerHTML=(msg?`<div class="msg">${esc(msg)}</div>`:'')+v+infoModal()+bwModalHtml()+confirmModal();
+ $('#main').innerHTML=(msg?`<div class="msg">${esc(msg)}</div>`:'')+v+infoModal()+bwModalHtml()+confirmModal()+(exModal&&exEd?exModalHtml():'');
  if(route==='plan'&&planSub==='dash')dashAfter();
  if(restore){for(const k of ['w','r']){const el=$('#'+k);if(el&&restore[k]!==undefined)el.value=restore[k]}restore=null}
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.r===(route==='equip'?'settings':route)));if(scrollTop){scrollTop=false;window.scrollTo(0,0)}}catch(e){showErr(e.message)}}
@@ -5847,7 +5988,48 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
   else if(a==='setplate125'){st.settings.plate125=$('#plate125').checked;msg='Saved.'}
  else if(a==='thbg'){WP.setThemeColors(st,{bg:el.dataset.k});msg='Background color: '+WP.THEME_LABEL[el.dataset.k]+'.'}
  else if(a==='thbtn'){WP.setThemeColors(st,{btn:el.dataset.k});msg='Button color: '+WP.THEME_LABEL[el.dataset.k]+'.'}
- else if(a==='presetnew'){presetEd=presetNewEd()}
+ else if(a==='coachmode'){const api=cxApi(),u=cxUid();
+   if(st.settings.coachMode){st.settings.coachMode=false;msg='Coach mode is off.'}
+   else{const e=cxNeedSignIn();if(e)throw Error(e);cxAsync('Turning on coach mode',()=>api.put('coaches/'+u,{uid:u,name:api.email(),created:Date.now()}).then(()=>{st.settings.coachMode=true;return 'Coach mode is on. The Coaching section is in the Plan tab.'}))}}
+  else if(a==='coachjoin'){const e=cxNeedSignIn();if(e)throw Error(e);const code=cxNorm(val('cxcode'));if(code.length<10)throw Error('Enter the whole invite code.');
+   if(cx.links.some(x=>x.status==='active'))throw Error('You already have a coach. End that first.');
+   cxAsync('Connecting',()=>cxOnce('invites/'+code+'/info').then(sn=>{const d=sn.length&&sn[0].data;if(!d||!d.coachUid)throw Error('That code was not found.');if(!(d.exp>Date.now()))throw Error('That code has expired. Ask your coach for a new one.');
+    const u=cxUid(),api=cxApi();if(d.coachUid===u)throw Error('That is your own invite code.');
+    return api.put('users/'+u+'/coachlink/'+d.coachUid,{coachUid:d.coachUid,coachName:d.coachName||'Coach',status:'active',since:Date.now()}).then(()=>api.put('users/'+d.coachUid+'/clients/'+u,{clientUid:u,clientName:api.email(),status:'active',since:Date.now(),code:code}).catch(er=>api.del('users/'+u+'/coachlink/'+d.coachUid).then(()=>{throw er},()=>{throw er}))).then(()=>'Connected to '+(d.coachName||'your coach')+'.')}))}
+  else if(a==='coachend'){const cu=el.dataset.id,u=cxUid(),api=cxApi();if(!u)throw Error(cxNeedSignIn());
+   if(confirm2('coachend'+cu,'End coaching? Your coach will no longer see your workouts or send you plans.'))cxAsync('Ending coaching',()=>api.put('users/'+cu+'/clients/'+u,{clientUid:u,clientName:api.email(),status:'ended',since:Date.now()}).catch(()=>{}).then(()=>api.del('users/'+u+'/coachlink/'+cu)).then(()=>'Coaching ended.'))}
+  else if(a==='coachadopt'){const p=cx.inbox.find(x=>x.id===el.dataset.id);if(!p)throw Error('That plan is gone.');const payload=JSON.parse(p.v);
+   const r=WP.coachAdopt(st,p.id,payload,{coachUid:p.coachUid,coachName:p.coachName,ver:p.ver||1});msg=(r.updated?'Updated ':'Added ')+r.plan.name+' in your stored plans. Find it under Plan, Load a new plan.'}
+  else if(a==='coachinvite'){const e=cxNeedSignIn();if(e)throw Error(e);const u=cxUid(),api=cxApi(),code=cxCode(),exp=Date.now()+7*864e5;
+   cxAsync('Creating the invite',()=>api.put('invites/'+code+'/info/i',{coachUid:u,coachName:api.email(),exp:exp,created:Date.now()}).then(()=>{try{localStorage.setItem('pp-coach-invite',JSON.stringify({code:code,exp:exp}))}catch(x){}return 'Invite code ready.'}))}
+  else if(a==='coachopen'){cs.cid=el.dataset.id;cs.tab='work';cs.pid=null;cs.sid=null;cs.ed=null;cxSess(cs.cid);scrollTop=true}
+  else if(a==='coachback'){cs.cid=null;cs.pid=null;cs.sid=null;cs.ed=null;scrollTop=true}
+  else if(a==='coachtab'){cs.tab=el.dataset.t;cs.sid=null}
+  else if(a==='coachsess'){cs.sid=el.dataset.id;scrollTop=true}
+  else if(a==='coachsessback'){cs.sid=null;scrollTop=true}
+  else if(a==='coachremove'){const cid=el.dataset.id,u=cxUid(),api=cxApi();if(confirm2('coachrm'+cid,'Remove this client from your list?'))cxAsync('Removing',()=>api.del('users/'+u+'/clients/'+cid).then(()=>api.del('users/'+cid+'/coachlink/'+u).catch(()=>{})).then(()=>'Client removed.'))}
+  else if(a==='coachnewplan'){const c=cx.clients.find(x=>x.id===cs.cid);if(!c)throw Error('Open a client first.');const p=WP.newPlan(st,val('cxpname')||'');WP.coachAssign(st,p.id,c.id,c.clientName);cs.pid=p.id;dash.pid=p.id;dash.week=1;dash.undo=[];cs.ed=null;scrollTop=true}
+  else if(a==='coachcopyplan'){const c=cx.clients.find(x=>x.id===cs.cid);const pid=val('cxassign');if(!c)throw Error('Open a client first.');if(!pid)throw Error('Choose a plan to copy.');const p=WP.coachCopyForClient(st,pid,c.id,c.clientName);cs.pid=p.id;dash.pid=p.id;dash.week=1;dash.undo=[];cs.ed=null;scrollTop=true}
+  else if(a==='coachplan'){cs.pid=el.dataset.id;dash.pid=cs.pid;dash.week=1;dash.undo=[];cs.ed=null;scrollTop=true}
+  else if(a==='coachplanback'){cs.pid=null;cs.ed=null;scrollTop=true}
+  else if(a==='coachdash'){if(cs.pid){dash.pid=cs.pid;planSub='dash';scrollTop=true}}
+  else if(a==='coachwk'){dash.week=Math.max(1,dash.week+Number(el.dataset.d));cs.ed=null}
+  else if(a==='coachaddwk'){const n=dashDo(()=>WP.planAddWeek(st,cs.pid));dash.week=n;cs.ed=null}
+  else if(a==='coachdupwk'){dashDo(()=>WP.planDupWeek(st,cs.pid,dash.week));dash.week=dash.week+1;cs.ed=null}
+  else if(a==='coachaddpick'){coachAddEx(Number(el.dataset.di),el.dataset.id)}
+  else if(a==='coachedit'){const wd=Number(el.dataset.wd),ii=Number(el.dataset.ii);cs.ed=(cs.ed&&cs.ed.wd===wd&&cs.ed.ii===ii)?null:{wd:wd,ii:ii}}
+  else if(a==='coachup'||a==='coachdown'){const wd=Number(el.dataset.wd),ii=Number(el.dataset.ii);dashDo(()=>WP.weekMoveItem(st,cs.pid,dash.week,wd,ii,wd,a==='coachup'?ii-1:ii+2));cs.ed=null}
+  else if(a==='coachrm'){const e=cs.ed;if(e&&confirm2('coachrm'+e.wd+'.'+e.ii,'Remove this exercise from the plan?')){dashDo(()=>WP.weekRemoveItem(st,cs.pid,dash.week,e.wd,e.ii));cs.ed=null}}
+  else if(a==='coachsaveed'){const e=cs.ed;if(!e)throw Error('Nothing is open.');const it=WP.weekItems(st,cs.pid,dash.week,e.wd)[e.ii];if(!it)throw Error('That exercise is gone.');const timed=Number.isFinite(it.timedSec)&&it.timedSec>0;
+   const s=val('cxe:sets'),r=val('cxe:reps'),w=val('cxe:weight'),rs=String(val('cxe:rest')||'').trim(),nt=String(val('cxe:note')||'').trim();
+   if(rs!==''){const n=Number(rs);if(!Number.isInteger(n)||n<5||n>1800)throw Error('Rest must be 5 to 1800 seconds.')}
+   dashDo(()=>{if(s!==undefined&&String(s).trim()!=='')dashApply(e.wd,e.ii,'sets',s);if(r!==undefined&&String(r).trim()!=='')dashApply(e.wd,e.ii,timed?'secs':'reps',r);if(w!==undefined)dashApply(e.wd,e.ii,'weight',w);
+    WP.weekEdit(st,cs.pid,dash.week,e.wd,e.ii,(s2,di,i2,item)=>{if(rs==='')delete item.restSec;else item.restSec=Number(rs);if(nt)item.note=nt.slice(0,200);else delete item.note})});
+   cs.ed=null;msg='Saved.'}
+  else if(a==='coachsend'){const p=(st.storedPlans||[]).find(x=>x.id===el.dataset.id),c=p&&p.forClient&&cx.clients.find(x=>x.id===p.forClient.uid);if(!p||!c)throw Error('Open the client first.');if(c.status!=='active')throw Error('This client has ended coaching.');
+   const u=cxUid(),api=cxApi(),ver=(p.sent?p.sent.ver:0)+1,v=JSON.stringify(WP.coachPayload(st,p.id));if(v.length>800000)throw Error('This plan is too large to send.');const docId=u.slice(0,8)+'_'+p.id;
+   cxAsync('Sending',()=>api.put('users/'+c.id+'/fromcoach/'+docId,{id:docId,coachUid:u,coachName:api.email(),name:p.name,v:v,ver:ver,sentAt:Date.now()}).then(()=>{WP.coachMarkSent(st,p.id,ver);return 'Sent '+p.name+' to '+(c.clientName||'the client')+'.'}))}
+  else if(a==='presetnew'){presetEd=presetNewEd()}
   else if(a==='presetedit'){const p=WP.presetList(st).find(x=>x.id===el.dataset.id);if(p)presetEd={id:p.id,name:p.name,reps:p.reps,prog:p.prog||'off',step:p.step>0?String(p.step):'',err:''}}
   else if(a==='presetdup'){try{WP.presetDup(st,el.dataset.id);msg='Preset duplicated.'}catch(e){msg=e.message}}
   else if(a==='presetdel'){const p=WP.presetList(st).find(x=>x.id===el.dataset.id);if(p&&confirm2('presetdel'+p.id,'Delete the preset '+p.name+'? Exercises that already use it keep their own copy.')){WP.presetDelete(st,p.id);msg='Preset deleted.'}}
@@ -5978,12 +6160,13 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
   else if(a==='alunlinkx'){exUnl=null}
   else if(a==='alunlinkgo'||a==='alunlpick'){const r=WP.unlinkAlias(st,exUnl,a==='alunlpick'?'move':el.dataset.m,a==='alunlpick'?el.dataset.id:undefined);exUnl=null;exEd.f=WP.exerciseForm(st,exEd.id);msg=r.moved?'Moved '+r.moved+' set'+(r.moved===1?'':'s')+' to '+exName(r.dest)+'. The name is unlinked.':'The name is unlinked. Past sets stayed where they were.'}
   else if(a==='aladd'){WP.addAlias(st,exEd.id,$('#exalias').value);msg='Name added.'}
+  else if(a==='exaddnew'){exModal={act:el.dataset.act,di:el.dataset.di===''?undefined:Number(el.dataset.di),ii:el.dataset.ii===''?undefined:Number(el.dataset.ii),key:el.dataset.key||''};exEd={id:null,f:{user:true,name:String(el.dataset.q||'').slice(0,60),equipment:'',eqOther:'',type:'',timed:false,secs:30,sets:'',sides:'both',startRight:false,sideRest:false,mob:'',muscles:[],musclesEdited:false}}}
   else if(a==='exnew'){exEd={id:null,f:{user:true,name:'',equipment:'',eqOther:'',type:'',timed:false,secs:30,sets:'',sides:'both',startRight:false,sideRest:false,mob:'',muscles:[],musclesEdited:false}}}
   else if(a==='exedit'){exUnl=null;const f=WP.exerciseForm(st,el.dataset.id);if(!f)throw Error('Unknown exercise');exEd={id:f.id,f:f};exq.setex=''}
-  else if(a==='excancel'){exEd=null;exUnl=null;impCtx=null}
+  else if(a==='excancel'){exEd=null;exUnl=null;impCtx=null;exModal=null}
   else if(a==='exsave'){exSync();const xf=exEd.f;if(xf.type==='')throw Error('Choose Sets and reps or Timed first.');const wb=$('#exwarm'),sb=$('#exstretch'),wch=!!(wb&&wb.checked),sch=!!(sb&&sb.checked);const fm={name:xf.name,timed:xf.type==='time',secs:xf.secs,sets:xf.sets,sides:xf.sides,startRight:!!xf.startRight,sideRest:!!xf.sideRest,equipment:xf.equipment,eqOther:xf.equipment==='Other'?String(xf.eqOther||'').trim():'',mob:wch?'warmup':(sch?'stretch':''),muscles:(xf.muscles||[]).filter(Boolean)};
    exEd.f=Object.assign(exEd.f,fm);
-   const id=WP.saveExercise(st,Object.assign({id:exEd.id,warmupBox:wch,stretchBox:sch},fm));msg='Saved '+exName(id)+'.';exEd=null;if(impCtx&&impReview){try{const rw=impReview.days[impCtx.di].rows[impCtx.ri];WP.importPick(st,impReview,impCtx.di,impCtx.ri,id);if(rw){const nm=String(rw.name||'').trim();if(nm&&nm.toLowerCase()!==String(exName(id)).toLowerCase())rw.pendingAlias=nm}msg+=' It is selected for the imported row. Approve the import to keep it.'}catch(e2){msg+=' '+e2.message}impCtx=null}}
+   const id=WP.saveExercise(st,Object.assign({id:exEd.id,warmupBox:wch,stretchBox:sch},fm));msg='Saved '+exName(id)+'.';exEd=null;exModalDone(id);if(impCtx&&impReview){try{const rw=impReview.days[impCtx.di].rows[impCtx.ri];WP.importPick(st,impReview,impCtx.di,impCtx.ri,id);if(rw){const nm=String(rw.name||'').trim();if(nm&&nm.toLowerCase()!==String(exName(id)).toLowerCase())rw.pendingAlias=nm}msg+=' It is selected for the imported row. Approve the import to keep it.'}catch(e2){msg+=' '+e2.message}impCtx=null}}
   else if(a==='exdel'){WP.deleteUserExercise(st,exEd.id);exEd=null;msg='Exercise deleted.'}
   else if(a==='exrestore'){WP.restoreMuscles(st,exEd.id);exEd.f=WP.exerciseForm(st,exEd.id);msg='Built-in muscle map restored for this exercise.'}
   else if(a==='exrestoreall'){const n=WP.restoreAllMuscles(st);msg='Restored the muscle maps of '+n+' stock exercise'+(n===1?'':'s')+'.'}
@@ -6155,7 +6338,7 @@ function applyStayAwake(){
 }
 function backStep(){
  if(infoKey){infoKey=null}else if(askC){askC=null}else if(bwModal){bwModal=null}
- else if(exUnl){exUnl=null}else if(exEd){exEd=null;impCtx=null}
+ else if(exUnl){exUnl=null}else if(exEd){exEd=null;impCtx=null;exModal=null}
  else if(startPick){startPick=null}else if(startWarn){startWarn=null}else if(dayPick){dayPick=null}
  else if(allexOpen){allexOpen=false}
  else if(route==='settings'&&setSub){setSub=null}
@@ -6452,7 +6635,7 @@ window.addEventListener('DOMContentLoaded',()=>{load();render();setInterval(tick
   });
   if(typeof MutationObserver==='function')new MutationObserver(injectCard).observe(document.body,{childList:true,subtree:true});
   injectCard();
-  window.PPSync={email:function(){return user&&user.email||''},eraseCloud:eraseCloud,signedIn:function(){return !!user},run:run,signIn:signIn,signOut:signOut,state:function(){return {user:user,meta:meta,remote:remote}}};
+  window.PPSync={coach:{uid:function(){return user&&user.uid||null},email:function(){return user&&user.email||''},listen:function(p,cb){if(!T)return Promise.reject(new Error('Sign-in is not set up.'));return Promise.resolve(T.listen(p,cb))},stop:function(h){try{T&&T.stop(h)}catch(e){}},put:function(p,d){if(!T)return Promise.reject(new Error('Sign-in is not set up.'));return Promise.resolve(T.put(p,d))},del:function(p){if(!T)return Promise.reject(new Error('Sign-in is not set up.'));return Promise.resolve(T.del(p))}},email:function(){return user&&user.email||''},eraseCloud:eraseCloud,signedIn:function(){return !!user},run:run,signIn:signIn,signOut:signOut,state:function(){return {user:user,meta:meta,remote:remote}}};
  }catch(e){try{console.warn('sync: not active',e)}catch(_){}}
 })();
 
