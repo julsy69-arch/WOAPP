@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.65</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.66</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
 .card,.plain{background:#fff;border-radius:14px;padding:14px;margin:12px 0}.warn{background:#fff1c9}label{display:block;margin:10px 0}input,select{font:inherit;width:100%;padding:12px;box-sizing:border-box;margin-top:4px}
 input[type=checkbox]{width:auto}button{font:inherit;padding:12px 16px;margin:6px 4px 6px 0;border-radius:10px;border:1px solid #17304b;background:#fff}button:disabled{opacity:.45}button.big{width:100%;background:#17304b;color:#fff;padding:16px}button.sel{background:#17304b;color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccd}nav button{flex:1;margin:0;border:0;border-radius:0;padding:18px 2px}nav .on{background:#17304b;color:#fff}
@@ -137,13 +137,23 @@ html[data-dash="1"] #main{max-width:none;padding:8px 14px}
 .dcs{width:100%;border-collapse:collapse;margin:6px 0}.dcs th{font-size:12px;color:var(--muted);text-align:left;padding:2px 4px}.dcs td{padding:2px 4px}.dcs input{font-size:15px;padding:6px;margin:0}.dcs input.calc{color:var(--muted);font-style:italic}
 .dovw{display:block}.dov{max-width:640px}
 .dwdl{display:inline-flex;align-items:center;gap:6px;margin-left:8px}.dwdl label{margin:0;font-size:14px}.dwdl input[type=number]{width:70px;padding:5px;font-size:14px;margin:0}
+
+.dcard{background:var(--s1)}
+.dcard .dname{background:color-mix(in srgb,var(--gold) 22%,var(--s1));color:#fff;font-weight:700;font-size:14px;padding:5px 7px;margin:0 0 6px;border-bottom:2px solid var(--gold);border-radius:6px}
+.dcard .dname:hover{background:color-mix(in srgb,var(--gold) 34%,var(--s1))}
+.dcard .dname .small{float:right;color:var(--gold);border:1px solid var(--gold);border-radius:8px;padding:0 6px;font-size:11px;font-weight:400}
+.dcells input{background:var(--field);border:1px solid var(--muted) !important}
+.xcard{position:relative}.xgrip{position:absolute;right:8px;top:6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:4px 8px;border:1px solid var(--line2);border-radius:8px;color:var(--muted);font-size:16px;line-height:1;letter-spacing:-2px}
+.xcard.dragging{opacity:.45}.xcard.dover{outline:2px dashed var(--gold)}
+.shwrap{overflow:auto;max-width:100%;margin:6px 0}.sht{border-collapse:collapse;width:100%;min-width:780px}.sht th{font-size:12px;color:var(--muted);text-align:left;padding:2px 4px}.sht td{padding:2px}.sht td:first-child{color:var(--muted);font-size:12px;text-align:right}
+.sht input{width:100%;min-width:56px;box-sizing:border-box;margin:0;padding:5px;font-size:14px}.sht td:nth-child(4) input{min-width:200px}.sht td:nth-child(9) input{min-width:150px}
 </style></head><body>
 <div id="err"></div>
 <div id="main"></div>
 <nav><button data-r="now">Now</button><button data-r="plan">Plan</button><button data-r="history">History</button><button data-r="settings">Settings</button></nav>
 <script>
 (function(g){'use strict';
-const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.65';
+const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.66';
 const TEST_BUILD=false;
 const REST={
  heavy_squat:{label:'Heavy squat',min:180,max:300,def:240},
@@ -4301,7 +4311,7 @@ function weekCard(){const p=st.plan,f=WP.followInfo(st,Date.now()),sp=f?(st.stor
  return h+'</div>'}
 function planMain(){
  const p=st.plan,n=(st.stored||[]).length,np=(st.storedPlans||[]).length,wd=p.days.filter(d=>d.items.length).length,f=WP.followInfo(st,Date.now());
- return `<div class="card"><h2>Workout plan</h2><p class="small">Changes save automatically. Style in use: ${esc(WP.STYLES[p.style].label)}. ${wd} workout day${wd===1?'':'s'} planned.${f?' Following '+esc(f.name)+': '+esc(f.label)+'.':''}</p>${isPC()?'<button class="big" data-a="plansub" data-s="dash">Plan dashboard</button>':''}<button class="big" data-a="plansub" data-s="today">Today's plan</button><button class="big" data-a="plansub" data-s="week">Your week</button><button class="big" data-a="plansub" data-s="style">Workout style</button><button class="big" data-a="newwk">Create a new workout</button><button class="big" data-a="plansub" data-s="load">Load a new plan</button>${WP.TEST_BUILD?'<button data-a="plansub" data-s="tools">Test build tools</button>':''}</div>`+otherCard()}
+ return `<div class="card"><h2>Workout plan</h2><p class="small">Changes save automatically. Style in use: ${esc(WP.STYLES[p.style].label)}. ${wd} workout day${wd===1?'':'s'} planned.${f?' Following '+esc(f.name)+': '+esc(f.label)+'.':''}</p>${isPC()?'<button class="big" data-a="plansub" data-s="dash">Plan dashboard</button>':''}<button class="big" data-a="plansub" data-s="today">Today's plan</button><button class="big" data-a="plansub" data-s="week">Your week</button><button class="big" data-a="plansub" data-s="sheet">Spreadsheet entry</button><button class="big" data-a="plansub" data-s="style">Workout style</button><button class="big" data-a="newwk">Create a new workout</button><button class="big" data-a="plansub" data-s="load">Load a new plan</button>${WP.TEST_BUILD?'<button data-a="plansub" data-s="tools">Test build tools</button>':''}</div>`+otherCard()}
 
 // ---- 0.5.15: workout builder, plan sub-cards, stored workouts, stored plans, history cards, settings cards, native report cards ----
 let stTo=null,planPick=null,spWk=1,bldId=null,bpWeeks=12,bpPer=3;
@@ -4314,7 +4324,7 @@ function buildView(){
  if(!d){planSub=null;return planMain()}
  let h=planSubBar('New workout')+`<div class="card"><h2>${d.name?esc(d.name):'New workout'}</h2><p class="small">Name it, add exercises, set the sets and reps, then save. It stays in your plan as a workout you can start from the Now tab. Save also keeps a reusable copy in Stored workouts.</p><label>Name<input data-f="bname" type="text" maxlength="60" value="${esc(d.name||'')}" placeholder="For example, Upper A"></label></div>`;
  d.items.forEach((it,ii)=>{const k=di+'.'+ii,ed=!!editing[k];
-  h+=`<div class="xc xcard${ed?' xed':''}">${cardLines(it)}<div><button data-a="editcard" data-di="${di}" data-ii="${ii}">${ed?'Close':'Edit'}</button><button data-a="upcard" data-di="${di}" data-ii="${ii}">Up</button><button data-a="downcard" data-di="${di}" data-ii="${ii}">Down</button><button data-a="delcard" data-di="${di}" data-ii="${ii}">Remove</button></div>${ed?cardEdit(it,di,ii):''}</div>`});
+  h+=`<div class="xc xcard${ed?' xed':''}" data-xdi="${di}" data-xii="${ii}"><span class="xgrip" title="Drag to reorder" aria-label="Drag to reorder">&#8942;&#8942;</span>${cardLines(it)}<div><button data-a="editcard" data-di="${di}" data-ii="${ii}">${ed?'Close':'Edit'}</button><button data-a="upcard" data-di="${di}" data-ii="${ii}">Up</button><button data-a="downcard" data-di="${di}" data-ii="${ii}">Down</button><button data-a="delcard" data-di="${di}" data-ii="${ii}">Remove</button></div>${ed?cardEdit(it,di,ii):''}</div>`});
  if(!d.items.length)h+='<div class="card"><p class="small">No exercises yet. Search below and tap one to add it.</p></div>';
  h+=`<div class="card">${exSearch('add:'+di,'addpick',di,undefined,'Add exercise (type to search)')}</div>`;
  h+=`<div class="card"><h3>Save the workout</h3><p class="small">${d.items.length} exercise${d.items.length===1?'':'s'}. Saving again with the same workout updates the stored copy.</p><button class="big" data-a="bsave">Save workout</button></div>`;
@@ -4846,6 +4856,7 @@ function pdfBlock(){
  return h+'</div>'}
 function planSubView(){
  if(planSub==='dash')return dashView();
+ if(planSub==='sheet')return shView();
  if(planSub==='build')return buildView();
  if(planSub==='today')return todayCard();
  if(planSub==='week')return planSubBar('Your week')+weekCard();
@@ -4866,7 +4877,7 @@ function planCard(i){
 <h2 class="dayhead">${WP.DAYNAMES[i]}</h2><label>Type<select data-f="wk:${i}">${optsFor([['rest','Rest'],['work','Workout']],d?'work':'rest')}</select></label>`;
  if(!d)return h+'<p>Rest day. Switch the type to Workout to add exercises.</p></div><button class="big" data-a="planmain">Back to week</button>';
  d.items.forEach((it,ii)=>{const k=di+'.'+ii,ed=!!editing[k];
-  h+=`<div class="xc xcard${ed?' xed':''}">${cardLines(it)}<div><button data-a="editcard" data-di="${di}" data-ii="${ii}">${ed?'Close':'Edit'}</button><button data-a="upcard" data-di="${di}" data-ii="${ii}">Up</button><button data-a="downcard" data-di="${di}" data-ii="${ii}">Down</button><button data-a="delcard" data-di="${di}" data-ii="${ii}">Remove</button></div>${ed?cardEdit(it,di,ii):''}</div>`});
+  h+=`<div class="xc xcard${ed?' xed':''}" data-xdi="${di}" data-xii="${ii}"><span class="xgrip" title="Drag to reorder" aria-label="Drag to reorder">&#8942;&#8942;</span>${cardLines(it)}<div><button data-a="editcard" data-di="${di}" data-ii="${ii}">${ed?'Close':'Edit'}</button><button data-a="upcard" data-di="${di}" data-ii="${ii}">Up</button><button data-a="downcard" data-di="${di}" data-ii="${ii}">Down</button><button data-a="delcard" data-di="${di}" data-ii="${ii}">Remove</button></div>${ed?cardEdit(it,di,ii):''}</div>`});
  if(st.plan.style==='weightloss')h+=wlDayCard(d);
  h+=exSearch('add:'+di,'addpick',di,undefined,'Add exercise (type to search)');
  h+='</div>';
@@ -5060,13 +5071,134 @@ function dashPasteModal(){
  if(!dash.paste)return '';
  return `<div class="modal"><div class="modalbox dov"><h3>Paste rows from a spreadsheet</h3><p class="small">Copy rows in your spreadsheet (exercise name, sets, reps, and optionally weight) and paste them here. Headings are found by themselves. They are added to the day below.</p><label>Day<select data-f="dashpwd">${optsFor(WDORD.map(w=>[String(w),WP.DAYNAMES[w]]),String(dash.paste.wd))}</select></label><label>Rows<textarea data-f="dashptext" rows="8" style="width:100%;box-sizing:border-box;font:inherit"></textarea></label><button class="big" data-a="dashpasteok">Add these rows</button><button data-a="dashpastecancel">Cancel</button></div></div>`;
 }
+
+// ---- 0.5.66: drag to reorder in the plan view, spreadsheet entry screen, CSV template ----
+let xg=null;
+document.addEventListener('pointerdown',e=>{
+ const g=e.target.closest&&e.target.closest('.xgrip');if(!g)return;const c=g.closest('.xcard');if(!c)return;
+ e.preventDefault();xg={c:c,di:Number(c.dataset.xdi),ii:Number(c.dataset.xii),over:null,after:false};c.classList.add('dragging');
+ try{g.setPointerCapture(e.pointerId)}catch(x){}
+});
+document.addEventListener('pointermove',e=>{
+ if(!xg)return;document.querySelectorAll('.xcard.dover').forEach(x=>x.classList.remove('dover'));
+ if(e.clientY<70)window.scrollBy(0,-14);else if(e.clientY>window.innerHeight-70)window.scrollBy(0,14);
+ const t=document.elementFromPoint(e.clientX,e.clientY),o=t&&t.closest&&t.closest('.xcard');
+ if(o&&o!==xg.c&&Number(o.dataset.xdi)===xg.di){const r=o.getBoundingClientRect();xg.over=o;xg.after=e.clientY>r.top+r.height/2;o.classList.add('dover')}else xg.over=null;
+});
+function xgEnd(ok){
+ if(!xg)return;const x=xg;xg=null;document.querySelectorAll('.xcard.dover,.xcard.dragging').forEach(n=>{n.classList.remove('dover');n.classList.remove('dragging')});
+ if(!ok||!x.over)return;
+ try{const arr=st.plan.days[x.di].items;let to=Number(x.over.dataset.xii)+(x.after?1:0);if(to>x.ii)to--;
+  if(to===x.ii||to<0||to>=arr.length)return;const it=arr.splice(x.ii,1)[0];arr.splice(to,0,it);editing={};save();render()}catch(err){msg=err.message;render()}
+}
+document.addEventListener('pointerup',()=>xgEnd(true));
+document.addEventListener('pointercancel',()=>xgEnd(false));
+
+const SHC=['Week','Day','Exercise','Sets','Reps','Weight','Rest','Notes'];
+function shBlank(){return SHC.map(()=>'')}
+function shState(){if(!dash.sh)dash.sh={rows:[],mode:'add'};while(dash.sh.rows.length<12)dash.sh.rows.push(shBlank());return dash.sh}
+function shView(){
+ const p=dashPlan(),sh=shState(),list=WP.planList(st);
+ let h=planSubBar('Spreadsheet entry');
+ if(!p)return h+'<div class="card"><h2>Spreadsheet entry</h2><p>Create a plan first on the plan dashboard (PC) or with Load a new plan. The table edits a saved plan.</p></div>';
+ h+=`<div class="card"><h2>Spreadsheet entry</h2><p class="small">Paste rows copied from Excel or Google Sheets into any cell, or type in the cells. Week and Day place each row. Reps can be 8, 8-12, 45s for seconds, or 10/8/6 for custom sets. Weight can be one number or 10/8/6 style, one per set. Nothing changes until you press Apply.</p>
+<label>Plan<select data-f="dashshplan">${optsFor(list.map(x=>[x.id,x.name+' ('+x.weeks.length+' weeks)']),p.id)}</select></label>
+<label>When applying<select data-f="dashshmode">${optsFor([['add','Add these rows to the plan'],['replace','Replace the days listed in the table']],sh.mode)}</select></label>
+<div><button class="big" data-a="dashshapply">Apply to plan</button><button data-a="dashshtpl">Download template (CSV)</button><button data-a="dashshcopy">Copy table</button><button data-a="dashshload">Load week ${dash.week}</button><button data-a="dashshadd">Add rows</button><button data-a="dashshclear">Clear table</button></div>
+<label>Open a CSV file<input type="file" accept=".csv,text/csv,text/plain" data-f="dashshfile"></label><div id="dashmsg">${esc(dash.note)}</div>
+<div class="shwrap"><table class="sht"><tr><th>#</th>${SHC.map(c=>'<th>'+c+'</th>').join('')}</tr>${sh.rows.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+r.map((v,c)=>`<td><input data-shr="${i}" data-shc="${c}" value="${esc(v)}" autocomplete="off" aria-label="${SHC[c]} row ${i+1}"></td>`).join('')+'</tr>').join('')}</table></div></div>`;
+ return h;
+}
+function shFill(grid,r0,c0){
+ const sh=shState();let r=r0;
+ grid.forEach(cells=>{
+  const low=cells.map(x=>String(x||'').trim().toLowerCase());
+  if(low[0]&&low[0].charAt(0)==='#')return;
+  if(low.indexOf('exercise')>=0&&low.indexOf('sets')>=0)return;
+  if(low.every(x=>x===''))return;
+  while(sh.rows.length<=r)sh.rows.push(shBlank());
+  cells.forEach((v,k)=>{const c=c0+k;if(c<SHC.length)sh.rows[r][c]=String(v==null?'':v).trim()});r++;
+ });
+ return r-r0;
+}
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.shr===undefined)return;const sh=shState();sh.rows[Number(t.dataset.shr)][Number(t.dataset.shc)]=t.value});
+document.addEventListener('paste',e=>{
+ const t=e.target;if(!t||!t.dataset||t.dataset.shr===undefined)return;
+ const txt=(e.clipboardData||window.clipboardData||{getData:()=>''}).getData('text')||'';
+ if(txt.indexOf('\t')<0&&txt.indexOf('\n')<0&&txt.indexOf(',')<0)return;
+ e.preventDefault();const n=shFill(csvToGrid(txt),Number(t.dataset.shr),Number(t.dataset.shc));dash.note=n+' row'+(n===1?'':'s')+' pasted.';render();
+});
+document.addEventListener('change',e=>{
+ const t=e.target;if(!t||!t.dataset)return;const f=t.dataset.f;
+ if(f==='dashshmode'){shState().mode=t.value;return}
+ if(f==='dashshplan'){dash.pid=t.value;dash.undo=[];dash.week=1;render();return}
+ if(f==='dashshfile'){const fl=t.files&&t.files[0];if(!fl)return;fl.text().then(x=>{const sh=shState();sh.rows=[];const n=shFill(csvToGrid(x),0,0);dash.note=n+' row'+(n===1?'':'s')+' read from '+fl.name+'.';render()},()=>{dash.note='That file could not be read.';render()})}
+});
+function shCsv(rows){return rows.map(r=>r.map(v=>{v=String(v==null?'':v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')+'\r\n'}
+function shTemplate(){
+ const rows=[SHC,
+  ['1','Monday','Incline Dumbbell Press','3','8-12','50','90','Slow on the way down'],
+  ['1','Monday','Barbell Bench Press','4','10/8/6/4','135/155/175/185','120','Custom sets: one weight per set'],
+  ['1','Wednesday','Plank','3','45s','','60','Timed: seconds'],
+  ['# Delete the example rows above, then fill in your own. Rows starting with # are ignored.'],
+  ['# Week: 1, 2, 3 ... (blank means the week open on the dashboard). Day: Monday to Sunday, or Mon, Tue ...'],
+  ['# Exercise: the name as it appears in the exercise list. Reps: 8, 8-12, 45s, or 10/8/6. Weight: one number, or one per set like 135/155/175. Rest in seconds. Notes are optional.']];
+ return '\ufeff'+shCsv(rows);
+}
+function shCopyText(){const sh=shState();const rows=sh.rows.filter(r=>r.some(x=>String(x).trim()!==''));return [SHC].concat(rows).map(r=>r.join('\t')).join('\n')}
+function shParse(){
+ const sh=shState(),out=[],errs=[];
+ sh.rows.forEach((r,i)=>{
+  if(!r.some(x=>String(x).trim()!==''))return;
+  const n=i+1,g=k=>String(r[k]||'').trim(),bad=m=>errs.push('Row '+n+': '+m);
+  const w=g(0)===''?dash.week:Number(g(0));if(!Number.isInteger(w)||w<1||w>WP.MAX_WEEKS){bad('Week must be a whole number from 1 to '+WP.MAX_WEEKS+'.');return}
+  const d3=g(1).toLowerCase().slice(0,3),wd=g(1)?WP.DAYNAMES.findIndex(x=>x.toLowerCase().slice(0,3)===d3):-1;if(wd<0){bad('Day must be Monday to Sunday.');return}
+  const name=g(2);if(!name){bad('Exercise is empty.');return}
+  const m=WP.exFromName(name);if(!m||!m.id||m.skip){bad(name+' is not in the exercise list.');return}
+  const sets=g(3)===''?0:Number(g(3));if(g(3)!==''&&(!Number.isInteger(sets)||sets<1||sets>30)){bad('Sets must be a whole number from 1 to 30.');return}
+  const reps=g(4).replace(/\s+/g,''),o={row:n,w:w,wd:wd,name:name,sets:sets,rest:g(6),note:g(7),min:0,max:0,timed:0,weight:0,repList:null,wList:null};
+  let mm;
+  if(reps===''){}
+  else if(mm=/^(\d+)(?:s|sec|secs)$/i.exec(reps)){o.timed=Number(mm[1]);if(o.timed<5||o.timed>3600){bad('Seconds must be 5 to 3600.');return}}
+  else if(/[\/,]/.test(reps)){o.repList=reps;if(!reps.split(/[\/,]/).every(x=>/^\d+(?:-\d+)?$/.test(x))){bad('Reps like 10/8/6 or 10-12/8-10 only.');return}}
+  else if(mm=/^(\d+)-(\d+)$/.exec(reps)){o.min=Number(mm[1]);o.max=Number(mm[2]);if(o.max<o.min){bad('Max reps must be at or above the min.');return}}
+  else if(/^\d+$/.test(reps))o.min=Number(reps);
+  else{bad('Reps should look like 8, 8-12, 45s or 10/8/6.');return}
+  const wt=g(5).replace(/\s+/g,'').replace(/(lbs?|kg)/gi,'');
+  if(wt!==''){if(/[\/,]/.test(wt)){if(!o.repList){bad('A list of weights needs a list of reps, like 10/8/6.');return}o.wList=wt}else if(/^\d+(?:\.\d+)?$/.test(wt))o.weight=Number(wt);else{bad('Weight must be a number, or one per set like 135/155/175.');return}}
+  if(o.rest!==''){const x=Number(o.rest);if(!Number.isInteger(x)||x<5||x>1800){bad('Rest must be 5 to 1800 seconds.');return}o.rest=x}
+  if(o.note.length>200){bad('Notes are limited to 200 characters.');return}
+  out.push(o);
+ });
+ return {out:out,errs:errs};
+}
+function shApply(pid){
+ const sh=shState(),pr=shParse();
+ if(pr.errs.length)throw Error(pr.errs.slice(0,5).join(' ')+(pr.errs.length>5?' And '+(pr.errs.length-5)+' more. Nothing was changed.':' Nothing was changed.'));
+ if(!pr.out.length)throw Error('The table is empty.');
+ const maxW=Math.max.apply(null,pr.out.map(x=>x.w));let added=0;
+ dashDo(()=>{
+  let have=WP.planList(st).find(x=>x.id===pid).weeks.length;while(have<maxW){WP.planAddWeek(st,pid);have++}
+  if(sh.mode==='replace'){const seen={};pr.out.forEach(o=>{const k=o.w+'.'+o.wd;if(seen[k])return;seen[k]=1;
+   WP.withWeek(st,pid,o.w,shim=>{const id=shim.week[o.wd],d=id&&shim.days.find(x=>x.id===id);if(d)d.items.length=0})})}
+  const saveWk=dash.week;
+  try{pr.out.forEach(o=>{
+   const r=WP.weekAddParsed(st,pid,o.w,o.wd,[{name:o.name,sets:o.sets,min:o.min,max:o.max,weight:o.weight,timedSec:o.timed||undefined}]);
+   if(!r.added.length)return;added++;
+   const ii=WP.weekItems(st,pid,o.w,o.wd).length-1;dash.week=o.w;
+   if(o.repList){dashApply(o.wd,ii,'reps',o.repList);if(o.sets)dashApply(o.wd,ii,'sets',String(o.sets));if(o.wList)dashApply(o.wd,ii,'weight',o.wList);else if(o.weight>0)dashApply(o.wd,ii,'weight',String(o.weight))}
+   if(o.rest!==''||o.note)WP.weekEdit(st,pid,o.w,o.wd,ii,(s2,di,i2,it)=>{if(o.rest!=='')it.restSec=o.rest;if(o.note)it.note=o.note});
+  })}finally{dash.week=saveWk}
+ });
+ return added;
+}
 function dashView(){
  if(!isPC())return planSubBar('Plan dashboard')+'<div class="card"><h2>Plan dashboard</h2><p>The plan dashboard is only available on a PC. Open the app in a desktop browser to use it.</p></div>';
  const p=dashPlan();let h=planSubBar('Plan dashboard');
  const nameBox=`<label>Plan name<input data-f="dashname" type="text" maxlength="60" placeholder="Name for a new plan" value="${esc(p?p.name:'')}"></label>`;
  if(!p)return h+`<div class="dtool">${nameBox.replace(' value=""','')}<button class="big" data-a="dashnew">New empty plan</button><button data-a="dashfromcur">Create from my current week</button></div><div class="card"><h2>No plans yet</h2><p>Type a name above, then create an empty plan or start from the week you have now.</p></div>`;
  const f=WP.followInfo(st,Date.now()),mine=f&&f.id===p.id;
- h+=`<div class="dtool"><label>Plan<select data-f="dashplan">${optsFor(WP.planList(st).map(x=>[x.id,x.name]),p.id)}</select></label>${nameBox}<button data-a="dashnew">New plan</button><button data-a="dashfromcur">From my current week</button><button data-a="dashrename">Rename</button><button data-a="dashdel">Delete</button><button data-a="dashfollow">${mine?'Restart from week 1':'Follow this plan'}</button><button data-a="dashundo" ${dash.undo.length?'':'disabled'}>Undo${dash.undo.length?' ('+dash.undo.length+')':''}</button><button data-a="dashpaste">Paste rows</button><button data-a="dashfig">${dash.fig?'Hide muscles':'Show muscles'}</button></div><div id="dashmsg">${esc(dash.note)}</div>`;
+ h+=`<div class="dtool"><label>Plan<select data-f="dashplan">${optsFor(WP.planList(st).map(x=>[x.id,x.name]),p.id)}</select></label>${nameBox}<button data-a="dashnew">New plan</button><button data-a="dashfromcur">From my current week</button><button data-a="dashrename">Rename</button><button data-a="dashdel">Delete</button><button data-a="dashfollow">${mine?'Restart from week 1':'Follow this plan'}</button><button data-a="dashundo" ${dash.undo.length?'':'disabled'}>Undo${dash.undo.length?' ('+dash.undo.length+')':''}</button><button data-a="dashpaste">Paste rows</button><button data-a="plansub" data-s="sheet">Spreadsheet</button><button data-a="dashfig">${dash.fig?'Hide muscles':'Show muscles'}</button></div><div id="dashmsg">${esc(dash.note)}</div>`;
  if(mine)h+=`<p class="small" style="margin:2px 6px">Following: ${esc(f.label)}.${st.session?' A workout is in progress, so this week updates after you end it.':''}</p>`;
  const wdSel=`<label>Add button goes to<select data-f="dashwd">${optsFor(WDORD.map(w=>[String(w),WP.DAYNAMES[w]]),String(dash.wd))}</select></label>`;
  h+=`<div class="dash"><aside class="dside"><label>Search exercises<input data-f="dashq" type="text" value="${esc(dash.q)}" autocomplete="off" placeholder="Search, then drag into a day"></label>${wdSel}<div id="dashres">${dashResHtml()}</div></aside><section class="dmid">${dash.fig?`<div class="dtop" id="dashstats">${dashStatsInner()}</div>`:''}<div class="dsched">${dashGrid()}</div>${dashWeeksBar(p)}</section></div>${dashOverlay(p)}${dashPasteModal()}`;
@@ -5110,6 +5242,12 @@ function dashAct(a,el){
    if(d.mode!=='custom')WP.setPlanField(s2,di,ii,'setMode',d.mode);
    if(!(Number.isFinite(it.timedSec)&&it.timedSec>0))WP.setItemWarmup(s2,di,ii,!!d.warm);
   }));dash.ov=null}
+ else if(a==='dashshapply'){const n=shApply(pid);msg='Applied '+n+' exercise'+(n===1?'':'s')+' to the plan. Undo is on the plan dashboard.';dash.note=''}
+ else if(a==='dashshtpl'){dlFile('workout-plan-template.csv',new Blob([shTemplate()],{type:'text/csv'}));msg='Template saved.'}
+ else if(a==='dashshcopy'){const tx=shCopyText();try{navigator.clipboard.writeText(tx).then(()=>{dash.note='Table copied.';const e2=document.getElementById('dashmsg');if(e2)e2.textContent=dash.note},()=>{dash.note='Copy was blocked. Select cells and copy them instead.';const e2=document.getElementById('dashmsg');if(e2)e2.textContent=dash.note})}catch(x){msg='Copy is not available here.'}}
+ else if(a==='dashshadd'){const sh=shState();for(let i=0;i<10;i++)sh.rows.push(shBlank())}
+ else if(a==='dashshclear'){const sh=shState();sh.rows=[];dash.note=''}
+ else if(a==='dashshload'){const sh=shState();sh.rows=[];WDORD.forEach(wd=>WP.weekItems(st,pid,wk,wd).forEach(it=>{const tm=Number.isFinite(it.timedSec)&&it.timedSec>0;sh.rows.push([String(wk),WP.DAYNAMES[wd],exName(it.exId),String(it.sets),tm?it.timedSec+'s':dashCellVal(it,'reps'),dashCellVal(it,'weight'),it.restSec?String(it.restSec):'',it.note||''])}));dash.note='Week '+wk+' loaded. Use Replace the days listed to write changes back.'}
  else if(a==='dashpaste'){dash.paste={wd:dash.wd}}
  else if(a==='dashpastecancel'){dash.paste=null}
  else if(a==='dashpasteok'){
