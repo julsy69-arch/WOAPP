@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.66</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.67</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
 .card,.plain{background:#fff;border-radius:14px;padding:14px;margin:12px 0}.warn{background:#fff1c9}label{display:block;margin:10px 0}input,select{font:inherit;width:100%;padding:12px;box-sizing:border-box;margin-top:4px}
 input[type=checkbox]{width:auto}button{font:inherit;padding:12px 16px;margin:6px 4px 6px 0;border-radius:10px;border:1px solid #17304b;background:#fff}button:disabled{opacity:.45}button.big{width:100%;background:#17304b;color:#fff;padding:16px}button.sel{background:#17304b;color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccd}nav button{flex:1;margin:0;border:0;border-radius:0;padding:18px 2px}nav .on{background:#17304b;color:#fff}
@@ -145,15 +145,13 @@ html[data-dash="1"] #main{max-width:none;padding:8px 14px}
 .dcells input{background:var(--field);border:1px solid var(--muted) !important}
 .xcard{position:relative}.xgrip{position:absolute;right:8px;top:6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:4px 8px;border:1px solid var(--line2);border-radius:8px;color:var(--muted);font-size:16px;line-height:1;letter-spacing:-2px}
 .xcard.dragging{opacity:.45}.xcard.dover{outline:2px dashed var(--gold)}
-.shwrap{overflow:auto;max-width:100%;margin:6px 0}.sht{border-collapse:collapse;width:100%;min-width:780px}.sht th{font-size:12px;color:var(--muted);text-align:left;padding:2px 4px}.sht td{padding:2px}.sht td:first-child{color:var(--muted);font-size:12px;text-align:right}
-.sht input{width:100%;min-width:56px;box-sizing:border-box;margin:0;padding:5px;font-size:14px}.sht td:nth-child(4) input{min-width:200px}.sht td:nth-child(9) input{min-width:150px}
 </style></head><body>
 <div id="err"></div>
 <div id="main"></div>
 <nav><button data-r="now">Now</button><button data-r="plan">Plan</button><button data-r="history">History</button><button data-r="settings">Settings</button></nav>
 <script>
 (function(g){'use strict';
-const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.66';
+const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.67';
 const TEST_BUILD=false;
 const REST={
  heavy_squat:{label:'Heavy squat',min:180,max:300,def:240},
@@ -3589,7 +3587,7 @@ const WPG_EMBED={figure:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABgAAAAQAC
 (function(){'use strict';
 const KEY='workout-platform-05-t14';
 let altOpen={},altRel={},impReview=null,impText='';
-let st,route='now',msg='',storageOk=true,restore=null,rirSel=null,editing={},dayPick=null,pending=null,holdT=null,holdI=null,suppressClick=false,addPick={},addQ={},planPos=null,applied=0,equipDraft={},editGearId=null,startWarn=null,exq={},eqq='',eqk='',addOpen=false,eqSec=null,eqLoc=null,repOpen={},hview='menu',hedit=null,cndSel=null,cndDate=null,hImp=null,mImp=null,calM={},exUnl=null,hdateD=null,repDate=null,weekBrowse=null,exEd=null,impCtx=null,catBrand='Life Fitness',catSel='',allexOpen=false,allexQ='',hdate=null,hex=null,hnote={},rsel=null,rshow=false,styleSel=null,pendingConfirm=null,heldConfirm=null,scrollTop=false,planSub=null,setSub=null,repSub=null,pdfInfo=null,xlsInfo=null,startPick=null,infoKey=null,askC=null,forceKey=null,curA=null,curEl=null,archQ='',archEx=null,archId=null,archSel=false,archPick={};
+let st,route='now',msg='',storageOk=true,restore=null,rirSel=null,editing={},dayPick=null,todaySlot=null,cardEd=null,pending=null,holdT=null,holdI=null,suppressClick=false,addPick={},addQ={},planPos=null,applied=0,equipDraft={},editGearId=null,startWarn=null,exq={},eqq='',eqk='',addOpen=false,eqSec=null,eqLoc=null,repOpen={},hview='menu',hedit=null,cndSel=null,cndDate=null,hImp=null,mImp=null,calM={},exUnl=null,hdateD=null,repDate=null,weekBrowse=null,exEd=null,impCtx=null,catBrand='Life Fitness',catSel='',allexOpen=false,allexQ='',hdate=null,hex=null,hnote={},rsel=null,rshow=false,styleSel=null,pendingConfirm=null,heldConfirm=null,scrollTop=false,planSub=null,setSub=null,repSub=null,pdfInfo=null,xlsInfo=null,startPick=null,infoKey=null,askC=null,forceKey=null,curA=null,curEl=null,archQ='',archEx=null,archId=null,archSel=false,archPick={};
 const $=s=>document.querySelector(s);
 let genSvg=null,genBusy=false,genFor=null;
 const WPE=(typeof WPG_EMBED!=='undefined')?WPG_EMBED:null;let GA=null;
@@ -4182,15 +4180,37 @@ function allExPage(){
 function viewNowX(){if(!st.session)allexOpen=false;if(allexOpen&&st.session)return allExPage();const h=viewNow();return st.session?h:backupCard()+reopenCard()+h}
 function todayView(){
  const days=st.plan.days;if(!days.length)return '<div class="card"><h2>No plan yet</h2><p>Build a plan on the Plan tab.</p></div>';
- const t=today(),ws=WP.weekStart(t);
+ const f0=WP.followInfo(st,Date.now()),sp0=f0?(st.storedPlans||[]).find(x=>x.id===f0.id):null,multi=!!(sp0&&sp0.weeks.length>1&&!f0.finished);
+ if(multi&&weekBrowse!==null&&Math.max(1,Math.min(sp0.weeks.length,weekBrowse))!==f0.week)return weekCard();
+ const t=today(),ws=WP.weekStart(t),cells=[];
+ for(let i=0;i<7;i++){const k=WP.addDays(ws,i),id=WP.scheduleFor(st,k);cells.push({i:i,k:k,id:id,di:id?days.findIndex(d=>d.id===id):-1})}
+ let sel=todaySlot;if(dayPick!==null&&dayPick>=days.length)dayPick=null;
+ if(sel===null&&dayPick===null){const c=cells.find(x=>x.k===t);sel=c?c.i:0}
+ let di=-1,cell=null;
+ if(sel!==null){cell=cells[sel];di=cell.di}else di=dayPick;
  let strip='<div class="week">';
- for(let i=0;i<7;i++){const k=WP.addDays(ws,i),id=WP.scheduleFor(st,k);
-  const slot=id?st.plan.week.indexOf(id):-1,moved=id&&slot!==i?' ('+WP.DAYNAMES[slot].slice(0,3)+')':'';
-  strip+=`<div class="wd ${k===t?'today':''}"><b>${WP.DAYNAMES[i].slice(0,3)}</b><span>${id?'Workout'+moved:'Rest'}${id&&WP.isDone(st,id,k)?' (done)':''}</span></div>`}
+ cells.forEach(c=>{const slot=c.id?st.plan.week.indexOf(c.id):-1,moved=c.id&&slot!==c.i&&slot>=0?' ('+WP.DAYNAMES[slot].slice(0,3)+')':'';
+  strip+=`<button data-a="pickslot" data-i="${c.i}" class="wd ${c.k===t?'today':''} ${sel===c.i?'sel':''}"><b>${WP.DAYNAMES[c.i].slice(0,3)}</b><span>${c.id?esc(dayName(c.id))+moved:'Rest'}${c.id&&WP.isDone(st,c.id,c.k)?' (done)':''}</span></button>`});
  strip+='</div>';
- let di=dayPick;if(di===null||di>=days.length){const tid=WP.scheduleFor(st,t);di=Math.max(0,days.findIndex(d=>d.id===tid))}
- const d=days[di];
- return `<div class="card"><h2>This week</h2>${strip}</div><div class="card"><div>${days.map((x,i)=>`<button data-a="pickday" data-i="${i}" class="${i===di?'sel':''}">${esc(dayName(x.id))}</button>`).join('')}</div><h2>${esc(dayName(d.id))}</h2>${d.items.length?d.items.map(it=>{const cur=st.session&&WP.currentItem(st)===it;return `<div class="xc ${cur?'cur':''}">${cardLines(it)}</div>`}).join(''):'<p>No exercises yet.</p>'}</div>`}
+ const others=days.map((d,i)=>({d:d,i:i})).filter(x=>st.plan.week.indexOf(x.d.id)<0);
+ const oth=others.length?`<p class="small">Other workouts</p><div>${others.map(x=>`<button data-a="pickday" data-i="${x.i}" class="${sel===null&&x.i===di?'sel':''}">${esc(dayName(x.d.id))}</button>`).join('')}</div>`:'';
+ let body;
+ if(di<0){
+  const wdName=cell?WP.DAYNAMES[cell.i]:'';
+  body=`<h2>${esc(wdName)}</h2><p>Rest day.</p>`+(cell&&st.plan.week[cell.i]===null?`<button data-a="todaymk" data-i="${cell.i}">Make this a workout day</button>`:'');
+ }else{
+  const d=days[di];
+  body=`<h2>${esc(dayName(d.id))}</h2>`+(d.items.length?d.items.map((it,ii)=>{const cur=st.session&&WP.currentItem(st)===it;return `<div class="xc xtap ${cur?'cur':''}" data-di="${di}" data-ii="${ii}" role="button" tabindex="0">${cardLines(it)}<div><button data-a="delcard" data-di="${di}" data-ii="${ii}">Remove</button></div></div>`}).join(''):'<p>No exercises yet.</p>')+exSearch('add:'+di,'addpick',di,undefined,'Add exercise (type to search)');
+  if(cell&&st.plan.week[cell.i]===d.id)body+=`<button data-a="todayrest" data-i="${cell.i}">Make this a rest day</button>`;
+ }
+ const nav=multi&&f0?wkNav(sp0,f0.week,f0):'';
+ return `<div class="card"><h2>This week</h2>${strip}${oth}${nav}</div><div class="card">${body}</div>`}
+function cardEditView(){
+ const d=cardEd&&st.plan.days[cardEd.di],it=d&&d.items[cardEd.ii];
+ if(!it){planSub='today';return todayCard()}
+ return backBar("Back to today's plan",'cardback',exName(it.exId))+`<div class="card"><div class="xc xcard xed">${cardLines(it)}${cardEdit(it,cardEd.di,cardEd.ii)}</div><button class="big" data-a="cardback">Done</button></div>`}
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('.xtap');if(!x||e.target.closest('button,input,select,textarea,label,a'))return;act('cardopen',x)});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const x=e.target&&e.target.classList&&e.target.classList.contains('xtap')?e.target:null;if(x){e.preventDefault();act('cardopen',x)}});
 function rampEditor(it,di,ii){
  const f=(j,k)=>`wu:${di}.${ii}.${j}.${k}`;
  if(Array.isArray(it.ramp)&&it.ramp.length){
@@ -4311,7 +4331,7 @@ function weekCard(){const p=st.plan,f=WP.followInfo(st,Date.now()),sp=f?(st.stor
  return h+'</div>'}
 function planMain(){
  const p=st.plan,n=(st.stored||[]).length,np=(st.storedPlans||[]).length,wd=p.days.filter(d=>d.items.length).length,f=WP.followInfo(st,Date.now());
- return `<div class="card"><h2>Workout plan</h2><p class="small">Changes save automatically. Style in use: ${esc(WP.STYLES[p.style].label)}. ${wd} workout day${wd===1?'':'s'} planned.${f?' Following '+esc(f.name)+': '+esc(f.label)+'.':''}</p>${isPC()?'<button class="big" data-a="plansub" data-s="dash">Plan dashboard</button>':''}<button class="big" data-a="plansub" data-s="today">Today's plan</button><button class="big" data-a="plansub" data-s="week">Your week</button><button class="big" data-a="plansub" data-s="sheet">Spreadsheet entry</button><button class="big" data-a="plansub" data-s="style">Workout style</button><button class="big" data-a="newwk">Create a new workout</button><button class="big" data-a="plansub" data-s="load">Load a new plan</button>${WP.TEST_BUILD?'<button data-a="plansub" data-s="tools">Test build tools</button>':''}</div>`+otherCard()}
+ return `<div class="card"><h2>Workout plan</h2><p class="small">Changes save automatically. Style in use: ${esc(WP.STYLES[p.style].label)}. ${wd} workout day${wd===1?'':'s'} planned.${f?' Following '+esc(f.name)+': '+esc(f.label)+'.':''}</p>${isPC()?'<button class="big" data-a="plansub" data-s="dash">Plan dashboard</button>':''}<button class="big" data-a="plansub" data-s="today">Today's plan</button><button class="big" data-a="plansub" data-s="style">Workout style</button><button class="big" data-a="newwk">Create a new workout</button><button class="big" data-a="plansub" data-s="load">Load a new plan</button>${WP.TEST_BUILD?'<button data-a="plansub" data-s="tools">Test build tools</button>':''}</div>`+otherCard()}
 
 // ---- 0.5.15: workout builder, plan sub-cards, stored workouts, stored plans, history cards, settings cards, native report cards ----
 let stTo=null,planPick=null,spWk=1,bldId=null,bpWeeks=12,bpPer=3;
@@ -4856,10 +4876,9 @@ function pdfBlock(){
  return h+'</div>'}
 function planSubView(){
  if(planSub==='dash')return dashView();
- if(planSub==='sheet')return shView();
  if(planSub==='build')return buildView();
  if(planSub==='today')return todayCard();
- if(planSub==='week')return planSubBar('Your week')+weekCard();
+ if(planSub==='cardedit')return cardEditView();
  if(planSub==='stored')return storedCard();
  if(planSub==='load')return loadCard();
  if(planSub==='plans')return plansCard();
@@ -5072,7 +5091,7 @@ function dashPasteModal(){
  return `<div class="modal"><div class="modalbox dov"><h3>Paste rows from a spreadsheet</h3><p class="small">Copy rows in your spreadsheet (exercise name, sets, reps, and optionally weight) and paste them here. Headings are found by themselves. They are added to the day below.</p><label>Day<select data-f="dashpwd">${optsFor(WDORD.map(w=>[String(w),WP.DAYNAMES[w]]),String(dash.paste.wd))}</select></label><label>Rows<textarea data-f="dashptext" rows="8" style="width:100%;box-sizing:border-box;font:inherit"></textarea></label><button class="big" data-a="dashpasteok">Add these rows</button><button data-a="dashpastecancel">Cancel</button></div></div>`;
 }
 
-// ---- 0.5.66: drag to reorder in the plan view, spreadsheet entry screen, CSV template ----
+// ---- 0.5.66: drag to reorder in the plan view ----
 let xg=null;
 document.addEventListener('pointerdown',e=>{
  const g=e.target.closest&&e.target.closest('.xgrip');if(!g)return;const c=g.closest('.xcard');if(!c)return;
@@ -5094,111 +5113,13 @@ function xgEnd(ok){
 document.addEventListener('pointerup',()=>xgEnd(true));
 document.addEventListener('pointercancel',()=>xgEnd(false));
 
-const SHC=['Week','Day','Exercise','Sets','Reps','Weight','Rest','Notes'];
-function shBlank(){return SHC.map(()=>'')}
-function shState(){if(!dash.sh)dash.sh={rows:[],mode:'add'};while(dash.sh.rows.length<12)dash.sh.rows.push(shBlank());return dash.sh}
-function shView(){
- const p=dashPlan(),sh=shState(),list=WP.planList(st);
- let h=planSubBar('Spreadsheet entry');
- if(!p)return h+'<div class="card"><h2>Spreadsheet entry</h2><p>Create a plan first on the plan dashboard (PC) or with Load a new plan. The table edits a saved plan.</p></div>';
- h+=`<div class="card"><h2>Spreadsheet entry</h2><p class="small">Paste rows copied from Excel or Google Sheets into any cell, or type in the cells. Week and Day place each row. Reps can be 8, 8-12, 45s for seconds, or 10/8/6 for custom sets. Weight can be one number or 10/8/6 style, one per set. Nothing changes until you press Apply.</p>
-<label>Plan<select data-f="dashshplan">${optsFor(list.map(x=>[x.id,x.name+' ('+x.weeks.length+' weeks)']),p.id)}</select></label>
-<label>When applying<select data-f="dashshmode">${optsFor([['add','Add these rows to the plan'],['replace','Replace the days listed in the table']],sh.mode)}</select></label>
-<div><button class="big" data-a="dashshapply">Apply to plan</button><button data-a="dashshtpl">Download template (CSV)</button><button data-a="dashshcopy">Copy table</button><button data-a="dashshload">Load week ${dash.week}</button><button data-a="dashshadd">Add rows</button><button data-a="dashshclear">Clear table</button></div>
-<label>Open a CSV file<input type="file" accept=".csv,text/csv,text/plain" data-f="dashshfile"></label><div id="dashmsg">${esc(dash.note)}</div>
-<div class="shwrap"><table class="sht"><tr><th>#</th>${SHC.map(c=>'<th>'+c+'</th>').join('')}</tr>${sh.rows.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+r.map((v,c)=>`<td><input data-shr="${i}" data-shc="${c}" value="${esc(v)}" autocomplete="off" aria-label="${SHC[c]} row ${i+1}"></td>`).join('')+'</tr>').join('')}</table></div></div>`;
- return h;
-}
-function shFill(grid,r0,c0){
- const sh=shState();let r=r0;
- grid.forEach(cells=>{
-  const low=cells.map(x=>String(x||'').trim().toLowerCase());
-  if(low[0]&&low[0].charAt(0)==='#')return;
-  if(low.indexOf('exercise')>=0&&low.indexOf('sets')>=0)return;
-  if(low.every(x=>x===''))return;
-  while(sh.rows.length<=r)sh.rows.push(shBlank());
-  cells.forEach((v,k)=>{const c=c0+k;if(c<SHC.length)sh.rows[r][c]=String(v==null?'':v).trim()});r++;
- });
- return r-r0;
-}
-document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.shr===undefined)return;const sh=shState();sh.rows[Number(t.dataset.shr)][Number(t.dataset.shc)]=t.value});
-document.addEventListener('paste',e=>{
- const t=e.target;if(!t||!t.dataset||t.dataset.shr===undefined)return;
- const txt=(e.clipboardData||window.clipboardData||{getData:()=>''}).getData('text')||'';
- if(txt.indexOf('\t')<0&&txt.indexOf('\n')<0&&txt.indexOf(',')<0)return;
- e.preventDefault();const n=shFill(csvToGrid(txt),Number(t.dataset.shr),Number(t.dataset.shc));dash.note=n+' row'+(n===1?'':'s')+' pasted.';render();
-});
-document.addEventListener('change',e=>{
- const t=e.target;if(!t||!t.dataset)return;const f=t.dataset.f;
- if(f==='dashshmode'){shState().mode=t.value;return}
- if(f==='dashshplan'){dash.pid=t.value;dash.undo=[];dash.week=1;render();return}
- if(f==='dashshfile'){const fl=t.files&&t.files[0];if(!fl)return;fl.text().then(x=>{const sh=shState();sh.rows=[];const n=shFill(csvToGrid(x),0,0);dash.note=n+' row'+(n===1?'':'s')+' read from '+fl.name+'.';render()},()=>{dash.note='That file could not be read.';render()})}
-});
-function shCsv(rows){return rows.map(r=>r.map(v=>{v=String(v==null?'':v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')+'\r\n'}
-function shTemplate(){
- const rows=[SHC,
-  ['1','Monday','Incline Dumbbell Press','3','8-12','50','90','Slow on the way down'],
-  ['1','Monday','Barbell Bench Press','4','10/8/6/4','135/155/175/185','120','Custom sets: one weight per set'],
-  ['1','Wednesday','Plank','3','45s','','60','Timed: seconds'],
-  ['# Delete the example rows above, then fill in your own. Rows starting with # are ignored.'],
-  ['# Week: 1, 2, 3 ... (blank means the week open on the dashboard). Day: Monday to Sunday, or Mon, Tue ...'],
-  ['# Exercise: the name as it appears in the exercise list. Reps: 8, 8-12, 45s, or 10/8/6. Weight: one number, or one per set like 135/155/175. Rest in seconds. Notes are optional.']];
- return '\ufeff'+shCsv(rows);
-}
-function shCopyText(){const sh=shState();const rows=sh.rows.filter(r=>r.some(x=>String(x).trim()!==''));return [SHC].concat(rows).map(r=>r.join('\t')).join('\n')}
-function shParse(){
- const sh=shState(),out=[],errs=[];
- sh.rows.forEach((r,i)=>{
-  if(!r.some(x=>String(x).trim()!==''))return;
-  const n=i+1,g=k=>String(r[k]||'').trim(),bad=m=>errs.push('Row '+n+': '+m);
-  const w=g(0)===''?dash.week:Number(g(0));if(!Number.isInteger(w)||w<1||w>WP.MAX_WEEKS){bad('Week must be a whole number from 1 to '+WP.MAX_WEEKS+'.');return}
-  const d3=g(1).toLowerCase().slice(0,3),wd=g(1)?WP.DAYNAMES.findIndex(x=>x.toLowerCase().slice(0,3)===d3):-1;if(wd<0){bad('Day must be Monday to Sunday.');return}
-  const name=g(2);if(!name){bad('Exercise is empty.');return}
-  const m=WP.exFromName(name);if(!m||!m.id||m.skip){bad(name+' is not in the exercise list.');return}
-  const sets=g(3)===''?0:Number(g(3));if(g(3)!==''&&(!Number.isInteger(sets)||sets<1||sets>30)){bad('Sets must be a whole number from 1 to 30.');return}
-  const reps=g(4).replace(/\s+/g,''),o={row:n,w:w,wd:wd,name:name,sets:sets,rest:g(6),note:g(7),min:0,max:0,timed:0,weight:0,repList:null,wList:null};
-  let mm;
-  if(reps===''){}
-  else if(mm=/^(\d+)(?:s|sec|secs)$/i.exec(reps)){o.timed=Number(mm[1]);if(o.timed<5||o.timed>3600){bad('Seconds must be 5 to 3600.');return}}
-  else if(/[\/,]/.test(reps)){o.repList=reps;if(!reps.split(/[\/,]/).every(x=>/^\d+(?:-\d+)?$/.test(x))){bad('Reps like 10/8/6 or 10-12/8-10 only.');return}}
-  else if(mm=/^(\d+)-(\d+)$/.exec(reps)){o.min=Number(mm[1]);o.max=Number(mm[2]);if(o.max<o.min){bad('Max reps must be at or above the min.');return}}
-  else if(/^\d+$/.test(reps))o.min=Number(reps);
-  else{bad('Reps should look like 8, 8-12, 45s or 10/8/6.');return}
-  const wt=g(5).replace(/\s+/g,'').replace(/(lbs?|kg)/gi,'');
-  if(wt!==''){if(/[\/,]/.test(wt)){if(!o.repList){bad('A list of weights needs a list of reps, like 10/8/6.');return}o.wList=wt}else if(/^\d+(?:\.\d+)?$/.test(wt))o.weight=Number(wt);else{bad('Weight must be a number, or one per set like 135/155/175.');return}}
-  if(o.rest!==''){const x=Number(o.rest);if(!Number.isInteger(x)||x<5||x>1800){bad('Rest must be 5 to 1800 seconds.');return}o.rest=x}
-  if(o.note.length>200){bad('Notes are limited to 200 characters.');return}
-  out.push(o);
- });
- return {out:out,errs:errs};
-}
-function shApply(pid){
- const sh=shState(),pr=shParse();
- if(pr.errs.length)throw Error(pr.errs.slice(0,5).join(' ')+(pr.errs.length>5?' And '+(pr.errs.length-5)+' more. Nothing was changed.':' Nothing was changed.'));
- if(!pr.out.length)throw Error('The table is empty.');
- const maxW=Math.max.apply(null,pr.out.map(x=>x.w));let added=0;
- dashDo(()=>{
-  let have=WP.planList(st).find(x=>x.id===pid).weeks.length;while(have<maxW){WP.planAddWeek(st,pid);have++}
-  if(sh.mode==='replace'){const seen={};pr.out.forEach(o=>{const k=o.w+'.'+o.wd;if(seen[k])return;seen[k]=1;
-   WP.withWeek(st,pid,o.w,shim=>{const id=shim.week[o.wd],d=id&&shim.days.find(x=>x.id===id);if(d)d.items.length=0})})}
-  const saveWk=dash.week;
-  try{pr.out.forEach(o=>{
-   const r=WP.weekAddParsed(st,pid,o.w,o.wd,[{name:o.name,sets:o.sets,min:o.min,max:o.max,weight:o.weight,timedSec:o.timed||undefined}]);
-   if(!r.added.length)return;added++;
-   const ii=WP.weekItems(st,pid,o.w,o.wd).length-1;dash.week=o.w;
-   if(o.repList){dashApply(o.wd,ii,'reps',o.repList);if(o.sets)dashApply(o.wd,ii,'sets',String(o.sets));if(o.wList)dashApply(o.wd,ii,'weight',o.wList);else if(o.weight>0)dashApply(o.wd,ii,'weight',String(o.weight))}
-   if(o.rest!==''||o.note)WP.weekEdit(st,pid,o.w,o.wd,ii,(s2,di,i2,it)=>{if(o.rest!=='')it.restSec=o.rest;if(o.note)it.note=o.note});
-  })}finally{dash.week=saveWk}
- });
- return added;
-}
 function dashView(){
  if(!isPC())return planSubBar('Plan dashboard')+'<div class="card"><h2>Plan dashboard</h2><p>The plan dashboard is only available on a PC. Open the app in a desktop browser to use it.</p></div>';
  const p=dashPlan();let h=planSubBar('Plan dashboard');
  const nameBox=`<label>Plan name<input data-f="dashname" type="text" maxlength="60" placeholder="Name for a new plan" value="${esc(p?p.name:'')}"></label>`;
  if(!p)return h+`<div class="dtool">${nameBox.replace(' value=""','')}<button class="big" data-a="dashnew">New empty plan</button><button data-a="dashfromcur">Create from my current week</button></div><div class="card"><h2>No plans yet</h2><p>Type a name above, then create an empty plan or start from the week you have now.</p></div>`;
  const f=WP.followInfo(st,Date.now()),mine=f&&f.id===p.id;
- h+=`<div class="dtool"><label>Plan<select data-f="dashplan">${optsFor(WP.planList(st).map(x=>[x.id,x.name]),p.id)}</select></label>${nameBox}<button data-a="dashnew">New plan</button><button data-a="dashfromcur">From my current week</button><button data-a="dashrename">Rename</button><button data-a="dashdel">Delete</button><button data-a="dashfollow">${mine?'Restart from week 1':'Follow this plan'}</button><button data-a="dashundo" ${dash.undo.length?'':'disabled'}>Undo${dash.undo.length?' ('+dash.undo.length+')':''}</button><button data-a="dashpaste">Paste rows</button><button data-a="plansub" data-s="sheet">Spreadsheet</button><button data-a="dashfig">${dash.fig?'Hide muscles':'Show muscles'}</button></div><div id="dashmsg">${esc(dash.note)}</div>`;
+ h+=`<div class="dtool"><label>Plan<select data-f="dashplan">${optsFor(WP.planList(st).map(x=>[x.id,x.name]),p.id)}</select></label>${nameBox}<button data-a="dashnew">New plan</button><button data-a="dashfromcur">From my current week</button><button data-a="dashrename">Rename</button><button data-a="dashdel">Delete</button><button data-a="dashfollow">${mine?'Restart from week 1':'Follow this plan'}</button><button data-a="dashundo" ${dash.undo.length?'':'disabled'}>Undo${dash.undo.length?' ('+dash.undo.length+')':''}</button><button data-a="dashpaste">Paste rows</button><button data-a="dashfig">${dash.fig?'Hide muscles':'Show muscles'}</button></div><div id="dashmsg">${esc(dash.note)}</div>`;
  if(mine)h+=`<p class="small" style="margin:2px 6px">Following: ${esc(f.label)}.${st.session?' A workout is in progress, so this week updates after you end it.':''}</p>`;
  const wdSel=`<label>Add button goes to<select data-f="dashwd">${optsFor(WDORD.map(w=>[String(w),WP.DAYNAMES[w]]),String(dash.wd))}</select></label>`;
  h+=`<div class="dash"><aside class="dside"><label>Search exercises<input data-f="dashq" type="text" value="${esc(dash.q)}" autocomplete="off" placeholder="Search, then drag into a day"></label>${wdSel}<div id="dashres">${dashResHtml()}</div></aside><section class="dmid">${dash.fig?`<div class="dtop" id="dashstats">${dashStatsInner()}</div>`:''}<div class="dsched">${dashGrid()}</div>${dashWeeksBar(p)}</section></div>${dashOverlay(p)}${dashPasteModal()}`;
@@ -5242,12 +5163,6 @@ function dashAct(a,el){
    if(d.mode!=='custom')WP.setPlanField(s2,di,ii,'setMode',d.mode);
    if(!(Number.isFinite(it.timedSec)&&it.timedSec>0))WP.setItemWarmup(s2,di,ii,!!d.warm);
   }));dash.ov=null}
- else if(a==='dashshapply'){const n=shApply(pid);msg='Applied '+n+' exercise'+(n===1?'':'s')+' to the plan. Undo is on the plan dashboard.';dash.note=''}
- else if(a==='dashshtpl'){dlFile('workout-plan-template.csv',new Blob([shTemplate()],{type:'text/csv'}));msg='Template saved.'}
- else if(a==='dashshcopy'){const tx=shCopyText();try{navigator.clipboard.writeText(tx).then(()=>{dash.note='Table copied.';const e2=document.getElementById('dashmsg');if(e2)e2.textContent=dash.note},()=>{dash.note='Copy was blocked. Select cells and copy them instead.';const e2=document.getElementById('dashmsg');if(e2)e2.textContent=dash.note})}catch(x){msg='Copy is not available here.'}}
- else if(a==='dashshadd'){const sh=shState();for(let i=0;i<10;i++)sh.rows.push(shBlank())}
- else if(a==='dashshclear'){const sh=shState();sh.rows=[];dash.note=''}
- else if(a==='dashshload'){const sh=shState();sh.rows=[];WDORD.forEach(wd=>WP.weekItems(st,pid,wk,wd).forEach(it=>{const tm=Number.isFinite(it.timedSec)&&it.timedSec>0;sh.rows.push([String(wk),WP.DAYNAMES[wd],exName(it.exId),String(it.sets),tm?it.timedSec+'s':dashCellVal(it,'reps'),dashCellVal(it,'weight'),it.restSec?String(it.restSec):'',it.note||''])}));dash.note='Week '+wk+' loaded. Use Replace the days listed to write changes back.'}
  else if(a==='dashpaste'){dash.paste={wd:dash.wd}}
  else if(a==='dashpastecancel'){dash.paste=null}
  else if(a==='dashpasteok'){
@@ -5323,17 +5238,20 @@ function calendarHtml(key,sel,marks,skips,defDate,moves){
 function editView(w){
  const e=hedit,d=e.d,u=st.settings.unit,G=WP.editGroups(d);
  let h=`<div class="card"><h3>Edit workout</h3><p class="small">Change the date, weights and reps, add or delete sets, replace an exercise, or delete one. Nothing is saved until you tap Save changes and confirm.</p><label>Date<input type="date" id="hedate" value="${esc(d.date)}" max="${esc(today())}"></label></div>`;
+ const hsum=g=>{const wk=[];let wu=0;g.idxs.forEach(i=>{const r=d.sets[i];if(r.kind==='warmup'){wu++;return}wk.push(r.timed?String(r.sIn||'?')+'s':(String(r.wIn===''||r.wIn==null?'?':r.wIn)+' x '+String(r.rIn===''||r.rIn==null?'?':r.rIn)))});return (wk.length?wk.length+' set'+(wk.length===1?'':'s')+': '+wk.join(', '):'No working sets')+(wu?' (+'+wu+' warm-up'+(wu===1?'':'s')+')':'')};
  G.forEach(g=>{
+  if(!(e.open&&e.open[g.key])){h+=`<div class="card"><button data-a="heopen" data-k="${esc(g.key)}" style="width:100%;text-align:left"><b>${esc(g.name)}</b><br><span class="small">${esc(hsum(g))}</span></button></div>`;return}
   h+=`<div class="card"><div class="x1">${esc(g.name)}</div>`;
   g.idxs.forEach(i=>{const r=d.sets[i],lbl=(r.kind==='warmup'?'Warm-up ':'Set ')+r.setNo+(r.side?' '+r.side:'');
    h+=`<div class="xc"><b>${esc(lbl)}</b>`+(r.timed?`<label>Seconds<input id="hes${i}" type="number" inputmode="numeric" value="${esc(r.sIn)}"></label>`:`<label>Weight (${esc(u)}${r.ea?' ea':''})<input id="hew${i}" type="number" inputmode="decimal" step="any" value="${esc(r.wIn)}"></label><label>Reps<input id="her${i}" type="number" inputmode="numeric" value="${esc(r.rIn)}"></label>`)+`<button data-a="hesetdel" data-i="${i}">Delete this set</button></div>`});
   h+=`<button data-a="heset" data-k="${esc(g.key)}">Add a set</button><button data-a="herep" data-k="${esc(g.key)}">Replace exercise</button><button data-a="hexdel" data-k="${esc(g.key)}">Delete exercise</button>`;
   if(e.rep===g.key)h+=exSearch('hrep','hreppick',undefined,undefined,'Replace with (the sets and reps stay)')+'<button data-a="hrepcancel">Cancel replace</button>';
-  h+='</div>'});
+  h+='<button data-a="heopen" data-k="'+esc(g.key)+'">Close this exercise</button></div>'});
  return h+`<div class="card"><button class="big" data-a="hesave">Save changes</button><button class="big" data-a="hecancel">Cancel, change nothing</button></div>`}
 function heSync(){
  if(!hedit)return;const d=hedit.d,v=id=>{const x=$(id);return x&&typeof x.value==='string'?x.value:null};
- d.sets.forEach((r,i)=>{if(r.timed){const a=v('#hes'+i);if(a!==null)r.sIn=a}else{const a=v('#hew'+i),b=v('#her'+i);if(a!==null)r.wIn=a;if(b!==null)r.rIn=b}});
+ const okI=new Set();WP.editGroups(d).forEach(g=>{if(hedit.open&&hedit.open[g.key])g.idxs.forEach(i=>okI.add(i))});
+ d.sets.forEach((r,i)=>{if(!okI.has(i))return;if(r.timed){const a=v('#hes'+i);if(a!==null)r.sIn=a}else{const a=v('#hew'+i),b=v('#her'+i);if(a!==null)r.wIn=a;if(b!==null)r.rIn=b}});
  const dt=v('#hedate');if(dt)d.date=dt;
 }
 function histDetail(w){
@@ -5422,7 +5340,7 @@ function viewClub(){
  h+='</div>';
  c.lifts.forEach(l=>{h+=`<div class="card"><div class="x1">${esc(l.name)}</div>${l.e1rm!=null?`<p style="font-size:26px;font-weight:700;margin:4px 0">${esc(l.e1rm)} lb${u==='kg'?' <span class="small">('+toU(l.e1rm)+' kg)</span>':''}</p><p class="small">From ${esc(l.w)} lb × ${esc(l.reps)} on ${esc(WP.dateLabel(l.date))}</p>`:'<p class="small">No logged sets yet.</p>'}</div>`});
   return h}
-let bwRange=12,bwShow=20,bwDays=30,bwEdit=null,bwMode=false,bwModal=null,bwDraft=null;
+let bwRange=4,bwShow=20,bwDays=7,bwEdit=null,bwMode=false,bwModal=null,bwDraft=null;
 function minIncHtml(){
  const u=st.settings.unit,cur=WP.minIncOf(st,u),auto=u==='kg'?'2.5 kg, or 1 kg with change plates':'5 lb, or 2.5 lb with change plates';
  return `<label>Smallest weight increment ${infoBtn('mininc')}<select id="mininc"><option value="0" ${cur?'':'selected'}>Automatic (${auto})</option>${WP.incChoices(u).map(v=>`<option value="${v}" ${cur===v?'selected':''}>${v} ${u}</option>`).join('')}</select></label>`}
@@ -5453,7 +5371,7 @@ function viewBody(){
  const lw=weeks.find(w=>w.avgU!=null);
  h+=`<div class="card"><h2>7 day average</h2>${lw?`<p style="font-size:30px;font-weight:700;margin:4px 0" id="bwavg">${esc(lw.avgU)} ${esc(u)}</p><p class="small">Week ending Friday ${esc(WP.dateLabel(lw.fri))}, from ${lw.n} weigh-in${lw.n===1?'':'s'} (low ${esc(lw.minU)}, high ${esc(lw.maxU)})${lw.change!=null?'. '+(lw.change>0?'Up ':lw.change<0?'Down ':'No change ')+(lw.change===0?'':esc(Math.abs(lw.change))+' '+esc(u))+' from the week before':''}.</p>`:'<p>No weekly average yet. It is worked out on Fridays from the last 7 days (Saturday to Friday).</p>'}<p class="small">The average changes only once a week, on Fridays. ${fri===t?'Today is Friday, so it updates as you add weigh-ins today.':'Next update: Friday '+esc(WP.dateLabel(next))+'.'} Every week is kept as a record below.</p></div>`;
  h+=`<div class="card"><h3>${ed?'Edit '+esc(WP.dateLabel(ed.d)):'Add a weigh-in'}</h3><label>Date<input type="date" id="bwdate" value="${esc(fdate)}" max="${esc(t)}"></label><label>Weight (${esc(u)})<input type="number" id="bwweight" inputmode="decimal" step="any" value="${ed&&ed.w!=null?esc(ed.w):''}" placeholder="for example ${u==='kg'?'82.5':'182.5'}"></label>${b.stepsOn?`<label>Steps<input type="number" id="bwsteps" inputmode="numeric" value="${ed&&ed.steps!=null?esc(ed.steps):''}" placeholder="${b.stepTarget?'target '+b.stepTarget:'steps for the day'}"></label>`:''}<button class="big" data-a="bwadd">${ed?'Save changes':'Save'}</button>${ed?'<button data-a="bwcancel">Cancel</button>':''}<p class="small">One entry per day. Saving a date that already has an entry changes it.</p></div>`;
- h+=`<div class="card"><h3>Graph</h3><div>${[[4,'4 weeks'],[12,'12 weeks'],[26,'26 weeks'],[0,'All']].map(r=>`<button data-a="bwrange" data-n="${r[0]}" class="${bwRange===r[0]?'sel':''}">${r[1]}</button>`).join('')}</div>${bwGraph()}</div>`;
+ h+=`<div class="card"><h3>Graph</h3><div>${[[4,'4 weeks'],[12,'12 weeks'],[0,'All']].map(r=>`<button data-a="bwrange" data-n="${r[0]}" class="${bwRange===r[0]?'sel':''}">${r[1]}</button>`).join('')}</div>${bwGraph()}</div>`;
  if(weeks.length)h+=`<div class="card"><h3>Weekly records</h3><table><tr><th>Friday</th>${weeks.some(w=>w.avgU!=null)?`<th>Average</th><th>Change</th><th>Days</th>`:''}${b.stepsOn?'<th>Steps/day</th><th>Target met</th>':''}</tr>${weeks.map(w=>`<tr><td>${esc(WP.dateLabel(w.fri))}</td>${weeks.some(x=>x.avgU!=null)?`<td>${w.avgU!=null?esc(w.avgU)+' '+esc(u):''}</td><td>${w.change!=null?(w.change>0?'+':'')+esc(w.change):''}</td><td>${w.n||''}</td>`:''}${b.stepsOn?`<td>${w.steps!=null?esc(w.steps):''}</td><td>${w.tracked?esc(w.met)+' of '+esc(w.tracked):''}</td>`:''}</tr>`).join('')}</table></div>`;
  const cut=WP.addDays(t,-bwDays),recent=daily.filter(x=>x.d>cut);
  h+=`<div class="card"><h3>Daily list</h3><div>${[[7,'7 days'],[14,'14 days'],[30,'30 days']].map(r=>`<button data-a="bwdays" data-n="${r[0]}" class="${bwDays===r[0]?'sel':''}">${r[1]}</button>`).join('')}</div>${daily.length?bwListHtml(recent,b,u,'Nothing recorded in the last '+bwDays+' days.')+`<button class="big" data-a="hview" data-v="bwfull">Open the full list (${daily.length} day${daily.length===1?'':'s'})</button>`:'<p>No entries yet.</p>'}</div>`;
@@ -5801,7 +5719,7 @@ function readDraft(){
  if(fields().some(x=>x.dataset.f.indexOf('gloc:')===0)){d.locs=[];for(const l of st.gear.locations)if(chk('gloc:'+l.id))d.locs.push(l.id)}
  return d;
 }
-const PLANACT={altopen:1,altrel:1,altpick:1,altnot:1,machdone:1,machundo:1,wlallow:1,impreview:1,impset:1,imppick:1,impskipday:1,impunskip:1,impconfirm:1,impapprove:1,impclear:1,editcard:1,delcard:1,upcard:1,downcard:1,addpick:1,replace:1,repopen:1,refresh:1,autosave:1,setkind:1,plannav:1,plancard:1,planmain:1,addwu:1,delwu:1,resetwu:1};
+const PLANACT={cardopen:1,cardback:1,todayrest:1,todaymk:1,pickslot:1,altopen:1,altrel:1,altpick:1,altnot:1,machdone:1,machundo:1,wlallow:1,impreview:1,impset:1,imppick:1,impskipday:1,impunskip:1,impconfirm:1,impapprove:1,impclear:1,editcard:1,delcard:1,upcard:1,downcard:1,addpick:1,replace:1,repopen:1,refresh:1,autosave:1,setkind:1,plannav:1,plancard:1,planmain:1,addwu:1,delwu:1,resetwu:1};
 function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;curA=a;curEl=el;
  try{
  if(PLANACT[a]&&route==='plan')applied=applyItems();
@@ -5844,7 +5762,12 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
  else if(a==='droplater'){const t=today(),m=WP.missedList(st,t)[0];WP.dropLater(st,t,m,el.dataset.date,Date.now());pending=null;msg='Done. The dropped workout is listed under Skipped in History.'}
  else if(a==='dropmissed'){const m=WP.missedList(st,today())[0];WP.skipMissed(st,m,Date.now(),'dropped to make room');pending=null;msg='The skipped workout was dropped.'}
  else if(a==='cancelpending')pending=null;
- else if(a==='pickday')dayPick=Number(el.dataset.i);
+ else if(a==='pickday'){dayPick=Number(el.dataset.i);todaySlot=null}
+  else if(a==='pickslot'){todaySlot=Number(el.dataset.i);dayPick=null}
+  else if(a==='cardopen'){cardEd={di:Number(el.dataset.di),ii:Number(el.dataset.ii)};planSub='cardedit';scrollTop=true}
+  else if(a==='cardback'){planSub='today';scrollTop=true}
+  else if(a==='todaymk'){const i=Number(el.dataset.i);WP.setWeekdayKind(st,i,'work',Date.now());editing={};dayPick=null;msg='Workout added to '+WP.DAYNAMES[i]+'. Add exercises below.'}
+  else if(a==='todayrest'){const i=Number(el.dataset.i),id=st.plan.week[i],d=st.plan.days.find(x=>x.id===id);if(d&&d.items.length&&!confirm2('todayrest'+i,'Make this a rest day? This workout and its '+d.items.length+' exercises will be removed.')){}else{WP.setWeekdayKind(st,i,'rest',Date.now());editing={};dayPick=null;msg=WP.DAYNAMES[i]+' is now a rest day.'}}
  else if(a==='plancard'){planPos=Number(el.dataset.i);planSub=null;editing={};scrollTop=true}
  else if(a==='plannav'){const d=Number(el.dataset.dir);if(planPos===null)planPos=d>0?0:6;else{const n=planPos+d;planPos=(n<0||n>6)?null:n}editing={};scrollTop=true}
  else if(a==='editcard'){const k=el.dataset.di+'.'+el.dataset.ii;if(editing[k])delete editing[k];else editing[k]=1}
@@ -5897,7 +5820,7 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
   else if(a==='bwcancel'){bwEdit=null}
   else if(a==='bwdel'){const d=el.dataset.d;if(confirm2('bwdel'+d,'Remove the '+WP.dateLabel(d)+' entry? Weekly averages that include it are recalculated.')){WP.delBody(st,d,Date.now());bwEdit=null;msg='Removed.'}}
   else if(a==='bwrange'){bwRange=Number(el.dataset.n)||0}
-  else if(a==='bwdays'){bwDays=[7,14,30].includes(Number(el.dataset.n))?Number(el.dataset.n):30}
+  else if(a==='bwdays'){bwDays=[7,14,30].includes(Number(el.dataset.n))?Number(el.dataset.n):7}
   else if(a==='bwsteps'){const b=WP.bodyOf(st),on=$('#bwstepson').checked,tv=$('#bwtarget').value;const n=tv===''?0:Number(tv);if(!Number.isInteger(n)||n<0||n>200000)throw Error('The step target must be a whole number from 0 to 200000, or blank');b.stepsOn=on;b.stepTarget=n;msg='Saved.'}
   else if(a==='skipex'){const p=WP.skipPreview(st);if(!p)throw Error('No active exercise.');
   const w=p.done>0?('Remove the '+p.remaining+' unperformed set'+(p.remaining===1?'':'s')+' of '+p.name+' for this workout?'):('Skip '+p.name+' for this workout?');
@@ -5947,7 +5870,7 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
  else if(a==='mobshow'){const s=st.session;if(s&&s.mob&&s.mob.hide&&el.dataset.k==='warm'&&!(s.sets&&s.sets.length)){delete s.mob.hide.warm}}
  else if(a==='setmissgear'){{const mv=$('#missgear').value;st.settings.missingGear=(mv==='auto'||mv==='off')?mv:'ask'};msg='Saved.'}
  else if(a==='setwurest'){const wr=Number($('#wurest').value);if(!Number.isInteger(wr)||wr<WP.DEFAULT_CFG.restMin||wr>WP.DEFAULT_CFG.restMax)throw Error('Warm-up rest must be a whole number of seconds from '+WP.DEFAULT_CFG.restMin+' to '+WP.DEFAULT_CFG.restMax);st.settings.warmupRest=wr;msg='Saved.'}
- else if(a==='addpick'){const di=Number(el.dataset.di),e=WP.exById(el.dataset.id);WP.addItem(st,di,el.dataset.id);exq['add:'+di]='';editing={};editing[di+'.'+(st.plan.days[di].items.length-1)]=1;const it=st.plan.days[di].items[st.plan.days[di].items.length-1];msg='Added '+e.name+' ('+(e.metric==='steps'?'steps':WP.repText(it)+' reps, from the '+WP.STYLES[st.plan.style].label+' style')+').'}
+ else if(a==='addpick'){const di=Number(el.dataset.di),e=WP.exById(el.dataset.id);WP.addItem(st,di,el.dataset.id);exq['add:'+di]='';editing={};editing[di+'.'+(st.plan.days[di].items.length-1)]=1;const it=st.plan.days[di].items[st.plan.days[di].items.length-1];msg='Added '+e.name+' ('+(e.metric==='steps'?'steps':WP.repText(it)+' reps, from the '+WP.STYLES[st.plan.style].label+' style')+').';if(planSub==='today'){editing={};cardEd={di:di,ii:st.plan.days[di].items.length-1};planSub='cardedit';scrollTop=true}}
  else if(a==='altopen'){const k=el.dataset.di+'.'+el.dataset.ii;if(altOpen[k])delete altOpen[k];else altOpen[k]=1}
  else if(a==='altrel'){const k=el.dataset.di+'.'+el.dataset.ii;if(altRel[k])delete altRel[k];else altRel[k]=1}
  else if(a==='altnot'){}
@@ -6022,13 +5945,14 @@ function act(a,el,defer){msg='';heldConfirm=pendingConfirm;pendingConfirm=null;c
   else if(a==='wkprev'||a==='wknext'){const f=WP.followInfo(st,Date.now());if(f){const cur=weekBrowse===null?f.week:weekBrowse;weekBrowse=Math.max(1,Math.min(f.of,cur+(a==='wknext'?1:-1)))}}
   else if(a==='plansub'){weekBrowse=null;planSub=el.dataset.s||null;planPos=null;editing={};scrollTop=true}
  else if(a==='hedit'){hedit={sid:el.dataset.id,d:WP.editStart(st,el.dataset.id),rep:null};exq.hrep='';scrollTop=true}
+  else if(a==='heopen'){heSync();hedit.open=hedit.open||{};if(hedit.open[el.dataset.k])delete hedit.open[el.dataset.k];else hedit.open[el.dataset.k]=1}
   else if(a==='hecancel'){hedit=null;msg='No changes were made.';scrollTop=true}
   else if(a==='heset'){heSync();WP.editAddSet(st,hedit.d,el.dataset.k)}
   else if(a==='hesetdel'){heSync();if(confirm2('hedelset'+el.dataset.i,'Delete this set from the workout? It is only removed when you save the changes.'))WP.editDelSet(hedit.d,Number(el.dataset.i))}
   else if(a==='hexdel'){heSync();const g=WP.editGroups(hedit.d).find(x=>x.key===el.dataset.k);if(g&&confirm2('hedelex'+el.dataset.k,'Delete '+g.name+' and all of its sets from this workout? It is only removed when you save the changes.'))WP.editDelExercise(hedit.d,el.dataset.k)}
   else if(a==='herep'){heSync();hedit.rep=hedit.rep===el.dataset.k?null:el.dataset.k;exq.hrep=''}
   else if(a==='hrepcancel'){hedit.rep=null}
-  else if(a==='hreppick'){heSync();WP.editReplace(st,hedit.d,hedit.rep,el.dataset.id);hedit.rep=null;exq.hrep=''}
+  else if(a==='hreppick'){heSync();hedit.open={};WP.editReplace(st,hedit.d,hedit.rep,el.dataset.id);hedit.rep=null;exq.hrep=''}
   else if(a==='hesave'){heSync();const d=hedit.d;WP.editCheck(st,d,Date.now());
    const clash=d.date!==d.origDate?WP.editDateClash(st,d.sid,d.date):0;
    const q='Save these changes to the workout from '+WP.dateLabel(d.origDate)+'?'+(d.date!==d.origDate?' It moves to '+WP.dateLabel(d.date)+'.':'')+(clash?' '+WP.dateLabel(d.date)+' already has '+(clash===1?'a saved workout':clash+' saved workouts')+'. Nothing there is overwritten or moved; both stay on that day.':'')+' Totals, estimated 1RMs and reports are recalculated.';
