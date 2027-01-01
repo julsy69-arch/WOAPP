@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.69</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.70</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
 .card,.plain{background:#fff;border-radius:14px;padding:14px;margin:12px 0}.warn{background:#fff1c9}label{display:block;margin:10px 0}input,select{font:inherit;width:100%;padding:12px;box-sizing:border-box;margin-top:4px}
 input[type=checkbox]{width:auto}button{font:inherit;padding:12px 16px;margin:6px 4px 6px 0;border-radius:10px;border:1px solid #17304b;background:#fff}button:disabled{opacity:.45}button.big{width:100%;background:#17304b;color:#fff;padding:16px}button.sel{background:#17304b;color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccd}nav button{flex:1;margin:0;border:0;border-radius:0;padding:18px 2px}nav .on{background:#17304b;color:#fff}
@@ -153,7 +153,7 @@ html[data-dash="1"] #main{max-width:none;padding:8px 14px}
 <nav><button data-r="now">Now</button><button data-r="plan">Plan</button><button data-r="history">History</button><button data-r="settings">Settings</button></nav>
 <script>
 (function(g){'use strict';
-const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.69';
+const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.70';
 const TEST_BUILD=false;
 const REST={
  heavy_squat:{label:'Heavy squat',min:180,max:300,def:240},
@@ -2633,9 +2633,9 @@ function exportSheets(st,now){
 // ---- themes: pick a background color and a button color (glass-look buttons) ----
 const THEME_BG_KEYS=['red','blue','white','gray','black'],THEME_BTN_KEYS=['red','gold','orange','blue','white','gray','black'],THEME_ACC_KEYS=['orange','teal','green','purple'];
 const THEME_LABEL={orange:'Orange',teal:'Teal',green:'Green',purple:'Purple',none:'None',red:'Red',gold:'Gold',blue:'Blue',white:'White',gray:'Gray',black:'Black'};
-const THEME_SWATCH={orange:'#F28C28',teal:'#2BB5A5',green:'#3FB950',purple:'#9B6BE8',none:'transparent',red:'#D32F2F',gold:'#E0B45C',blue:'#1E6FE0',white:'#FFFFFF',gray:'#9AA2AD',black:'#000000'};
+const THEME_SWATCH={orange:'#F28C28',teal:'#2BB5A5',green:'#3FB950',purple:'#9B6BE8',none:'transparent',red:'#FF3636',gold:'#E0B45C',blue:'#4CA0FF',white:'#FFFFFF',gray:'#9AA2AD',black:'#000000'};
 const THEME_BG={"red":{"dark":1,"v":{"bg":"#1C0609","s1":"#2E0C12","s2":"#3E1219","line":"#5E232B","line2":"#A04A54","text":"#FFFFFF","muted":"#FFD3D6","coral":"#FF5A4F","field":"#120406","edit":"#16050A","rest":"#44141C","msg":"#3A1119","warnbg":"#4A2412","errbg":"#5C1A1E","errtext":"#F6F2EA","banner":"#240A0E","navbg":"rgba(28,6,9,.96)","placeholder":"#C79AA0","shadow":"rgba(0,0,0,.45)","fade":"rgba(28,6,9,0)"}},"blue":{"dark":1,"v":{"bg":"#06142B","s1":"#0D2547","s2":"#143565","line":"#274C80","line2":"#6A9BE0","text":"#FFFFFF","muted":"#C9DCFF","coral":"#FF5A4F","field":"#041022","edit":"#05122A","rest":"#123663","msg":"#102C56","warnbg":"#4A3B12","errbg":"#5A1D26","errtext":"#F6F2EA","banner":"#0A1C3A","navbg":"rgba(6,20,43,.96)","placeholder":"#93AED6","shadow":"rgba(0,0,0,.45)","fade":"rgba(6,20,43,0)"}},"white":{"dark":0,"v":{"bg":"#FFFFFF","s1":"#F1F4F8","s2":"#E2E8F0","line":"#C5CDD8","line2":"#66727F","text":"#0A1220","muted":"#3B4757","coral":"#B3261E","field":"#FFFFFF","edit":"#F7F9FB","rest":"#E4ECF7","msg":"#E8EEF7","warnbg":"#FFF1D6","errbg":"#FFE0DD","errtext":"#7A0F0F","banner":"#F1F4F8","navbg":"rgba(255,255,255,.96)","placeholder":"#5F6B7A","shadow":"rgba(20,30,50,.18)","fade":"rgba(255,255,255,0)"}},"gray":{"dark":0,"v":{"bg":"#D3D8DF","s1":"#E8EBEF","s2":"#C3C9D2","line":"#AEB6C1","line2":"#566273","text":"#0A1220","muted":"#2E3947","coral":"#A3231B","field":"#F4F6F8","edit":"#EEF1F4","rest":"#D9E0EA","msg":"#DEE4EC","warnbg":"#F5E6C4","errbg":"#F6D3CF","errtext":"#6E0E0E","banner":"#E8EBEF","navbg":"rgba(211,216,223,.96)","placeholder":"#566273","shadow":"rgba(20,30,50,.22)","fade":"rgba(211,216,223,0)"}},"black":{"dark":1,"v":{"bg":"#000000","s1":"#0E0E10","s2":"#1A1A1D","line":"#2E2E33","line2":"#6A6A73","text":"#FFFFFF","muted":"#D0D0D6","coral":"#FF5A4F","field":"#000000","edit":"#050506","rest":"#17171A","msg":"#17171A","warnbg":"#2A2112","errbg":"#3A1A15","errtext":"#F6F2EA","banner":"#0A0A0B","navbg":"rgba(0,0,0,.96)","placeholder":"#8A8A93","shadow":"rgba(0,0,0,.6)","fade":"rgba(0,0,0,0)"}}};
-const THEME_BTN={"red":{"d":{"f1":"#FF9396","f2":"#FF7378","tx":"#1C0609","ink":"#FF8A8F"},"l":{"f1":"#A51818","f2":"#7F1212","tx":"#FFFFFF","ink":"#A51818"}},"gold":{"d":{"f1":"#EFC977","f2":"#D4A248","tx":"#17120A","ink":"#EFC977"},"l":{"f1":"#F2C94C","f2":"#D9A514","tx":"#1A1200","ink":"#6B4F00"}},"blue":{"d":{"f1":"#6DB8FF","f2":"#5AA9F7","tx":"#04121F","ink":"#8CC4FF"},"l":{"f1":"#0A4FB0","f2":"#083E8C","tx":"#FFFFFF","ink":"#0A4FB0"}},"white":{"d":{"f1":"#FFFFFF","f2":"#E3E7EC","tx":"#0A1220","ink":"#FFFFFF"},"l":{"f1":"#FFFFFF","f2":"#EEF1F5","tx":"#0A1220","ink":"#0A1220"}},"gray":{"d":{"f1":"#C4CAD3","f2":"#A9B0BB","tx":"#0A1220","ink":"#C9CED6"},"l":{"f1":"#4A5361","f2":"#383F4B","tx":"#FFFFFF","ink":"#2F3744"}},"black":{"d":{"f1":"#14161A","f2":"#000000","tx":"#FFFFFF","ink":"#FFFFFF"},"l":{"f1":"#2A2D33","f2":"#000000","tx":"#FFFFFF","ink":"#000000"}},"orange":{"d":{"f1":"#FFB35C","f2":"#FF9A2E","tx":"#1C0F00","ink":"#FFA24D"},"l":{"f1":"#FFA94D","f2":"#F28C28","tx":"#1C0F00","ink":"#9A4300"}}};
+const THEME_BTN={"red":{"d":{"f1":"#FF3636","f2":"#F51818","tx":"#000000","ink":"#FF3B3B"},"l":{"f1":"#FF3636","f2":"#F51818","tx":"#000000","ink":"#D40000"}},"gold":{"d":{"f1":"#EFC977","f2":"#D4A248","tx":"#17120A","ink":"#EFC977"},"l":{"f1":"#F2C94C","f2":"#D9A514","tx":"#1A1200","ink":"#6B4F00"}},"blue":{"d":{"f1":"#6DB8FF","f2":"#5AA9F7","tx":"#04121F","ink":"#8CC4FF"},"l":{"f1":"#5AAEFF","f2":"#4CA0FF","tx":"#000000","ink":"#0A4FB0"}},"white":{"d":{"f1":"#FFFFFF","f2":"#E3E7EC","tx":"#0A1220","ink":"#FFFFFF"},"l":{"f1":"#FFFFFF","f2":"#EEF1F5","tx":"#0A1220","ink":"#0A1220"}},"gray":{"d":{"f1":"#C4CAD3","f2":"#A9B0BB","tx":"#0A1220","ink":"#C9CED6"},"l":{"f1":"#4A5361","f2":"#383F4B","tx":"#FFFFFF","ink":"#2F3744"}},"black":{"d":{"f1":"#14161A","f2":"#000000","tx":"#FFFFFF","ink":"#FFFFFF"},"l":{"f1":"#2A2D33","f2":"#000000","tx":"#FFFFFF","ink":"#000000"}},"orange":{"d":{"f1":"#FFB35C","f2":"#FF9A2E","tx":"#1C0F00","ink":"#FFA24D"},"l":{"f1":"#FFA94D","f2":"#F28C28","tx":"#1C0F00","ink":"#9A4300"}}};
 const THEME_ACC={orange:{d:"#FFA24D",l:"#9A4300"},teal:{d:"#4FD6C6",l:"#00695C"},green:{d:"#7BE07B",l:"#17601F"},purple:{d:"#C39BFF",l:"#5B33A8"}};
 function hexRgb(h){h=String(h).replace('#','');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]}
 function relLum(h){const c=hexRgb(h).map(x=>{x/=255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4)});return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]}
@@ -5091,12 +5091,16 @@ function cxListen(path,cb){
  Promise.resolve(a.listen(path,(snaps,err)=>{if(err){cx.err=String((err&&err.message)||err);cxRefresh();return}cx.err='';try{cb(snaps||[])}catch(e){}cxRefresh()})).then(h=>{if(h!==undefined&&h!==null)cxH.push(h)},e=>{cx.err=String((e&&e.message)||e);cxRefresh()});
 }
 const cxRows=s=>s.map(x=>Object.assign({},x.data||{},{id:x.id}));
+let cxKickT=0;
+function cxKick(){if(Date.now()-cxKickT<2500)return;cxKickT=Date.now();try{window.PPSync&&window.PPSync.resume&&window.PPSync.resume()}catch(e){}}
+const cxWho=()=>{try{const a=cxApi(),e=a&&a.email();return e?'<p class="small">Signed in as '+esc(e)+'</p>':''}catch(x){return ''}};
 function cxEnsure(){
  const u=cxUid();if(u===cx.uid)return;
  cxStopAll();cx={uid:u,clients:[],links:[],inbox:[],sessions:{},sessH:{},err:''};if(!u)return;
  cxListen('users/'+u+'/clients',s=>{cx.clients=cxRows(s)});
  cxListen('users/'+u+'/coachlink',s=>{cx.links=cxRows(s)});
  cxListen('users/'+u+'/fromcoach',s=>{cx.inbox=cxRows(s)});
+ cxRefresh();
 }
 function cxSess(cid){
  if(cx.sessH[cid])return;cx.sessH[cid]=1;
@@ -5106,7 +5110,7 @@ function cxOnce(path){
  return new Promise((res,rej)=>{const a=cxApi();if(!a)return rej(new Error('Sign in first.'));let done=false,h=null,early=false;
   Promise.resolve(a.listen(path,(snaps,err)=>{if(done)return;done=true;if(h!==null&&h!==undefined)a.stop(h);else early=true;if(err)rej(err);else res(snaps||[])})).then(x=>{h=x;if(early&&x!==undefined&&x!==null)a.stop(x)},rej)});
 }
-setInterval(()=>{try{cxEnsure()}catch(e){}},3000);
+setInterval(()=>{try{if(!cxUid()&&cx.uid===null&&document.visibilityState!=='hidden'&&((route==='plan'&&planSub==='coach')||(route==='settings'&&setSub==='coaching')||(route==='plan'&&planSub==='mycoach')))cxKick();cxEnsure();if(cx.uid&&!cxUid())cxEnsure()}catch(e){}},3000);
 const cxCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',b=new Uint8Array(12);(window.crypto||window.msCrypto).getRandomValues(b);let s='';b.forEach(x=>{s+=A[x%A.length]});return s};
 const cxNorm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const cxPretty=c=>c.replace(/(.{4})/g,'$1-').replace(/-$/,'');
@@ -5118,7 +5122,8 @@ function coachAddEx(wd,id){dashDo(()=>WP.weekAddEx(st,dash.pid,dash.week,wd,id,n
 function coachingPage(){
  cxEnsure();const u=cxUid();
  let h='<div class="card"><h2>Coaching</h2>';
- if(!u)return h+'<p>Sign in with Google (Settings, Sign in and sync) to use coaching.</p></div>';
+ if(!u){cxKick();return h+'<p>Checking your sign-in...</p><p class="small">If this stays, sign in with Google (Settings, Sign in and sync).</p></div>'}
+ h+=cxWho();
  const L=cx.links.filter(x=>x.status==='active');
  h+='<h3>My coach</h3>';
  h+=L.length?L.map(l=>`<div class="xc"><b>${esc(l.coachName||'Coach')}</b><div class="small">Your coach can read your finished workouts and send you plans. Since ${esc(WP.dateLabel(WP.dateKey(l.since||Date.now())))}.</div><button data-a="coachend" data-id="${esc(l.coachUid)}">End coaching</button></div>`).join(''):
@@ -5132,7 +5137,8 @@ function coachingPage(){
 }
 function coachView(){
  cxEnsure();let h=planSubBar('Coaching');
- if(!cxUid())return h+'<div class="card"><h2>Coaching</h2><p>Sign in with Google (Settings, Sign in and sync) first.</p></div>';
+ if(!cxUid()){cxKick();return h+'<div class="card"><h2>Coaching</h2><p>Checking your sign-in...</p><p class="small">If this stays, sign in with Google (Settings, Sign in and sync).</p></div>'}
+ h+=`<div class="card">${cxWho()||'<p class="small">Signed in</p>'}</div>`;
  if(cs.pid)return h+coachPlanView();
  if(cs.cid)return h+coachClientView();
  let inv='';try{inv=JSON.parse(localStorage.getItem('pp-coach-invite')||'null')}catch(e){}
@@ -6599,12 +6605,14 @@ window.addEventListener('DOMContentLoaded',()=>{load();render();setInterval(tick
     user=null;lsSet(LS_ON,'0');meta={uid:null,keys:{},hist:{}};saveMeta();status='Signed out. Your data stays on this device.';refreshCard();
    });
   }
+  var resumeTries=0;
+  function retryResume(){if(user||resumeTries>=10)return;resumeTries++;setTimeout(resume,Math.min(2000*resumeTries,12000))}
   function resume(){
    if(!T||lsGet(LS_ON)!=='1')return;
    Promise.resolve(T.current()).then(function(u){
-    if(u){if(!user||user.uid!==u.uid)start(u);else schedule(500)}
-    else{status='Signed out. Tap Sign in with Google.';refreshCard()}
-   },function(){});
+    if(u){resumeTries=0;if(!user||user.uid!==u.uid)start(u);else schedule(500)}
+    else{status='Signed out. Tap Sign in with Google.';refreshCard();retryResume()}
+   },function(){retryResume()});
   }
   setTimeout(resume,2000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(resume,1000)});
@@ -6635,7 +6643,7 @@ window.addEventListener('DOMContentLoaded',()=>{load();render();setInterval(tick
   });
   if(typeof MutationObserver==='function')new MutationObserver(injectCard).observe(document.body,{childList:true,subtree:true});
   injectCard();
-  window.PPSync={coach:{uid:function(){return user&&user.uid||null},email:function(){return user&&user.email||''},listen:function(p,cb){if(!T)return Promise.reject(new Error('Sign-in is not set up.'));return Promise.resolve(T.listen(p,cb))},stop:function(h){try{T&&T.stop(h)}catch(e){}},put:function(p,d){if(!T)return Promise.reject(new Error('Sign-in is not set up.'));return Promise.resolve(T.put(p,d))},del:function(p){if(!T)return Promise.reject(new Error('Sign-in is not set up.'));return Promise.resolve(T.del(p))}},email:function(){return user&&user.email||''},eraseCloud:eraseCloud,signedIn:function(){return !!user},run:run,signIn:signIn,signOut:signOut,state:function(){return {user:user,meta:meta,remote:remote}}};
+  window.PPSync={resume:function(){resume()},coach:{uid:function(){return user&&user.uid||null},email:function(){return user&&user.email||''},listen:function(p,cb){if(!T)return Promise.reject(new Error('Sign-in is not set up.'));return Promise.resolve(T.listen(p,cb))},stop:function(h){try{T&&T.stop(h)}catch(e){}},put:function(p,d){if(!T)return Promise.reject(new Error('Sign-in is not set up.'));return Promise.resolve(T.put(p,d))},del:function(p){if(!T)return Promise.reject(new Error('Sign-in is not set up.'));return Promise.resolve(T.del(p))}},email:function(){return user&&user.email||''},eraseCloud:eraseCloud,signedIn:function(){return !!user},run:run,signIn:signIn,signOut:signOut,state:function(){return {user:user,meta:meta,remote:remote}}};
  }catch(e){try{console.warn('sync: not active',e)}catch(_){}}
 })();
 
