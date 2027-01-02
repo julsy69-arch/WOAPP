@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.74</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0a0a0b"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workout Platform 0.5.75</title><style>body{font:18px system-ui;margin:0;background:#edf2f8;color:#17304b;padding-bottom:78px}#main{max-width:640px;margin:auto;padding:12px}
 .card,.plain{background:#fff;border-radius:14px;padding:14px;margin:12px 0}.warn{background:#fff1c9}label{display:block;margin:10px 0}input,select{font:inherit;width:100%;padding:12px;box-sizing:border-box;margin-top:4px}
 input[type=checkbox]{width:auto}button{font:inherit;padding:12px 16px;margin:6px 4px 6px 0;border-radius:10px;border:1px solid #17304b;background:#fff}button:disabled{opacity:.45}button.big{width:100%;background:#17304b;color:#fff;padding:16px}button.sel{background:#17304b;color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccd}nav button{flex:1;margin:0;border:0;border-radius:0;padding:18px 2px}nav .on{background:#17304b;color:#fff}
@@ -139,8 +139,8 @@ html[data-dash="1"] #main{max-width:none;padding:8px 14px}
 .dwdl{display:inline-flex;align-items:center;gap:6px;margin-left:8px}.dwdl label{margin:0;font-size:14px}.dwdl input[type=number]{width:70px;padding:5px;font-size:14px;margin:0}
 
 .dcard{background:var(--s1)}
-.dcard .dname{background:color-mix(in srgb,var(--gold) 22%,var(--s1));color:#fff;font-weight:700;font-size:14px;padding:5px 7px;margin:0 0 6px;border-bottom:2px solid var(--gold);border-radius:6px}
-.dcard .dname:hover{background:color-mix(in srgb,var(--gold) 34%,var(--s1))}
+.dcard .dname{background:color-mix(in srgb,var(--gold) var(--tile,28%),var(--s1));color:var(--text);font-weight:700;font-size:14px;padding:5px 7px;margin:0 0 6px;border-bottom:2px solid var(--gold);border-radius:6px}
+.dcard .dname:hover{background:color-mix(in srgb,var(--gold) var(--tileh,36%),var(--s1))}
 .dcard .dname .small{float:right;color:var(--gold);border:1px solid var(--gold);border-radius:8px;padding:0 6px;font-size:11px;font-weight:400}
 .dcells input{background:var(--field);border:1px solid var(--muted) !important}
 .xcard{position:relative}.xgrip{position:absolute;right:8px;top:6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:4px 8px;border:1px solid var(--line2);border-radius:8px;color:var(--muted);font-size:16px;line-height:1;letter-spacing:-2px}
@@ -153,7 +153,7 @@ html[data-dash="1"] #main{max-width:none;padding:8px 14px}
 <nav><button data-r="now">Now</button><button data-r="plan">Plan</button><button data-r="history">History</button><button data-r="settings">Settings</button></nav>
 <script>
 (function(g){'use strict';
-const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.74';
+const APP='workout-platform-05', SCHEMA=3, VERSION='0.5.75';
 const TEST_BUILD=false;
 const REST={
  heavy_squat:{label:'Heavy squat',min:180,max:300,def:240},
@@ -2657,7 +2657,7 @@ function themeVars(bgKey,btnKey){
 THEMES.custom={label:'Your colors',vars:themeVars('black','gold')};
 function themeColors(st){const s=(st&&st.settings)||{};return {bg:THEME_BG[s.themeBg]?s.themeBg:'black',btn:THEME_BTN[s.themeBtn]?s.themeBtn:'gold',acc:THEME_ACC[s.themeAcc]?s.themeAcc:null}}
 function themeAccent(v,acc,dark,bgKey){if(!acc||!THEME_ACC[acc])return v;let c=THEME_ACC[acc][dark?'d':'l'];if(acc==='orange'&&bgKey==='red')c='#FFC27A';v=Object.assign({},v);v.gold=c;v.sel='rgba('+hexRgb(c).join(',')+',.18)';return v}
-function themeVarsFor(st){const c=themeColors(st);if(themeOf(st)==='custom')return themeAccent(themeVars(c.bg,c.btn),c.acc,THEME_BG[c.bg].dark,c.bg);return themeAccent(THEMES[themeOf(st)].vars,c.acc,true,'black')}
+function themeVarsFor(st){const c=themeColors(st);let v,dk=true;if(themeOf(st)==='custom'){dk=!!THEME_BG[c.bg].dark;v=themeAccent(themeVars(c.bg,c.btn),c.acc,dk,c.bg)}else v=themeAccent(THEMES[themeOf(st)].vars,c.acc,true,'black');v=Object.assign({},v);const tp=(p0)=>{let p=p0;while(p>0.1&&contrastRatio(v.text,mixHex(v.s1,v.gold,p))<5)p-=0.02;return Math.round(p*100)+'%'};v.tile=tp(dk?0.28:0.55);v.tileh=tp(dk?0.36:0.70);return v}
 function themeCssFor(st){const v=themeVarsFor(st);return ':root{'+Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';')+'}'}
 function setThemeColors(st,o){
  const c=themeColors(st),bg=o&&o.bg!==undefined?o.bg:c.bg,btn=o&&o.btn!==undefined?o.btn:c.btn,acc=o&&o.acc!==undefined?o.acc:c.acc;
